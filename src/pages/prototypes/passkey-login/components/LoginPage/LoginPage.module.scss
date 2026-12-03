@@ -1,0 +1,106 @@
+// The shipped logged-out login page (header_footer_route.scss, header.scss,
+// login.scss), scaled to the prototype's browser and app windows with a
+// container query so the message and card stay side by side as in the base.
+// One-off layout widths (card basis, container breakpoint) have no token.
+.login-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 0 var(--spacing-xxxxxl) var(--spacing-xxxl);
+  overflow: auto;
+  container-type: inline-size;
+  // Shipped background image, unchanged (admin-onboarding-background.jpg).
+  background-color: var(--center-channel-bg);
+  background-image: url('./login-background.jpg');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  color: var(--center-channel-color);
+  font-family: var(--font-family-body);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: calc(var(--spacing-xxxxxl) * 2);
+  }
+
+  // Shipped: the dark-blue logo, 170px wide in the header.
+  &__logo {
+    display: block;
+    width: auto;
+    height: var(--icon-size-28);
+    // Shipped --title-color-indigo-500 (the logo's own fill): logged-out
+    // pages render in the default theme, so the brand navy is safe here.
+    color: var(--title-color-indigo-500, var(--color-indigo-500));
+  }
+
+  &__content {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xxxxxl);
+    width: 100%;
+  }
+
+  &__message {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-self: center;
+    gap: var(--spacing-l);
+    min-width: 0;
+  }
+
+  // Shipped: Metropolis 80/88, semibold, navy, -0.01em. Scaled down with the
+  // window (40px floor, 80px cap) so it keeps the base's two lines.
+  &__title {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: clamp(
+      var(--font-size-1000),
+      5.6cqi,
+      calc(var(--font-size-1000) * 2)
+    );
+    line-height: 1.1;
+    font-weight: var(--font-weight-semibold);
+    // Shipped: a 540px column less 24px padding at 80px type (~6.4em), so
+    // the base breaks after "to". 6.1em keeps that break with tight tracking.
+    max-width: 6.1em;
+    letter-spacing: var(--letter-spacing-tight-1);
+    color: var(--title-color-indigo-500, var(--color-indigo-500));
+  }
+
+  // Shipped: 18/28 at 0.75.
+  &__subtitle {
+    margin: 0;
+    font-size: var(--font-size-300);
+    line-height: var(--line-height-300);
+    color: rgba(var(--center-channel-color-rgb), 0.75);
+  }
+
+  // Shipped card: white, 1px hairline, 8px radius, elevation 5.
+  &__card {
+    flex: 0 1 460px;
+    box-sizing: border-box;
+    padding: var(--spacing-xxxxl) var(--spacing-xxxxxl);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+    border-radius: var(--radius-l);
+    background: var(--center-channel-bg);
+    box-shadow: var(--elevation-5);
+  }
+
+  // Narrow windows stack, as the shipped page does below 1200px.
+  @container (max-width: 760px) {
+    &__content {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    &__card {
+      flex-basis: auto;
+    }
+  }
+}

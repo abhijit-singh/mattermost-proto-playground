@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import ExternalCallParticipants from '@/pages/prototypes/external-call-participants/ExternalCallParticipants';
 import MobileHomeChannel from '@/pages/prototypes/mobile-home-channel/MobileHomeChannel';
 import OutboundCalls from '@/pages/prototypes/outbound-calls/OutboundCalls';
+import PasskeyLogin from '@/pages/prototypes/passkey-login/PasskeyLogin';
 import VideoCalls from '@/pages/prototypes/video-calls/VideoCalls';
 
 export type PrototypeEntry = {
@@ -29,6 +30,12 @@ export const PROTOTYPES: PrototypeEntry[] = [
     label: 'Outbound Calls',
     path: '/prototypes/outbound-calls',
     component: OutboundCalls,
+  },
+  {
+    id: 'passkey-login',
+    label: 'Passkey login [AI DRAFT]',
+    path: '/prototypes/passkey-login',
+    component: PasskeyLogin,
   },
   {
     id: 'video-calls',

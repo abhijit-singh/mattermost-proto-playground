@@ -1,0 +1,153 @@
+// Shared stage layout for set A scenes (frames, device, desktop).
+.scene {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--spacing-xl);
+  width: 100%;
+  max-width: 1280px;
+  min-height: 0;
+
+  &--center {
+    // `safe` keeps a tall device frame from overflowing up under the review bar.
+    align-items: safe center;
+    overflow: auto;
+  }
+
+  &--scroll {
+    align-items: flex-start;
+    overflow: auto;
+  }
+
+  &__browser {
+    flex: 1 1 auto;
+    max-width: 1100px;
+    min-height: 560px;
+  }
+
+  &__desktop {
+    position: relative;
+    flex: 1 1 auto;
+    max-width: 1200px;
+    min-height: 600px;
+  }
+
+  &__app-window {
+    position: absolute;
+    inset: 0 var(--spacing-xxxxxl) var(--spacing-xxxxxl) 0;
+
+    &--front {
+      z-index: 1;
+    }
+  }
+
+  // Event listener only (login-desktop): no box of its own.
+  &__window-raise {
+    display: contents;
+  }
+
+  &__browser-floating {
+    position: absolute;
+    top: var(--spacing-xxxxxl);
+    right: 0;
+    bottom: 0;
+    width: min(560px, 70%);
+    animation: scene-window-in var(--duration-moderate) var(--ease-entrance);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__app {
+    position: relative;
+    flex: 1 1 auto;
+    max-width: 1280px;
+    min-height: 600px;
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.16);
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    // Keeps the Profile modal's overlay stacking inside this frame, so the
+    // guided walkthrough's ring and note can sit above it. No visual change.
+    isolation: isolate;
+  }
+
+  &__device {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-s);
+  }
+
+  &__caption {
+    margin: 0;
+    font-size: var(--font-size-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__phone-screen {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+
+    // Content runs under the status bar (DeviceFrame insetContent off), so
+    // sheets keep their inset position.
+    &--full-bleed .scene__sheet-layer {
+      top: calc(var(--device-status-bar-height) + var(--spacing-xxxl));
+      bottom: var(--device-safe-bottom);
+    }
+  }
+
+  &__sheet-layer {
+    position: absolute;
+    inset: var(--spacing-xxxl) 0 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--elevation-5);
+    animation: scene-sheet-in var(--duration-moderate) var(--ease-entrance);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  // The app inside a window, with the post-log-in modal portaled here.
+  // Positioned for the overlay; `isolation` keeps the modal's stacking inside
+  // this frame so the walkthrough ring and note can sit above it.
+  &__in-app {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  &__landed {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+}
+
+@keyframes scene-window-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing-m));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes scene-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}

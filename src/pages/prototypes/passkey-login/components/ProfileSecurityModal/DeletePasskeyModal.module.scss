@@ -1,0 +1,12 @@
+.delete-passkey {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-m);
+
+  &__text {
+    margin: 0;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+}

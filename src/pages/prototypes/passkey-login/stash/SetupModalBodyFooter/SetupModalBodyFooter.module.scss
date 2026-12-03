@@ -1,0 +1,25 @@
+// STASHED 2026-12-01: the round-4 modal frame and its in-body exit row.
+.setup-modal-body-footer {
+  max-width: 100%;
+  max-height: 100%;
+
+  &__overlay {
+    padding: var(--spacing-l);
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-xs) var(--spacing-m);
+    margin-top: var(--spacing-xl);
+  }
+
+  &__help {
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+}

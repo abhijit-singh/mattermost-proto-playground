@@ -1,0 +1,74 @@
+// Stand-in for browser-owned UI. Deliberately NOT Compass chrome: system
+// font, neutral surface, dashed outline. Raw values only where no token
+// exists for browser styling (as in OsPasskeySheet).
+.browser-prompt {
+  position: absolute;
+  top: var(--spacing-xs);
+  left: 50%;
+  z-index: 20;
+  width: min(340px, calc(100% - var(--spacing-xl)));
+  box-sizing: border-box;
+  padding: var(--spacing-l);
+  border: 2px dashed rgba(0, 0, 0, 0.4);
+  border-radius: var(--radius-m);
+  background: rgb(255, 255, 255);
+  color: rgb(28, 28, 30);
+  box-shadow: var(--elevation-5);
+  transform: translateX(-50%);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+
+  &__caption {
+    margin: 0 0 var(--spacing-s);
+    font-size: var(--font-size-50);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgb(99, 99, 102);
+  }
+
+  &__title {
+    margin: 0 0 var(--spacing-xxs);
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__body {
+    margin: 0 0 var(--spacing-m);
+    font-size: var(--font-size-75);
+    color: rgb(72, 72, 74);
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--spacing-s);
+    justify-content: flex-end;
+  }
+
+  &__button {
+    min-height: 32px;
+    padding: var(--spacing-xxs) var(--spacing-m);
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    border-radius: var(--radius-s);
+    background: rgb(255, 255, 255);
+    color: rgb(28, 28, 30);
+    font: inherit;
+    font-size: var(--font-size-75);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid rgb(10, 132, 255);
+      outline-offset: 2px;
+    }
+
+    &--default {
+      border-color: rgb(10, 132, 255);
+      background: rgb(10, 132, 255);
+      color: rgb(255, 255, 255);
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+}

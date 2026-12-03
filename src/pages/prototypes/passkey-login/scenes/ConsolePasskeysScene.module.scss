@@ -1,0 +1,97 @@
+// S9–S11: the Passkeys page content inside the console frame.
+.console-passkeys {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  width: 100%;
+  max-width: 1280px;
+  min-height: 0;
+
+  // Visually hidden, always mounted: announces "Saved. Passkey login is on."
+  &__live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  &__settings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+  }
+
+  &__state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-xs);
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: var(--center-channel-color);
+  }
+
+  // Item 7: the script's off path, by name.
+  &__script {
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__code {
+    padding: 0 var(--spacing-xxxs);
+    border-radius: var(--radius-xs);
+    background: rgba(var(--center-channel-color-rgb), 0.08);
+    font-family: var(--font-family-mono);
+    color: var(--center-channel-color);
+    overflow-wrap: anywhere;
+  }
+
+  // Q20 fallback (R3): the fixed length, read-only.
+  &__fixed {
+    margin: 0;
+    padding-top: var(--spacing-xxxs);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    color: var(--center-channel-color);
+  }
+
+  &__number {
+    max-width: 160px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+  }
+
+  &__coverage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-m);
+  }
+
+  &__emailed {
+    margin: 0;
+    font-size: var(--font-size-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-m);
+  }
+
+  &__search {
+    flex: 1 1 240px;
+    max-width: 320px;
+  }
+}

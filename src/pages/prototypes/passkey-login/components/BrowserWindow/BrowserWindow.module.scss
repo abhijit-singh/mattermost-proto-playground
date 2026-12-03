@@ -1,0 +1,127 @@
+// Neutral browser chrome stand-in. Follows the theme so dark mode stays legible.
+.browser-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(var(--center-channel-color-rgb), 0.16);
+  border-radius: var(--radius-l);
+  background: var(--center-channel-bg);
+  box-shadow: var(--elevation-4);
+
+  &__chrome {
+    flex: 0 0 auto;
+    background: rgba(var(--center-channel-color-rgb), 0.06);
+    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      sans-serif;
+    font-size: var(--font-size-75);
+  }
+
+  &__tabs {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-m);
+    padding: var(--spacing-xs) var(--spacing-m) 0;
+
+    &--windows {
+      padding-right: 0;
+    }
+  }
+
+  // Windows caption buttons (minimize, maximize, close), drawn inert.
+  &__controls {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-l);
+    margin-left: auto;
+    padding: 0 var(--spacing-m) var(--spacing-xxs);
+  }
+
+  &__dots {
+    display: inline-flex;
+    gap: var(--spacing-xxs);
+
+    span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(var(--center-channel-color-rgb), 0.24);
+    }
+  }
+
+  &__tab {
+    max-width: 220px;
+    padding: var(--spacing-xxs) var(--spacing-m);
+    overflow: hidden;
+    border-radius: var(--radius-s) var(--radius-s) 0 0;
+    background: var(--center-channel-bg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-s);
+    padding: var(--spacing-xs) var(--spacing-m);
+    background: var(--center-channel-bg);
+  }
+
+  &__inert {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--spacing-s);
+    min-width: 0;
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-xxxs);
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(var(--center-channel-color-rgb), 0.08);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--button-bg);
+      outline-offset: 1px;
+    }
+  }
+
+  &__address {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    min-width: 0;
+    padding: var(--spacing-xxxs) var(--spacing-s);
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: rgba(var(--center-channel-color-rgb), 0.06);
+    color: var(--center-channel-color);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+}

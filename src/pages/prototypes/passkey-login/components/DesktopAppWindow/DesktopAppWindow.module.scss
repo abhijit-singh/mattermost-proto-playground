@@ -1,0 +1,63 @@
+.desktop-app-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(var(--center-channel-color-rgb), 0.16);
+  border-radius: var(--radius-l);
+  background: var(--center-channel-bg);
+  box-shadow: var(--elevation-4);
+
+  &__titlebar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--spacing-l);
+    padding: var(--spacing-xs) var(--spacing-m);
+    background: var(--sidebar-teambar-bg);
+    color: var(--sidebar-header-text-color);
+    font-size: var(--font-size-75);
+  }
+
+  &__dots {
+    display: inline-flex;
+    gap: var(--spacing-xxs);
+
+    span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(var(--sidebar-text-rgb), 0.4);
+    }
+  }
+
+  &__server {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__tab {
+    padding: var(--spacing-xxxs) var(--spacing-m);
+    border-radius: var(--radius-s);
+    background: rgba(var(--sidebar-text-rgb), 0.16);
+  }
+
+  // Windows caption buttons, drawn inert.
+  &__controls {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-l);
+    margin-left: auto;
+  }
+
+  &__viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+}

@@ -1,0 +1,24 @@
+// The post-log-in modal sits in a frame inside the app window, not the
+// viewport, so it fits that frame: the Modal's own viewport-based limits
+// would let it spill past a 1280×800 window. The body scrolls (Modal's
+// Scrollbar) and the footer stays pinned; at 640px wide the dialog narrows
+// and the steps reflow.
+.setup-modal {
+  max-width: 100%;
+  max-height: 100%;
+
+  // The overlay's default bottom inset is sized for a full viewport; inside
+  // an app window it would leave the dialog too short, so keep an even inset.
+  &__overlay {
+    padding: var(--spacing-l);
+  }
+
+  // The skip-cost line in the footer's leading slot. It is a sentence, not a
+  // status label, so it reads as body help text at the 0.72 text floor.
+  &__skip-cost {
+    margin: 0;
+    font-weight: var(--font-weight-regular);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,0 +1,354 @@
+// Stand-in for an OS-owned dialog. Deliberately NOT Compass chrome: system
+// font, neutral surface, dashed outline, and a visible "Stand-in" caption.
+// Raw values are allowed here only where no token exists for OS styling.
+.os-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-modal, 1000) + 10);
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-l);
+  background: rgba(0, 0, 0, 0.32);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+
+  &--center {
+    align-items: center;
+  }
+
+  &--bottom {
+    align-items: flex-end;
+    padding: var(--spacing-s);
+  }
+
+  &__dialog {
+    width: min(360px, 100%);
+    box-sizing: border-box;
+    padding: var(--spacing-l);
+    border: 2px dashed rgba(0, 0, 0, 0.4);
+    border-radius: var(--radius-l);
+    background: rgb(242, 242, 247);
+    color: rgb(28, 28, 30);
+    box-shadow: var(--elevation-5);
+    text-align: center;
+  }
+
+  &__caption {
+    margin: 0 0 var(--spacing-s);
+    font-size: var(--font-size-50);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgb(99, 99, 102);
+  }
+
+  &__title {
+    margin: 0 0 var(--spacing-xs);
+    font-size: var(--font-size-200);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__body {
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgb(72, 72, 74);
+  }
+
+  &__glyph {
+    width: 48px;
+    height: 48px;
+    margin: var(--spacing-m) auto;
+    border: 3px solid rgb(10, 132, 255);
+    border-radius: 50%;
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--spacing-s);
+    justify-content: center;
+  }
+
+  &__button {
+    flex: 1;
+    min-height: 40px;
+    padding: var(--spacing-xs) var(--spacing-m);
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    border-radius: var(--radius-m);
+    background: rgb(255, 255, 255);
+    color: rgb(28, 28, 30);
+    font: inherit;
+    font-size: var(--font-size-75);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid rgb(10, 132, 255);
+      outline-offset: 2px;
+    }
+
+    &--default {
+      border-color: rgb(10, 132, 255);
+      background: rgb(10, 132, 255);
+      color: rgb(255, 255, 255);
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  // macOS "Sign In" sheet (sign-in mode), drawn from the waiting base:
+  // a grey-glass panel, large radius, the page dimmed behind it.
+  &--macos {
+    background: rgba(0, 0, 0, 0.24);
+  }
+
+  &__mac {
+    display: flex;
+    flex-direction: column;
+    width: min(480px, 100%);
+    box-sizing: border-box;
+    padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-l);
+    border: 2px dashed rgba(0, 0, 0, 0.32);
+    border-radius: var(--radius-xl);
+    background: rgb(229, 229, 229);
+    color: rgb(28, 28, 30);
+    box-shadow: var(--elevation-6);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+
+    .os-sheet__caption {
+      text-align: left;
+    }
+  }
+
+  &__mac-title {
+    margin: 0 0 var(--spacing-xxxs);
+    font-size: var(--font-size-300);
+    line-height: var(--line-height-300);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__mac-body {
+    margin: 0 0 var(--spacing-xl);
+  }
+
+  &__mac-source {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-s) var(--spacing-l);
+    border-radius: var(--radius-l);
+    background: rgb(212, 212, 212);
+    color: rgb(72, 72, 74);
+  }
+
+  &__mac-app {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    color: rgb(28, 28, 30);
+  }
+
+  // Stand-in for the Passwords app icon.
+  &__mac-app-icon {
+    width: var(--icon-size-24);
+    height: var(--icon-size-24);
+    border-radius: var(--radius-m);
+    background:
+      linear-gradient(
+          90deg,
+          rgb(255, 204, 0) 0 25%,
+          rgb(52, 199, 89) 25% 50%,
+          rgb(0, 122, 255) 50% 75%,
+          rgb(175, 82, 222) 75%
+        )
+        center / 60% 50% no-repeat,
+      rgb(28, 28, 30);
+  }
+
+  &__mac-touch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-s);
+    margin: var(--spacing-l) auto var(--spacing-xl);
+    padding: var(--spacing-xs) var(--spacing-l);
+    border: 0;
+    border-radius: var(--radius-l);
+    background: transparent;
+    color: rgb(28, 28, 30);
+    font: inherit;
+    font-size: var(--font-size-200);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid rgb(10, 132, 255);
+      outline-offset: 2px;
+    }
+  }
+
+  // Stand-in for the Touch ID fingerprint: concentric pink rings.
+  &__mac-print {
+    width: var(--icon-size-52);
+    height: var(--icon-size-52);
+    border-radius: 50%;
+    background: repeating-radial-gradient(
+      circle,
+      rgb(255, 55, 95) 0 1.5px,
+      transparent 1.5px 4px
+    );
+  }
+
+  &__mac-actions {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &__mac-button {
+    padding: var(--spacing-xxs) var(--spacing-l);
+    border: 1px solid rgba(0, 0, 0, 0.48);
+    border-radius: var(--radius-pill);
+    background: rgb(214, 214, 214);
+    color: rgb(28, 28, 30);
+    font: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid rgb(10, 132, 255);
+      outline-offset: 2px;
+    }
+
+    &[aria-disabled='true'] {
+      cursor: default;
+    }
+  }
+
+  // Windows Security "Making sure it's you" dialog (sign-in mode, round 2
+  // item 3): a light Windows 11 surface, accent OK beside Cancel, a Windows
+  // Hello PIN field. Raw colors are OS styling with no token.
+  &--windows {
+    background: rgba(0, 0, 0, 0.32);
+  }
+
+  &__win {
+    display: flex;
+    flex-direction: column;
+    width: min(440px, 100%);
+    box-sizing: border-box;
+    padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-l);
+    border: 2px dashed rgba(0, 0, 0, 0.32);
+    border-radius: var(--radius-l);
+    background: rgb(243, 243, 243);
+    color: rgb(28, 28, 30);
+    box-shadow: var(--elevation-6);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    text-align: left;
+  }
+
+  &__win-app {
+    margin: 0 0 var(--spacing-m);
+    font-size: var(--font-size-75);
+    color: rgb(72, 72, 74);
+  }
+
+  &__win-title {
+    margin: 0 0 var(--spacing-s);
+    font-size: var(--font-size-400);
+    line-height: var(--line-height-400);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__win-body {
+    margin: 0 0 var(--spacing-xs);
+    color: rgb(56, 56, 58);
+  }
+
+  &__win-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-m);
+  }
+
+  // Stand-in for the Windows Hello glyph: a rounded face outline.
+  &__win-hello {
+    width: var(--icon-size-40);
+    height: var(--icon-size-40);
+    margin-bottom: var(--spacing-xs);
+    fill: none;
+    // OS stand-in color (Windows accent blue), as the field underline uses.
+    stroke: rgb(0, 95, 184);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &__win-label {
+    font-size: var(--font-size-75);
+    color: rgb(56, 56, 58);
+  }
+
+  &__win-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 32px;
+    padding: var(--spacing-xxs) var(--spacing-s);
+    border: 1px solid rgba(0, 0, 0, 0.32);
+    border-bottom: 2px solid rgb(0, 95, 184);
+    border-radius: var(--radius-s);
+    background: rgb(255, 255, 255);
+    color: rgb(28, 28, 30);
+    font: inherit;
+
+    &:focus-visible {
+      outline: 2px solid rgb(0, 95, 184);
+      outline-offset: 1px;
+    }
+  }
+
+  &__win-link {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: rgb(0, 84, 166);
+    font: inherit;
+    cursor: default;
+
+    &:focus-visible {
+      outline: 2px solid rgb(0, 95, 184);
+      outline-offset: 2px;
+    }
+  }
+
+  &__win-actions {
+    display: flex;
+    gap: var(--spacing-s);
+    margin-top: var(--spacing-l);
+  }
+
+  &__win-button {
+    flex: 1;
+    min-height: 32px;
+    padding: var(--spacing-xxs) var(--spacing-m);
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    border-radius: var(--radius-s);
+    background: rgb(251, 251, 251);
+    color: rgb(28, 28, 30);
+    font: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid rgb(0, 95, 184);
+      outline-offset: 2px;
+    }
+
+    &--default {
+      border-color: rgb(0, 95, 184);
+      background: rgb(0, 95, 184);
+      color: rgb(255, 255, 255);
+    }
+  }
+}

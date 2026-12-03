@@ -1,0 +1,55 @@
+// Stand-in for a third-party page. Deliberately NOT Compass chrome: system
+// font, neutral surface, dashed outline. Raw values only where no token
+// exists for third-party styling (as in OsPasskeySheet).
+.provider-error {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: var(--spacing-xxxxl) var(--spacing-l);
+  background: rgb(243, 242, 241);
+  color: rgb(27, 27, 27);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+
+  &__panel {
+    width: min(440px, 100%);
+    box-sizing: border-box;
+    padding: var(--spacing-xxl);
+    border: 2px dashed rgba(0, 0, 0, 0.4);
+    background: rgb(255, 255, 255);
+  }
+
+  &__caption {
+    margin: 0 0 var(--spacing-m);
+    font-size: var(--font-size-50);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgb(99, 99, 102);
+  }
+
+  &__brand {
+    margin: 0 0 var(--spacing-m);
+    font-size: var(--font-size-200);
+    font-weight: var(--font-weight-semibold);
+    color: rgb(80, 80, 80);
+  }
+
+  &__title {
+    margin: 0 0 var(--spacing-xs);
+    font-size: var(--font-size-300);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__body {
+    margin: 0;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    color: rgb(72, 72, 74);
+  }
+}

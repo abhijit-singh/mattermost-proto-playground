@@ -1,0 +1,16 @@
+// A QR code must stay dark-on-light in every theme to scan.
+.qr-code {
+  display: block;
+  width: 160px;
+  height: 160px;
+  border: 1px solid rgba(var(--center-channel-color-rgb), 0.16);
+  border-radius: var(--radius-s);
+
+  &__bg {
+    fill: rgb(255, 255, 255);
+  }
+
+  &__module {
+    fill: rgb(0, 0, 0);
+  }
+}

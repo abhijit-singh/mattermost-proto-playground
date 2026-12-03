@@ -1,0 +1,29 @@
+.admin-user {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  width: 100%;
+  max-width: 1280px;
+  min-height: 0;
+
+  // Item 7: the open-sessions notice above the list after a delete.
+  &__notice {
+    margin-bottom: var(--spacing-m);
+  }
+
+  // Verify-1 item 3: the empty line and its link to the Passkeys page.
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+    margin: 0;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+
+    p {
+      margin: 0;
+    }
+  }
+}

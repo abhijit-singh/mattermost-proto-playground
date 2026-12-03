@@ -1,0 +1,99 @@
+// Login card (S1): mirrors the shipped login.scss card. Single column.
+.login-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-l);
+  width: 100%;
+  box-sizing: border-box;
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-300);
+    line-height: var(--line-height-300);
+    font-weight: var(--font-weight-semibold);
+    color: var(--center-channel-color);
+  }
+
+  // Always mounted, so a result is announced when it appears.
+  &__result {
+    display: flex;
+    flex-direction: column;
+
+    &:empty {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid
+        rgba(var(--focus-ring-color-rgb, var(--button-bg-rgb)), 1);
+      outline-offset: 2px;
+      border-radius: var(--radius-m);
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-m);
+  }
+
+  &__field {
+    position: relative;
+  }
+
+  &__wide {
+    width: 100%;
+    justify-content: center;
+  }
+
+  &__divider {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-s);
+  }
+
+  &__rule {
+    flex: 1 1 auto;
+  }
+
+  &__divider-label {
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__options {
+    display: flex;
+    gap: var(--spacing-s);
+
+    &--column {
+      flex-direction: column;
+    }
+
+    &--row {
+      flex-wrap: wrap;
+
+      .login-card__option {
+        flex: 1 1 160px;
+      }
+    }
+  }
+
+  &__option {
+    justify-content: center;
+  }
+
+  &__status {
+    margin: 0;
+    min-height: var(--line-height-100);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    text-align: center;
+  }
+}

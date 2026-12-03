@@ -1,0 +1,218 @@
+// /passkeys/setup: single column (max 560px), works at 320px and 200% zoom.
+// The same steps fill the post-log-in modal body (`--modal`).
+.setup-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  box-sizing: border-box;
+  background: var(--center-channel-bg);
+  color: var(--center-channel-color);
+  font-family: var(--font-family-body);
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-s);
+    padding: var(--spacing-s) var(--spacing-l);
+    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+  }
+
+  &__identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-width: 0;
+    font-size: var(--font-size-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__site {
+    font-weight: var(--font-weight-semibold);
+    color: var(--center-channel-color);
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    width: 100%;
+    max-width: 560px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: var(--spacing-xxl) var(--spacing-l);
+  }
+
+  &__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-500);
+    line-height: var(--line-height-500);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__text {
+    margin: 0;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    overflow-wrap: anywhere;
+  }
+
+  &__subhead {
+    margin: 0;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__help {
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-m);
+    padding: var(--spacing-l);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.16);
+    border-radius: var(--radius-m);
+
+    // Step 2 under way: step 1 is its one-line Ready head only.
+    &--compact {
+      padding-block: var(--spacing-m);
+    }
+  }
+
+  &__step-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-s);
+  }
+
+  &__step-icon {
+    color: rgba(var(--center-channel-color-rgb), 0.64);
+  }
+
+  &__step-title {
+    flex: 1;
+    margin: 0;
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  // Step 1's Add passkey with, before a first attempt, Use my phone instead.
+  &__step-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+
+  &__step-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-m);
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid
+        rgba(var(--focus-ring-color-rgb, var(--button-bg-rgb)), 1);
+      outline-offset: var(--spacing-xxs);
+      border-radius: var(--radius-s);
+    }
+
+    > * {
+      max-width: 100%;
+    }
+  }
+
+  &__qr-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-l);
+    align-items: flex-start;
+  }
+
+  &__qr-text {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+    min-width: 0;
+  }
+
+  // Step 2's live region: the waiting notice or the Ready notice.
+  &__live {
+    align-self: stretch;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+  }
+
+  &__list-title {
+    margin: 0;
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-xs) var(--spacing-m);
+  }
+
+  // Modal body (post-log-in, over the app): the Modal owns the frame, the
+  // title and the padding, so the page's column and background drop away.
+  &--modal {
+    min-height: 0;
+    background: none;
+
+    .setup-page__main {
+      max-width: none;
+      padding: 0;
+    }
+  }
+
+  &__status-region {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

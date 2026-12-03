@@ -1,0 +1,66 @@
+// The shipped Manage Personal Access Tokens view, in a Compass Modal.
+.manage-tokens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-m);
+  font-size: var(--font-size-100);
+  line-height: var(--line-height-100);
+  color: var(--center-channel-color);
+
+  &__intro,
+  &__none {
+    margin: 0;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__token {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+    padding: var(--spacing-s) var(--spacing-m);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.16);
+    border-radius: var(--radius-m);
+  }
+
+  &__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--spacing-xxs);
+    }
+
+    dt {
+      font-weight: var(--font-weight-semibold);
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  // G5·C·2 polish 2: the line before Delete, then Delete.
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-s);
+  }
+
+  &__note {
+    flex: 1 1 240px;
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+}

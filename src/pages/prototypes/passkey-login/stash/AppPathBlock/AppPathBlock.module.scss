@@ -1,0 +1,21 @@
+// STASHED 2026-12-01: step 2's app path under a divider (rounds 2 to 4).
+.app-path-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+
+  &__subhead {
+    margin: 0;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__text {
+    margin: 0;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    overflow-wrap: anywhere;
+  }
+}

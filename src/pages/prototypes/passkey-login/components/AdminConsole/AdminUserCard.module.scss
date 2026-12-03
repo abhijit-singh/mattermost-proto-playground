@@ -1,0 +1,102 @@
+// Stand-in for the shipped AdminUserCard (mock 04).
+.admin-user-card {
+  border: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+  border-radius: var(--radius-m);
+  background: var(--center-channel-bg);
+  box-shadow: var(--elevation-1);
+  overflow: hidden;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-l);
+    min-height: 128px;
+    padding: var(--spacing-l) var(--spacing-xl) 0;
+    background: rgba(var(--center-channel-color-rgb), 0.04);
+    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+  }
+
+  &__avatar {
+    position: relative;
+    align-self: flex-start;
+    margin-bottom: calc(-1 * var(--spacing-xxxxxl));
+  }
+
+  &__picture {
+    position: absolute;
+    right: var(--spacing-xxs);
+    bottom: var(--spacing-xxs);
+  }
+
+  &__title {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+  }
+
+  &__name {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-400);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-400);
+    color: var(--center-channel-color);
+  }
+
+  &__id {
+    margin: 0;
+    font-size: var(--font-size-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-m) var(--spacing-xxl);
+    padding: var(--spacing-l) var(--spacing-xl) var(--spacing-l)
+      calc(120px + var(--spacing-xl) + var(--spacing-l));
+
+    @media (max-width: 900px) {
+      grid-template-columns: 1fr;
+      padding-left: var(--spacing-xl);
+    }
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+
+    label {
+      font-size: var(--font-size-75);
+      font-weight: var(--font-weight-semibold);
+      color: var(--center-channel-color);
+    }
+  }
+
+  &__static-label {
+    font-size: var(--font-size-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__static {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: var(--spacing-xxxl);
+    font-size: var(--font-size-100);
+    color: var(--center-channel-color);
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-s);
+    padding: var(--spacing-l) var(--spacing-xl);
+    border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+  }
+
+  &__spacer {
+    flex: 1 1 auto;
+  }
+}

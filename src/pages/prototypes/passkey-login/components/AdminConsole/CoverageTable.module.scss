@@ -1,0 +1,134 @@
+// Coverage list: a plain table in the shipped users-list grammar. Below a
+// 640px container it reflows into one block per user (G5·C·1 item 6), so it
+// never scrolls sideways.
+.coverage-table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-s);
+
+  &__frame {
+    container-type: inline-size;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: var(--center-channel-color);
+
+    th,
+    td {
+      padding: var(--spacing-xs) var(--spacing-s);
+      border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+      text-align: left;
+      vertical-align: middle;
+      overflow-wrap: anywhere;
+    }
+
+    thead th {
+      font-weight: var(--font-weight-semibold);
+      color: rgba(var(--center-channel-color-rgb), 0.72);
+      border-bottom-color: rgba(var(--center-channel-color-rgb), 0.16);
+      white-space: nowrap;
+    }
+
+    @container (max-width: 640px) {
+      tbody,
+      tr,
+      td {
+        display: block;
+      }
+
+      tbody th {
+        display: flex;
+      }
+
+      th,
+      td {
+        padding: 0;
+        border-bottom: none;
+      }
+
+      // "Email: …" lines; the visible column name comes from data-label.
+      td::before {
+        content: attr(data-label) ': ';
+        color: rgba(var(--center-channel-color-rgb), 0.72);
+      }
+    }
+  }
+
+  // Hidden visually in the reflow; screen readers keep the column headers.
+  &__head {
+    @container (max-width: 640px) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+
+  &__row {
+    @container (max-width: 640px) {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-xxs);
+      padding: var(--spacing-s) 0;
+      border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+    }
+  }
+
+  // Visually hidden: the panel title names the table on screen.
+  &__caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font-weight: var(--font-weight-regular);
+  }
+
+  &__avatar {
+    flex: 0 0 auto;
+  }
+
+  &__who {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  // Polish 1: a name with no drawn admin page is plain text.
+  &__display {
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-75);
+    color: var(--center-channel-color);
+  }
+
+  &__username {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__pager {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-xxs);
+  }
+
+  &__range {
+    margin-right: var(--spacing-xs);
+    font-size: var(--font-size-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+}

@@ -1,0 +1,88 @@
+// One passkey list for the setup page, Profile and the mobile success sheet.
+// Profile adds a pencil (rename) after the name, Delete, and an inline rename
+// form.
+.passkey-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-xs) var(--spacing-m);
+    padding: var(--spacing-s) 0;
+    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxxs);
+    min-width: 0;
+  }
+
+  &__name {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    font-weight: var(--font-weight-semibold);
+    color: var(--center-channel-color);
+    overflow-wrap: anywhere;
+  }
+
+  &__meta {
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  // The pencil sits on the name line. The name's 8px gap, pulled in 2px.
+  &__rename {
+    flex: none;
+    margin-inline-start: calc(-1 * var(--spacing-xxxxs));
+  }
+
+  // Profile: Delete (danger) at the row's end.
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xxs);
+  }
+
+  // A row in inline rename: the field, then Save and Cancel.
+  &__edit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    width: 100%;
+    max-width: 400px;
+  }
+
+  &__field {
+    width: 100%;
+  }
+
+  &__edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+  }
+
+  // Mobile body 200 (the in-app sheet).
+  &--mobile &__name {
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+  }
+
+  &--mobile &__meta {
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+  }
+}

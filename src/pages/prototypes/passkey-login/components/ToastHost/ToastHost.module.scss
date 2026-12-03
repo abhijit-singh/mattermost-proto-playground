@@ -1,0 +1,24 @@
+.toast-host {
+  position: absolute;
+  left: 50%;
+  bottom: var(--spacing-xl);
+  z-index: calc(var(--z-modal, 1000) + 20);
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  // Visually hidden, always mounted: the live region exists before a
+  // message is inserted, so the message is announced.
+  &__live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

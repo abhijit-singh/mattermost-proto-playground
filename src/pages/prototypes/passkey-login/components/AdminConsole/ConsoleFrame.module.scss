@@ -1,0 +1,72 @@
+// System Console frame (mock 02): back row, sidebar, header, scrolling body,
+// footer. Positioned so the scene's modals and toasts stay inside it.
+.console-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--center-channel-bg);
+
+  &__window {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 1280px;
+    min-height: 640px;
+  }
+
+  &__backbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-xxs) var(--spacing-m);
+    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+  }
+
+  &__body {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  &__sidebar {
+    display: flex;
+    flex: 0 0 auto;
+    min-height: 0;
+
+    // The proto sidebar ships a fixed demo height; fill the frame instead.
+    // Class + element outranks the sidebar's single class: no !important.
+    & > div {
+      height: 100%;
+    }
+  }
+
+  &__main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  &__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    background: rgba(var(--center-channel-color-rgb), 0.04);
+  }
+
+  &__scrollbar {
+    height: 100%;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    max-width: 960px;
+    padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-xxxl);
+    box-sizing: border-box;
+  }
+}

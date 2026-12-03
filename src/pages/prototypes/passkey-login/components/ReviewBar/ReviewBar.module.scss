@@ -1,0 +1,50 @@
+// Reviewer chrome above the stage. Visually distinct from product UI
+// (dashed outline, muted fill) so nobody mistakes it for the app.
+.review-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-s);
+  width: 100%;
+  max-width: 1280px;
+  box-sizing: border-box;
+  padding: var(--spacing-s) var(--spacing-m);
+  border: 1px dashed rgba(var(--center-channel-color-rgb), 0.24);
+  border-radius: var(--radius-m);
+  background: rgba(var(--center-channel-color-rgb), 0.04);
+
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-m);
+  }
+
+  &__select {
+    width: 260px;
+    max-width: 100%;
+  }
+
+  &__notes {
+    display: flex;
+    gap: var(--spacing-xs);
+    align-items: flex-start;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    margin-top: var(--spacing-xxxxs);
+    color: rgba(var(--center-channel-color-rgb), 0.64);
+  }
+
+  &__text {
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__label {
+    font-weight: var(--font-weight-semibold);
+    color: var(--center-channel-color);
+  }
+}

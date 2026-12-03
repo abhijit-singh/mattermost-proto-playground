@@ -1,0 +1,47 @@
+// Native prompt and in-app success: mobile Body 200.
+.mobile-passkey {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-m);
+  padding: var(--spacing-xl) var(--spacing-l);
+
+  &__hero {
+    color: var(--button-bg);
+
+    &--success {
+      color: var(--color-success);
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-400);
+    line-height: var(--line-height-400);
+    font-weight: var(--font-weight-semibold);
+    color: var(--center-channel-color);
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__text {
+    margin: 0;
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+    margin-top: var(--spacing-m);
+
+    > * {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}

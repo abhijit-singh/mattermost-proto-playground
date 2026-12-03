@@ -1,0 +1,47 @@
+// Console setting row (mock 02; compass-design layouts/admin-console).
+.console-setting {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.32fr) minmax(0, 1fr);
+  gap: var(--spacing-xl);
+
+  @media (max-width: 720px) {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-s);
+  }
+
+  &__label {
+    padding-top: var(--spacing-xxxs);
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-100);
+    color: var(--center-channel-color);
+  }
+
+  &__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+    min-width: 0;
+    max-width: 640px;
+  }
+
+  &__radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xl);
+
+    // Documented override: Radio is full width by default; a boolean pair
+    // sits side by side (compass-build house rule 1 exception).
+    > * {
+      width: auto;
+      flex: 0 0 auto;
+    }
+  }
+
+  &__help {
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+}

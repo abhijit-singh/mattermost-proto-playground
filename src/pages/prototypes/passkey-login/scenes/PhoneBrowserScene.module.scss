@@ -1,0 +1,25 @@
+.phone-login {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-m);
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-500);
+    line-height: var(--line-height-500);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__text {
+    margin: 0;
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__button {
+    width: 100%;
+    justify-content: center;
+  }
+}

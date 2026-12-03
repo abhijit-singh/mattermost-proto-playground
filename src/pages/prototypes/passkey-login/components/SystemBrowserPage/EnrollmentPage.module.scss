@@ -1,0 +1,91 @@
+.enrollment-page {
+  &__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  &__heading {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-400);
+    line-height: var(--line-height-400);
+    font-weight: var(--font-weight-semibold);
+    color: var(--center-channel-color);
+
+    &:focus-visible {
+      outline: 2px solid
+        rgba(var(--focus-ring-color-rgb, var(--button-bg-rgb)), 1);
+      outline-offset: 2px;
+      border-radius: var(--radius-s);
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
+  &__text {
+    margin: 0;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__result-icon {
+    &--success {
+      color: var(--color-success);
+    }
+
+    &--warning {
+      color: var(--color-warning);
+    }
+
+    &--danger {
+      color: var(--error-text, var(--color-danger));
+    }
+  }
+
+  &__actions,
+  &__return {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+  }
+
+  // Two equal actions side by side (SB-1 desktop not-logged-in, set B
+  // round 2): Copy link and Try again, both tertiary under the "Return to
+  // the app" lead (verify-1 item 1).
+  &__pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-s);
+  }
+
+  &__wide {
+    width: 100%;
+    justify-content: center;
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    text-align: center;
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: var(--line-height-100);
+    margin: 0;
+    font-size: var(--font-size-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+
+    &:empty {
+      min-height: 0;
+    }
+  }
+}

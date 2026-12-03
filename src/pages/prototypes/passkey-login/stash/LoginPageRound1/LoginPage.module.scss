@@ -1,0 +1,82 @@
+// Login page layout: the shipped message + card pair (login.scss), and a
+// mobile stand-in. One-off layout widths have no token.
+.login-page {
+  display: flex;
+  justify-content: center;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: var(--spacing-xxxxl) var(--spacing-l);
+  overflow: auto;
+  background: var(--center-channel-bg);
+  color: var(--center-channel-color);
+  font-family: var(--font-family-body);
+
+  &__content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--spacing-xxxxl);
+    width: 100%;
+    max-width: 960px;
+  }
+
+  &__message {
+    display: flex;
+    flex: 1 1 280px;
+    flex-direction: column;
+    gap: var(--spacing-s);
+    max-width: 440px;
+    padding-top: var(--spacing-xxl);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-700);
+    line-height: var(--line-height-700);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__subtitle {
+    margin: 0;
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__card {
+    flex: 0 1 400px;
+    box-sizing: border-box;
+    padding: var(--spacing-xxl);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+    border-radius: var(--radius-l);
+    background: var(--center-channel-bg);
+    box-shadow: var(--elevation-3);
+  }
+
+  &--mobile {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--spacing-xl);
+    padding: var(--spacing-xxl) var(--spacing-l);
+  }
+
+  &__server {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxxs);
+  }
+
+  &__server-name {
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__server-host {
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+}

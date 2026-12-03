@@ -1,0 +1,13 @@
+// The app with the app-wide bar stacked above it (shipped announcement bar
+// position: above the global header).
+.admin-bar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+
+  &__app {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}

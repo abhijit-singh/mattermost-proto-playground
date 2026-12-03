@@ -1,0 +1,152 @@
+// Login card: the shipped login.scss card content (spacing, divider, provider
+// row/column) on Compass components. Overrides on Compass Button are scoped
+// under the options row so they win over the emphasis class.
+.login-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+
+  // Shipped: Metropolis 22/28 semibold.
+  &__title {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-500);
+    line-height: var(--line-height-500);
+    font-weight: var(--font-weight-semibold);
+    color: var(--center-channel-color);
+  }
+
+  // Shipped AlertBanner slot: margin 20px 0 10px. Always mounted for the
+  // result, so a result is announced when it appears.
+  &__banner {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--spacing-xl);
+
+    &:empty {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus-ring-color, var(--button-bg));
+      outline-offset: 2px;
+      border-radius: var(--radius-m);
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxl);
+    margin-top: var(--spacing-xxl);
+  }
+
+  &__field {
+    position: relative;
+  }
+
+  // Shipped: the link sits 17px under the field, left-aligned.
+  &__forgot {
+    align-self: flex-start;
+    margin-top: calc(var(--spacing-xs) * -1);
+  }
+
+  &__submit {
+    width: 100%;
+    justify-content: center;
+  }
+
+  // Shipped: a hairline with the label on the card background, 40px above
+  // and below.
+  &__divider {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-s);
+    margin: var(--spacing-xxxxl) 0;
+  }
+
+  &__rule {
+    flex: 1 1 auto;
+  }
+
+  &__divider-label {
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.75);
+  }
+
+  &__options {
+    display: flex;
+    gap: var(--spacing-xs);
+
+    // Shipped SSO-only: a column, 22px under the title, 24px apart.
+    &--column {
+      flex-direction: column;
+      gap: var(--spacing-xxl);
+      margin-top: var(--spacing-xl);
+    }
+
+    // Shipped email + SSO: a wrapping row, equal widths, 136px minimum.
+    &--row {
+      flex-wrap: wrap;
+
+      .login-card__provider {
+        flex: 1 1 0%;
+        min-width: 136px;
+      }
+    }
+
+    // Shipped .external-login-button: neutral outline (0.16), label at
+    // 0.75. The Compass secondary is blue; these restyle it to the base.
+    .login-card__provider {
+      --button-fg: rgba(var(--center-channel-color-rgb), 0.75);
+
+      justify-content: center;
+      background-color: var(--center-channel-bg);
+      box-shadow: inset 0 0 0 1px rgba(var(--center-channel-color-rgb), 0.16);
+
+      &:hover:not(:disabled) {
+        background-color: rgba(var(--center-channel-color-rgb), 0.04);
+        box-shadow: inset 0 0 0 1px rgba(var(--center-channel-color-rgb), 0.24);
+      }
+
+      &:active:not(:disabled) {
+        background-color: rgba(var(--center-channel-color-rgb), 0.08);
+      }
+
+      &:focus-visible {
+        --focus-ring-color: var(--button-bg);
+      }
+
+      &:disabled {
+        --button-fg: rgba(var(--center-channel-color-rgb), 0.4);
+
+        box-shadow: inset 0 0 0 1px rgba(var(--center-channel-color-rgb), 0.16);
+      }
+    }
+  }
+
+  &__brand {
+    display: block;
+    width: var(--icon-size-16);
+    height: var(--icon-size-16);
+  }
+
+  // Screen-reader only: see LoginCard.tsx.
+  &__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

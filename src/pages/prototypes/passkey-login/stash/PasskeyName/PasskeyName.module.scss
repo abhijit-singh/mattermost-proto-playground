@@ -1,0 +1,17 @@
+// STASHED 2026-11-30. See ../README.md.
+.passkey-name {
+  width: 100%;
+  max-width: 400px;
+
+  &__line {
+    display: flex;
+    flex-wrap: wrap;
+    // Baseline, not center, so "Change" sits on the name's baseline.
+    align-items: baseline;
+    gap: var(--spacing-xs);
+    margin: 0;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+}
