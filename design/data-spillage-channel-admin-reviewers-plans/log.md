@@ -47,3 +47,7 @@ explorer_pick=B
 ## 2026-12-07T14:19:03Z critique-options start
 
 status: active
+
+## 2026-12-07T14:21:35Z merge-critique-options round 1
+
+decision: back-edge

@@ -49,7 +49,7 @@ research_invalidates_frame: false
 research_invalidation_applied: false
 options_round: 1
 options_phase: explore
-options_decision: null
+options_decision: back-edge
 options_applied: false
 refine_used: false
 refine_option: null
@@ -102,3 +102,22 @@ designer_recommendation:
   reason: "Compliance is on: the source decides who may receive quarantined reports on ABAC channels. Nothing is selected, and the two plans differ in interaction model: Plan A is one server True/False control, Plan B adds a Follow server / On / Off choice plus a member picker in Channel Settings and in System Console Channel Configuration. All changes land on existing surfaces (Data Spillage Handling, Channel Settings Configuration, Channel Configuration), and no strong prototype phrase appears, so this is not a prototype; the open choice between two plans fits explore rather than tweak. Confidence is medium because a single-plan decision could reduce this to a tweak."
 commit: 464b8028527db1d503280489469444767fb3fb9f
 design_pass_version: 2026-11-24.3
+last_option_scores:
+  A:
+    1: 3
+    2: 5
+    3: 4
+    4: 3
+    5: 3
+    6: 5
+    7: 4
+  B:
+    1: 4
+    2: 5
+    3: 3
+    4: 3
+    5: 3
+    6: 4
+    7: 3
+options_target: explore
+options_reason: No option is eligible.
