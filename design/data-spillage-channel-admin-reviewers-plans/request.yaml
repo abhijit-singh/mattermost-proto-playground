@@ -9,30 +9,32 @@ rounds_max: 10
 compliance: true
 mode: gated
 rules_fired:
-  - "tweak:setting"
-  - "size-small:setting"
-  - "compliance:role+abac+policy"
-  - "signal:phrase:tweak:setting"
-  - "signal:surface:tweak:page+panel+banner+channel+ui"
+  - "tweak: "setting\""
+  - "size-small: "setting\""
+  - "compliance: "role+abac+policy\""
+  - "signal: "phrase:tweak:setting\""
+  - "signal: "surface:tweak:page+panel+banner+channel+ui\""
 size_signals:
   novelty: unknown
   interaction_depth: unknown
   prior_art: unknown
-prototype: null
-risk_flags: []
-risk_score: 0
-approval_required: pm-or-eng
+prototype: scenes
+risk_flags:
+  - admin_console
+  - permissions_or_security_copy
+risk_score: 3
+approval_required: designer
 outcome_headline: "[INFERRED] Current channel admins of a channel receive quarantined message reports for that channel, in addition to the configured reviewers."
 users: "[INFERRED] System Console reviewers, System Administrators, Team Administrators, channel admins, and a program security officer"
 customer_words: null
 decider: Cursor Agent
-lighthouse_name: null
-verified: null
+lighthouse_name: GAP (owner)
+verified: GAP (owner)
 needs_confirmation:
   - field: outcome_headline
     value: "[INFERRED] Current channel admins of a channel receive quarantined message reports for that channel, in addition to the configured reviewers."
     added_by: triage
-stage_frame: pending
+stage_frame: complete
 stage_research: pending
 stage_explore: pending
 stage_critique_options: pending
