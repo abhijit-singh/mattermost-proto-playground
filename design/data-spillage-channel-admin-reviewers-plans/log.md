@@ -27,3 +27,11 @@ prototype=scenes
 risk_flags=admin_console,permissions_or_security_copy
 lighthouse_name=GAP (owner)
 verified=GAP (owner)
+
+## 2026-12-07T13:44:32Z research start
+
+status: active
+
+## 2026-12-07T13:48:34Z research complete
+
+status: complete

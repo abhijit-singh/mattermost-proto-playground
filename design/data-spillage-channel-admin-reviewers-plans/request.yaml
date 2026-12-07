@@ -35,7 +35,7 @@ needs_confirmation:
     value: "[INFERRED] Current channel admins of a channel receive quarantined message reports for that channel, in addition to the configured reviewers."
     added_by: triage
 stage_frame: complete
-stage_research: pending
+stage_research: complete
 stage_explore: pending
 stage_critique_options: pending
 stage_build: pending
