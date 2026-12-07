@@ -49,10 +49,10 @@ research_invalidates_frame: false
 research_invalidation_applied: false
 options_round: 2
 options_phase: explore
-options_decision: null
+options_decision: refine
 options_applied: false
 refine_used: false
-refine_option: null
+refine_option: B
 back_edge_research: false
 back_edge_frame: false
 late_back_edge: false
@@ -108,16 +108,16 @@ last_option_scores:
     2: 5
     3: 4
     4: 3
-    5: 3
+    5: 5
     6: 5
-    7: 4
+    7: 3
   B:
     1: 4
     2: 5
     3: 3
     4: 3
-    5: 3
+    5: 4
     6: 4
-    7: 3
-options_target: explore
-options_reason: No option is eligible.
+    7: 4
+options_target: B
+options_reason: No option is eligible. Refining the best option that passes lines 1 and 6.

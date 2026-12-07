@@ -1,4 +1,4 @@
-# Options critique: data-spillage-channel-admin-reviewers-plans, round 1
+# Options critique: data-spillage-channel-admin-reviewers-plans, round 2
 
 ## Option A
 
@@ -8,9 +8,9 @@
 | 2 | Distinct | 5 |
 | 3 | Grounded | 4 |
 | 4 | Tests the assumptions | 3 |
-| 5 | Compass fit on paper | 3 |
+| 5 | Compass fit on paper | 5 |
 | 6 | Direction | 5 |
-| 7 | Feasibility | 4 |
+| 7 | Feasibility | 3 |
 
 ## Option B
 
@@ -20,11 +20,11 @@
 | 2 | Distinct | 5 |
 | 3 | Grounded | 3 |
 | 4 | Tests the assumptions | 3 |
-| 5 | Compass fit on paper | 3 |
+| 5 | Compass fit on paper | 4 |
 | 6 | Direction | 4 |
-| 7 | Feasibility | 3 |
+| 7 | Feasibility | 4 |
 
 preferred: B
-decision: back-edge
+decision: refine
 recommend: 
-target: explore
+target: B
