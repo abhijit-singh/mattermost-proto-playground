@@ -75,3 +75,7 @@ status: active
 ## 2026-12-07T14:42:18Z explore complete
 
 explorer_pick=B
+
+## 2026-12-07T14:44:12Z budget
+
+90 minutes have passed since intake. The script cannot see the 50 USD cap.
