@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
 import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
 import { useRegisterWalkthrough, useWalkthrough } from '@/walkthrough';
+import PlanAChannelConfigurationScene from './scenes/PlanAChannelConfigurationScene';
 import PlanAEmptyScene from './scenes/PlanAEmptyScene';
 import PlanAHandlingScene from './scenes/PlanAHandlingScene';
 import PlanBChannelConfigurationScene from './scenes/PlanBChannelConfigurationScene';
@@ -58,7 +59,17 @@ function renderScene(
         case 'plan-a-handling':
             return <PlanAHandlingScene />;
         case 'plan-a-empty':
-            return <PlanAEmptyScene />;
+            return (
+                <PlanAEmptyScene
+                    onOpenConfiguration={() => go('plan-a-configuration')}
+                />
+            );
+        case 'plan-a-configuration':
+            return (
+                <PlanAChannelConfigurationScene
+                    onOpenHandling={() => go('plan-a-handling')}
+                />
+            );
         case 'plan-b-handling':
             return <PlanBHandlingScene />;
         case 'plan-b-settings':

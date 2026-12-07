@@ -20,6 +20,7 @@ export const dataSpillageOptionsWalkthrough: WalkthroughDocument = {
             bullets: [
                 'True sends reports to the current channel admins of that channel, in addition to the reviewers above.',
                 'False leaves reports with those reviewers only.',
+                'The sentence beside Channel admins is visible before Save: turning it on sends open reports server-wide.',
                 'There is no Channel Settings control in this plan.',
             ],
             scene: 'plan-a-handling',
@@ -39,11 +40,12 @@ export const dataSpillageOptionsWalkthrough: WalkthroughDocument = {
             id: 'plan-a-empty',
             section: 'plan-a',
             title: 'When nobody qualifies',
-            lead: 'The Data Spillage bot sends a notice that names the channel by id and links to Channel Configuration. It does not include the message.',
+            lead: 'The Data Spillage bot sends a notice that names the channel by id and links to Plan A — Channel Configuration. It does not include the message.',
             lookFor: ['channel id x7k2', 'Channel Configuration'],
             bullets: [
-                'The display name is left out because that choice is not confirmed.',
-                'Plan A can add a recipient here only by making someone a channel admin, and only while the server setting is on.',
+                'The display name, team, message, files, author, and reason are left out.',
+                'The link opens Plan A — Channel Configuration, which has no Quarantine reports card.',
+                'This assumption fails if a person who cannot read the channel still receives the report.',
             ],
             scene: 'plan-a-empty',
             focus: {
@@ -54,6 +56,33 @@ export const dataSpillageOptionsWalkthrough: WalkthroughDocument = {
                     points: [
                         'No files, author, reason, team, or display name.',
                         'The quarantine itself still succeeds.',
+                    ],
+                },
+            },
+        },
+        {
+            id: 'plan-a-configuration',
+            section: 'plan-a',
+            title: 'Channel Configuration in Plan A',
+            lead: 'The notice opens the captured channel page. There is no Quarantine reports card. Make channel admin is on Elena Vasquez.',
+            lookFor: [
+                'Elena Vasquez',
+                'Make channel admin',
+                'Plan A — Data Spillage Handling',
+            ],
+            bullets: [
+                'Make channel admin adds a recipient only while the server Channel admins control is on.',
+                'The other fix is that server control, on Plan A — Data Spillage Handling.',
+            ],
+            scene: 'plan-a-configuration',
+            focus: {
+                id: 'plan-a-make-admin',
+                emphasis: 'ring',
+                note: {
+                    title: 'No quarantine card',
+                    points: [
+                        'Elena Vasquez is a fictional member.',
+                        'The server control is the other fix.',
                     ],
                 },
             },

@@ -15,10 +15,11 @@ import {
     PLAN_A_CHANNEL_ADMINS_HELP,
     PLAN_A_SAVE_OFF,
     PLAN_A_SAVE_ON,
+    PLAN_A_SEND_SCOPE,
     PLAN_B_CHANNEL_ADMINS_HELP,
-    PLAN_B_DOES_NOT_OVERWRITE,
     PLAN_B_SAVE_OFF,
     PLAN_B_SAVE_ON,
+    PLAN_B_SEND_SCOPE,
     QUARANTINE_REASONS,
 } from '../dataSpillageOptionsData';
 import settings from '../settings.module.scss';
@@ -216,7 +217,7 @@ export default function DataSpillagePage({ plan }: DataSpillagePageProps) {
                                 : PLAN_B_CHANNEL_ADMINS_HELP
                         }
                         extra={
-                            plan === 'b' ? PLAN_B_DOES_NOT_OVERWRITE : undefined
+                            plan === 'a' ? PLAN_A_SEND_SCOPE : PLAN_B_SEND_SCOPE
                         }
                         focusId={
                             plan === 'a' ? 'plan-a-channel-admins' : undefined

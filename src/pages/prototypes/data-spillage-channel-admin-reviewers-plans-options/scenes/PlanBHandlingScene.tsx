@@ -3,7 +3,7 @@ import SketchNote from '../components/SketchNote';
 import shell from '../shell.module.scss';
 
 const NOTE =
-    'Save stays off until Channel admins changes. Saving it does not overwrite a channel that has its own On or Off. The skip rule on this page is the plan: today the direct message is still sent, and the details call returns 403.';
+    'Save stays off until Channel admins changes. The sentence beside Channel admins is visible before Save: saving the server setting updates only channels still on Follow server setting. The skip rule on this page is the plan: today the direct message is still sent, and the details call returns 403.';
 
 export default function PlanBHandlingScene() {
     return (

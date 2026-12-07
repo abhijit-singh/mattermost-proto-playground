@@ -1,10 +1,9 @@
-import { CHANNEL_ID } from '../dataSpillageOptionsData';
+import { ABAC_SKIP_ASSUMPTION, CHANNEL_ID } from '../dataSpillageOptionsData';
 import DirectMessageShell from '../components/DirectMessageShell';
 import SketchNote from '../components/SketchNote';
 import shell from '../shell.module.scss';
 
-const NOTE =
-    'The display name is not used because PM has not confirmed it. The system admin can turn Channel admins on for this channel, or name a member, from Channel Configuration, without turning the server setting on.';
+const NOTE = `The display name is not used because PM has not confirmed it. The system admin can turn Channel admins on for this channel, or name a member, from Channel Configuration, without turning the server setting on. ${ABAC_SKIP_ASSUMPTION}`;
 
 type PlanBEmptySceneProps = {
     onOpenConfiguration: () => void;

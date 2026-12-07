@@ -17,8 +17,14 @@ export const PLAN_A_CHANNEL_ADMINS_HELP =
 export const PLAN_B_CHANNEL_ADMINS_HELP =
     'When true, channel admins receive quarantined message reports unless a channel turns them off. When false, they receive them only where a channel turns them on. Channels that have not chosen follow this setting.';
 
-export const PLAN_B_DOES_NOT_OVERWRITE =
-    'Channels that have not chosen follow this setting, and saving it does not overwrite a channel that has its own On or Off.';
+export const PLAN_A_SEND_SCOPE =
+    'Turning this on sends open reports server-wide. Reports already delivered stay delivered. This cannot be undone.';
+
+export const PLAN_B_SEND_SCOPE =
+    'Saving the server setting updates only channels still on Follow server setting. Reports already delivered stay delivered. This cannot be undone.';
+
+export const ABAC_SKIP_ASSUMPTION =
+    'Assumption: a person who cannot read the channel is skipped at send time. Research says that skip is the plan, not today\u2019s behavior. This assumption fails if a person who cannot read the channel still receives the report.';
 
 export const ADDITIONAL_REVIEWERS_HELP =
     'If enabled, system administrators will be sent quarantined posts for review from every team that they are a part of. Team administrators will only be sent quarantined posts for review from their respective teams.';
