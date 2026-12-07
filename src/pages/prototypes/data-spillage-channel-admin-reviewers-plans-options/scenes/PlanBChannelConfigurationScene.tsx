@@ -11,7 +11,10 @@ import AdminConsoleFrame from '../components/AdminConsoleFrame';
 import QuarantineReportsFields, {
     type ChannelAdminChoice,
 } from '../components/QuarantineReportsFields';
-import { CHANNEL_PERMISSIONS } from '../dataSpillageOptionsData';
+import {
+    CHANNEL_PERMISSIONS,
+    ELENA_MEMBER_VALUE,
+} from '../dataSpillageOptionsData';
 import channel from '../channel.module.scss';
 import shell from '../shell.module.scss';
 
@@ -24,7 +27,7 @@ export default function PlanBChannelConfigurationScene() {
     const roleId = useId();
     const [syncGroups, setSyncGroups] = useState(false);
     const [choice, setChoice] = useState<ChannelAdminChoice>('follow');
-    const [people, setPeople] = useState<string[]>([]);
+    const [people, setPeople] = useState<string[]>([ELENA_MEMBER_VALUE]);
 
     return (
         <div className={shell.shell}>

@@ -3,9 +3,12 @@ import { Combobox } from '@mattermost/compass-ui/components/combobox';
 import { Radio } from '@mattermost/compass-ui/components/radio';
 import {
     ABAC_PICKER_HELP,
+    ABAC_SKIP_ASSUMPTION,
     ADDITIONAL_PEOPLE_HELP,
     CHANNEL_MEMBERS,
     CHANNEL_SAVE_HELP,
+    ELENA_MEMBER_VALUE,
+    ELENA_SKIP_LINE,
     PICKER_OPEN_POINT,
 } from '../dataSpillageOptionsData';
 import styles from '../quarantine.module.scss';
@@ -27,8 +30,11 @@ export default function QuarantineReportsFields({
 }: QuarantineReportsFieldsProps) {
     const groupId = useId();
     const helpId = useId();
+    const skipId = useId();
+    const failId = useId();
     const name = useId();
     const [inputValue, setInputValue] = useState('');
+    const elenaIncluded = people.includes(ELENA_MEMBER_VALUE);
 
     return (
         <div className={styles.quarantine}>
@@ -90,9 +96,19 @@ export default function QuarantineReportsFields({
                     }
                     onPeople([]);
                 }}
-                aria-describedby={helpId}
+                aria-describedby={[helpId, elenaIncluded ? skipId : '', failId]
+                    .filter(Boolean)
+                    .join(' ')}
                 emptyMessage="No matching channel members"
             />
+            {elenaIncluded ? (
+                <p id={skipId} className={styles['quarantine__status']}>
+                    {ELENA_SKIP_LINE}
+                </p>
+            ) : null}
+            <p id={failId} className={styles['quarantine__status']}>
+                {ABAC_SKIP_ASSUMPTION}
+            </p>
             <p id={helpId} className={styles['quarantine__help']}>
                 {ADDITIONAL_PEOPLE_HELP}
             </p>

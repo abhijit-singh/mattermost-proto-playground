@@ -95,11 +95,13 @@ export const dataSpillageOptionsWalkthrough: WalkthroughDocument = {
             lookFor: [
                 'Follow server setting',
                 'Server setting is off.',
-                'Additional people',
+                'Elena Vasquez',
             ],
             bullets: [
                 'Follow server setting is the default. On and Off are the other choices.',
-                'Additional people are channel members. Elena Vasquez and Jonah Hale are the sample list.',
+                'Additional people includes Elena Vasquez. That is the selected member, not only a caption.',
+                'A second line says she is skipped on the next report if she can no longer read the channel.',
+                'This assumption fails if a person who cannot read the channel still receives the report.',
                 'The member limit is not confirmed. The PRFAQ allowed any user on a channel without a membership policy.',
             ],
             scene: 'plan-b-settings',
@@ -121,8 +123,14 @@ export const dataSpillageOptionsWalkthrough: WalkthroughDocument = {
             section: 'plan-b',
             title: 'Same choice in the System Console',
             lead: 'Channel Configuration keeps the captured cards and adds the same Quarantine reports choice. It shows no post content.',
-            lookFor: ['Quarantine reports', 'Make channel admin'],
+            lookFor: [
+                'Quarantine reports',
+                'Elena Vasquez',
+                'Make channel admin',
+            ],
             bullets: [
+                'Additional people includes Elena Vasquez. A second line says she is skipped on the next report if she can no longer read the channel.',
+                'This assumption fails if a person who cannot read the channel still receives the report.',
                 'Make channel admin is the sample of Plan A’s only per-channel fix. It is not how this page names a reviewer.',
                 'A system admin who cannot open the channel asks a channel admin or a member to use Channel Settings.',
             ],

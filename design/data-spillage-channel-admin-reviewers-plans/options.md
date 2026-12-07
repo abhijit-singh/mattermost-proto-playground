@@ -14,6 +14,54 @@ These are not selections.
 - **The server renames the bot display name to Data Spillage Bot on the next quarantine.** `getContentReviewBot` patches `app.system.data_spillage_bot.bot_displayname` ("Data Spillage Bot", `server/i18n/en.json` line 12717) the next time the bot is fetched (`content_flagging.go` line 419). A server that has not handled a quarantine since that rename can still show the old name. The captured review card still showed **content-review**, and that card in the sketch keeps that label. The new content-free notice uses the source's name, Data Spillage bot.
 - **The current report text is not reused.** The bot's plain text already names the reporter, the reason, the channel, the team, and the author (`content_flagging.go` lines 361 to 367). The new notice does not.
 
+## Option B
+
+Interaction model: the same server True/False is a live default, not a force. Each channel starts on Follow server setting. A channel can choose On or Off, and can name members who receive that channel's reports whether or not they are channel admins. Saving the server setting updates channels that are still following it and does not overwrite a channel set to On or Off. Saving a channel's block sends open reports for that channel only.
+
+### After-flow
+
+Empty channel. The quarantine, the reporter's confirmation, and hide-while-reviewed behave as in Plan A. System admins get the same content-free notice: `channel id x7k2`, a link to that channel's Channel Configuration page, and no message, files, author, reason, team, or display name. The display name is omitted because PM has not confirmed it. The link opens Plan B — Channel Configuration, which has the Quarantine reports card.
+
+From Channel Configuration the system admin can turn Channel admins on for this channel, or name a member, without turning the server setting on. If they cannot open the channel, they message a channel admin or a member, who uses the same block in Channel Settings. Named people are channel members in this sketch. On an ABAC channel the picker would offer only members allowed to read the channel. The PRFAQ allowed any user on a non-ABAC channel. That limit is not confirmed, and the sketch says so on the control.
+
+Assumption test, on Plan B — Channel Settings and Plan B — Channel Configuration. Additional people includes Elena Vasquez. That is the selected value in the member picker, her name on the control, not only a caption. A second line on each of those scenes says she is skipped on the next report if she can no longer read the channel. She stays on the list. This assumption fails if a person who cannot read the channel still receives the report. That sentence is visible on both scenes, and it stays visible on Plan B — Nobody qualifies. There is no second error screen. That is the ABAC skip. Research says it is the plan, not today's behavior: `createContentReviewPost` still sends the direct message (research.md, Contradictions, 1). The line does not name an attribute, because research says naming the reason can leak a person's standing, and the masking proposal was not read.
+
+What a save does to open reports. The server control starts False. Save on Data Spillage Handling stays disabled until that radio changes. The sentence beside that control, visible before Save, says saving the server setting updates only channels still on Follow server setting. Saving it does not overwrite a channel that has its own On or Off. For channels that follow the server, the save sends each open Pending or Assigned report to each current channel admin who is now eligible and does not already have it. Saving a channel's Quarantine reports block does the same for open reports in that channel only, including people named on the channel, and does not turn the server setting on. Reports already delivered stay delivered. There is no undo. A named person who later fails the channel's read check stays listed and is skipped at the next send, which is the Elena Vasquez state above.
+
+Precedent or novelty: Channel Settings → Join/Leave System Messages already overrides a broader setting. The Join/Leave block is the switch in `webapp/channels/src/components/channel_settings_modal/channel_settings_configuration_tab.tsx` at lines 1078 to 1092 (the section starts at line 419). The help on that block, lines 1195 to 1198, says join and leave messages are hidden for the channel regardless of account-wide Advanced settings: "When disabled, they are hidden regardless of account-wide Advanced settings." When the switch is on, they are shown in the channel for all users. Plan B uses that same shape: a channel block that can follow, force on, or force off a server default. Follow server setting keeps the server default. On forces channel admins on for that channel. Off forces them off.
+
+The server pair is the same shipped True/False as Plan A (`boolean_setting.tsx` lines 16 to 26). The three-way choice is the Compass pattern research already records: "Follow server / On / Off is three mutually exclusive choices with a default selected, which fits." The member picker is the Combobox people pattern the reviewer search already needs (`user_multiselector.tsx` line 225 is the shipped search; the Combobox guideline is the prototype field).
+
+Research found no prior design for channel admins as reviewers. The sentence in research.md is: "No prior design for channel admins as reviewers, and no external precedent, was found." Join/Leave is the precedent for the channel block. It is not a precedent for channel admins as reviewers. The content-free notice has the same novelty as in Plan A.
+
+Compass component map:
+
+| Need | Decision | Component |
+| --- | --- | --- |
+| Server True/False, as the live default | Step 1, same pair as Plan A. | `Radio`. The line under the help is text, not a second control. |
+| Follow server / On / Off | Step 1. One choice from three, one selected. Select is for a longer closed list. | `Radio`, stacked, with "Server setting is off." beside Follow server setting. |
+| Additional people | Step 1. A short list of people, more than one, with photos. Plan B — Channel Settings and Plan B — Channel Configuration start with Elena Vasquez selected. | `Combobox` `multiple`, options Elena Vasquez and Jonah Hale, avatars from `src/assets/avatars/`. |
+| Channel Settings modal | Step 1 for the dialog. The product stays on `GenericModal` (`channel_settings_modal.tsx` lines 535 to 552). The sketch uses Compass `Modal` plus `ModalOverlay`, which is the prototype path in the frame. | `Modal`, `ModalOverlay`, `Switch` for Channel Banner and Join/Leave, `TextInput` for the banner fields. |
+| Channel Configuration cards | Step 1. | `AdminPanel` for each captured card and for the new Quarantine reports card. `Checkbox` for the permission grid. `Switch` for the channel-management toggles. `Select` for the sample Make channel admin role. |
+| Content-free notice in a direct message | Step 1, same decision as Plan A, named here so this map does not inherit a gap. Two candidates: `Message` from `@mattermost/compass-proto`, and `SectionNotice` from `@mattermost/compass-ui/components/section-notice`. The sketch uses `Message`, because the notice is one bot post. `SectionNotice` does not fit a direct message: it is an in-context alert for a settings page or admin panel, not a post in a conversation. | `ChannelShell`, `ChannelHeader`, `Message`, and `MessageInput` from `@mattermost/compass-proto`. |
+| Review card | Step 1. Not new UI. The shared scene redraws the captured card. | `Chip`, `Select`, `Button`, and `UserAvatar`. No channel-admin control is added. |
+
+No step-4 request. The picker limit and the id-only notice are open product decisions, not missing components.
+
+Production gaps. There is no per-channel quarantine-report setting in the webapp today. Channel Settings (`channel_settings_configuration_tab.tsx`) and Channel Configuration (`channel_details.tsx`) have no such field, so nothing stores Follow server setting, On, Off, or the named people. The permission that would edit that field does not exist. The nearest gate is who can open the Configuration tab (`channel_settings_modal.tsx` line 194), which is narrower than channel admin, and the System Console card is limited to system admins. The picker would use the existing channel-members API (`getChannelMembers` on `ChannelMembers`, `server/channels/api4/channel.go` line 99). The ABAC filter is the channel's existing read check, not a new attribute list. `requireChannelReadAccess` (`server/channels/api4/channel.go` line 1071) calls `EnforceChannelReadAccess`. The picker and the send-time skip use that check. They do not add an attribute catalog. Open-report replay is not an existing endpoint. `InitContentFlagging` (`server/channels/api4/content_flagging.go` lines 18 to 37) lists flag, get, remove, keep, report, and assign routes, and no route that resends open Pending or Assigned reports. The count of open reports the Save sentence describes is that same gap.
+
+Roadmap doors:
+
+- **Closes the door that only system admins set reviewers.** Cost: a channel admin can add a member who then receives the message.
+- **Opens a per-channel override.** One channel can include its admins while the server is off, or exclude them while the server is on. Cost of not taking this door is Plan A's: the mixed server cannot make that exception.
+- **Opens naming a member who is not a channel admin.** Cost of the member limit, if confirmed: a program security officer who is not a member cannot be named, and someone must add them to the channel first. The PRFAQ's "any user" door stays open until that limit is confirmed. The sketch does not close it.
+- **Leaves the shared cards in place.** Notification settings, reasons, required comments, hide-while-reviewed, and the review card stay. There is still no inbox, no routing by reason, and no undo.
+- **Leaves open, and does not draw:** the same items Plan A leaves open; who sees the Configuration tab (today it depends on banner, translation, shared-channel, or join/leave permission, which is narrower than "can administer the channel"); whether a system admin can fail `channel_read_access` (the enterprise rules were not in this checkout).
+
+## Compared options
+
+Nothing is selected. Plan A is kept here, unchanged in meaning, so a critic can score distinctness. Both sketches stay in `src/pages/prototypes/data-spillage-channel-admin-reviewers-plans-options/`. This heading does not record a choice.
+
 ## Option A
 
 Interaction model: one server True/False, read at send time, with no per-channel choice. Channel admins are included for every channel or for none. The only per-channel fix is the existing Make channel admin action, and it adds a recipient only while the server setting is true. A save that turns the setting on sends open reports across the server. A channel cannot diverge.
@@ -50,49 +98,3 @@ Roadmap doors:
 - **Closes naming a person who is not a channel admin.** Cost: a program security officer receives reports only after someone makes them a channel admin, and only while the server setting is on.
 - **Opens a single switch on the page that already exists.** A collateral server leaves it off. A compartmented server turns it on once. Make channel admin stays the only per-channel lever.
 - **Leaves open, and does not draw:** channel display name versus channel id (PM); a count of open reports (the sentence beside Channel admins is visible before Save, and the settings page still does not return that count); a "last changed" line (the source asks for none); a list of who was skipped and why (the masking proposal was not read); the 403 screen today's details call returns.
-
-## Option B
-
-Interaction model: the same server True/False is a live default, not a force. Each channel starts on Follow server setting. A channel can choose On or Off, and can name members who receive that channel's reports whether or not they are channel admins. Saving the server setting updates channels that are still following it and does not overwrite a channel set to On or Off. Saving a channel's block sends open reports for that channel only.
-
-### After-flow
-
-Empty channel. The quarantine, the reporter's confirmation, and hide-while-reviewed behave as in Plan A. System admins get the same content-free notice: `channel id x7k2`, a link to that channel's Channel Configuration page, and no message, files, author, reason, team, or display name. The display name is omitted because PM has not confirmed it. The link opens Plan B — Channel Configuration, which has the Quarantine reports card.
-
-From Channel Configuration the system admin can turn Channel admins on for this channel, or name a member, without turning the server setting on. If they cannot open the channel, they message a channel admin or a member, who uses the same block in Channel Settings. Named people are channel members in this sketch. On an ABAC channel the picker would offer only members allowed to read the channel. The PRFAQ allowed any user on a non-ABAC channel. That limit is not confirmed, and the sketch says so on the control.
-
-Assumption test, on Plan B — Nobody qualifies. A person who cannot read the channel is skipped at send time. This assumption fails if a person who cannot read the channel still receives the report. That is the ABAC skip. Research says it is the plan, not today's behavior: `createContentReviewPost` still sends the direct message (research.md, Contradictions, 1).
-
-What a save does to open reports. The server control starts False. Save on Data Spillage Handling stays disabled until that radio changes. The sentence beside that control, visible before Save, says saving the server setting updates only channels still on Follow server setting. Saving it does not overwrite a channel that has its own On or Off. For channels that follow the server, the save sends each open Pending or Assigned report to each current channel admin who is now eligible and does not already have it. Saving a channel's Quarantine reports block does the same for open reports in that channel only, including people named on the channel, and does not turn the server setting on. Reports already delivered stay delivered. There is no undo. A named person who later fails the channel's read check is skipped at the next send and is not removed from the list. The sketch does not draw a separate "not eligible" row, because research says naming the reason can leak a person's standing, and the masking proposal was not read.
-
-Precedent or novelty: the server pair is the same shipped True/False as Plan A (`boolean_setting.tsx` lines 16 to 26). The three-way choice is the Compass pattern research already records: "Follow server / On / Off is three mutually exclusive choices with a default selected, which fits." The member picker is the Combobox people pattern the reviewer search already needs (`user_multiselector.tsx` line 225 is the shipped search; the Combobox guideline is the prototype field).
-
-The live default plus a per-channel override is not that pattern. It has no shipped screen. That is novelty, not a partial precedent. The evidence is this sentence in research.md: "No prior design for channel admins as reviewers, and no external precedent, was found." The same file states why the override is still the model: "The problem the frame states still holds: there is no per-channel way to include channel admins and no content-free notice." No study is cited. Research did not search outside products, and it records no user evidence that an override of this kind worked. The content-free notice has the same novelty as in Plan A, for the same reason.
-
-Compass component map:
-
-| Need | Decision | Component |
-| --- | --- | --- |
-| Server True/False, as the live default | Step 1, same pair as Plan A. | `Radio`. The line under the help is text, not a second control. |
-| Follow server / On / Off | Step 1. One choice from three, one selected. Select is for a longer closed list. | `Radio`, stacked, with "Server setting is off." beside Follow server setting. |
-| Additional people | Step 1. A short list of people, more than one, with photos. | `Combobox` `multiple`, options Elena Vasquez and Jonah Hale, avatars from `src/assets/avatars/`. |
-| Channel Settings modal | Step 1 for the dialog. The product stays on `GenericModal` (`channel_settings_modal.tsx` lines 535 to 552). The sketch uses Compass `Modal` plus `ModalOverlay`, which is the prototype path in the frame. | `Modal`, `ModalOverlay`, `Switch` for Channel Banner and Join/Leave, `TextInput` for the banner fields. |
-| Channel Configuration cards | Step 1. | `AdminPanel` for each captured card and for the new Quarantine reports card. `Checkbox` for the permission grid. `Switch` for the channel-management toggles. `Select` for the sample Make channel admin role. |
-| Content-free notice in a direct message | Step 1, same decision as Plan A, named here so this map does not inherit a gap. Two candidates: `Message` from `@mattermost/compass-proto`, and `SectionNotice` from `@mattermost/compass-ui/components/section-notice`. The sketch uses `Message`, because the notice is one bot post. `SectionNotice` does not fit a direct message: it is an in-context alert for a settings page or admin panel, not a post in a conversation. | `ChannelShell`, `ChannelHeader`, `Message`, and `MessageInput` from `@mattermost/compass-proto`. |
-| Review card | Step 1. Not new UI. The shared scene redraws the captured card. | `Chip`, `Select`, `Button`, and `UserAvatar`. No channel-admin control is added. |
-
-No step-4 request. The picker limit and the id-only notice are open product decisions, not missing components.
-
-Production gaps. There is no per-channel quarantine-report setting in the webapp today. Channel Settings (`channel_settings_configuration_tab.tsx`) and Channel Configuration (`channel_details.tsx`) have no such field, so nothing stores Follow server setting, On, Off, or the named people. The permission that would edit that field does not exist. The nearest gate is who can open the Configuration tab (`channel_settings_modal.tsx` line 194), which is narrower than channel admin, and the System Console card is limited to system admins. The picker would use the existing channel-members API (`getChannelMembers` on `ChannelMembers`, `server/channels/api4/channel.go` line 99). Open-report replay is not an existing endpoint. `InitContentFlagging` (`server/channels/api4/content_flagging.go` lines 18 to 37) lists flag, get, remove, keep, report, and assign routes, and no route that resends open Pending or Assigned reports. The count of open reports the Save sentence describes is that same gap.
-
-Roadmap doors:
-
-- **Closes the door that only system admins set reviewers.** Cost: a channel admin can add a member who then receives the message.
-- **Opens a per-channel override.** One channel can include its admins while the server is off, or exclude them while the server is on. Cost of not taking this door is Plan A's: the mixed server cannot make that exception.
-- **Opens naming a member who is not a channel admin.** Cost of the member limit, if confirmed: a program security officer who is not a member cannot be named, and someone must add them to the channel first. The PRFAQ's "any user" door stays open until that limit is confirmed. The sketch does not close it.
-- **Leaves the shared cards in place.** Notification settings, reasons, required comments, hide-while-reviewed, and the review card stay. There is still no inbox, no routing by reason, and no undo.
-- **Leaves open, and does not draw:** the same items Plan A leaves open; who sees the Configuration tab (today it depends on banner, translation, shared-channel, or join/leave permission, which is narrower than "can administer the channel"); whether a system admin can fail `channel_read_access` (the enterprise rules were not in this checkout).
-
-## Compared options
-
-Nothing is selected. Both options are specified above, and both sketches are in `src/pages/prototypes/data-spillage-channel-admin-reviewers-plans-options/`. This heading is for a later refine. It does not record a choice.

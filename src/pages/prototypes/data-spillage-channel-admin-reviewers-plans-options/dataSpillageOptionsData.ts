@@ -26,6 +26,11 @@ export const PLAN_B_SEND_SCOPE =
 export const ABAC_SKIP_ASSUMPTION =
     'Assumption: a person who cannot read the channel is skipped at send time. Research says that skip is the plan, not today\u2019s behavior. This assumption fails if a person who cannot read the channel still receives the report.';
 
+export const ELENA_MEMBER_VALUE = 'elena-vasquez';
+
+export const ELENA_SKIP_LINE =
+    'Elena Vasquez is skipped on the next report if she can no longer read the channel.';
+
 export const ADDITIONAL_REVIEWERS_HELP =
     'If enabled, system administrators will be sent quarantined posts for review from every team that they are a part of. Team administrators will only be sent quarantined posts for review from their respective teams.';
 
@@ -118,7 +123,7 @@ export const NOTIFICATION_ROWS: NotificationRow[] = [
 
 export const CHANNEL_MEMBERS: ComboboxOption[] = [
     {
-        value: 'elena-vasquez',
+        value: ELENA_MEMBER_VALUE,
         label: 'Elena Vasquez',
         secondaryLabel: 'Channel member',
         leadingAvatar: {

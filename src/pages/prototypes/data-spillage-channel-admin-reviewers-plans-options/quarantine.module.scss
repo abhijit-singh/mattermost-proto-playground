@@ -49,4 +49,11 @@
         line-height: var(--line-height-75);
         color: var(--center-channel-color);
     }
+
+    &__status {
+        margin: 0;
+        font-size: var(--font-size-75);
+        line-height: var(--line-height-75);
+        color: var(--center-channel-color);
+    }
 }
