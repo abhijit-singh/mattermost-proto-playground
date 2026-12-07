@@ -1,0 +1,175 @@
+.channel {
+    display: flex;
+    min-height: 0;
+
+    &__body {
+        display: flex;
+        min-height: 0;
+        align-items: stretch;
+    }
+
+    &__nav {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xxs);
+        flex: 0 0 auto;
+        padding: var(--spacing-m);
+        border-right: 1px solid rgba(var(--center-channel-color-rgb), var(--opacity-12));
+    }
+
+    &__nav-button {
+        justify-content: flex-start;
+
+        &--current {
+            background: rgba(var(--center-channel-color-rgb), var(--opacity-8));
+        }
+    }
+
+    &__main {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: var(--spacing-l);
+        min-width: 0;
+        padding: var(--spacing-l);
+    }
+
+    &__block {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-s);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: var(--font-size-200);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-200);
+        color: var(--center-channel-color);
+    }
+
+    &__help {
+        margin: 0;
+        font-size: var(--font-size-75);
+        line-height: var(--line-height-75);
+        color: rgba(var(--center-channel-color-rgb), var(--opacity-72));
+    }
+
+    &__fields {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-s);
+        max-width: 100%;
+    }
+
+    &__color {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-s);
+    }
+
+    &__swatch {
+        // Stand-in for the captured banner color. The field still shows that
+        // value as text. The swatch uses the danger role so the theme can recolor it.
+        width: var(--spacing-xl);
+        height: var(--spacing-xl);
+        flex: 0 0 auto;
+        border-radius: var(--radius-xs);
+        background: var(--error-text, var(--color-danger));
+    }
+
+    &__preview {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: var(--spacing-xxxxl);
+        padding: var(--spacing-s) var(--spacing-m);
+        border-radius: var(--radius-s);
+        background: var(--error-text, var(--color-danger));
+        color: var(--button-color);
+        font-size: var(--font-size-75);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-75);
+    }
+
+    // The overlay's own rule is position: fixed. Keep the scrim inside this frame
+    // so it does not cover the prototype navigation.
+    &__scrim {
+        position: absolute !important;
+        inset: 0;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: var(--spacing-m) var(--spacing-xl);
+        align-items: center;
+    }
+
+    &__perm-label {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xxs);
+        min-width: 0;
+    }
+
+    &__perm-name {
+        font-size: var(--font-size-100);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-100);
+        color: var(--center-channel-color);
+    }
+
+    &__perm-help {
+        margin: 0;
+        font-size: var(--font-size-75);
+        line-height: var(--line-height-75);
+        color: rgba(var(--center-channel-color-rgb), var(--opacity-72));
+    }
+
+    &__col {
+        font-size: var(--font-size-75);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-75);
+        color: var(--center-channel-color);
+        text-align: center;
+    }
+
+    &__check {
+        display: flex;
+        justify-content: center;
+    }
+
+    &__profile {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-s);
+    }
+
+    &__profile-row {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xxs);
+    }
+
+    &__profile-key {
+        font-size: var(--font-size-75);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-75);
+        color: rgba(var(--center-channel-color-rgb), var(--opacity-72));
+    }
+
+    &__profile-value {
+        font-size: var(--font-size-100);
+        line-height: var(--line-height-100);
+        color: var(--center-channel-color);
+    }
+
+    &__role {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-s);
+        max-width: 100%;
+    }
+}

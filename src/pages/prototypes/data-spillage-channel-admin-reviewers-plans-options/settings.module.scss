@@ -1,0 +1,72 @@
+.settings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-l);
+
+    &__row {
+        display: grid;
+        // Label column is a one-off width so the long hide-message label wraps
+        // and the radio pair stays on the first line, as on the captured page.
+        grid-template-columns: minmax(
+                calc(var(--spacing-xxxxxl) * 4),
+                calc(var(--spacing-xxxxxl) * 6)
+            )
+            minmax(0, 1fr);
+        column-gap: var(--spacing-l);
+        row-gap: var(--spacing-xs);
+        align-items: start;
+    }
+
+    &__label {
+        padding-top: var(--spacing-xxs);
+        font-size: var(--font-size-100);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-100);
+        color: var(--center-channel-color);
+    }
+
+    &__fields {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xs);
+        min-width: 0;
+    }
+
+    &__radio-row,
+    &__check-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--spacing-xl);
+        padding-top: var(--spacing-xxs);
+
+        // Radio and Checkbox default to width 100%. Shrink so the pair sits
+        // on one row, to the right of the label.
+        > * {
+            width: auto;
+            flex: 0 0 auto;
+        }
+    }
+
+    &__help {
+        margin: 0;
+        font-size: var(--font-size-75);
+        font-weight: var(--font-weight-regular);
+        line-height: var(--line-height-75);
+        color: rgba(var(--center-channel-color-rgb), var(--opacity-72));
+    }
+
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-xs);
+        padding: var(--spacing-s);
+        border: 1px solid rgba(var(--center-channel-color-rgb), var(--opacity-16));
+        border-radius: var(--radius-s);
+        background: var(--center-channel-bg);
+    }
+
+    &__search {
+        max-width: 100%;
+    }
+}
