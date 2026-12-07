@@ -1,0 +1,18 @@
+# Log
+
+## 2026-12-07T13:08:36Z intake
+
+commit: 464b8028527db1d503280489469444767fb3fb9f
+design_pass_version: 2026-11-24.3
+tier: explore
+size: large
+rounds_max: 10
+compliance: true
+mode: gated
+decider: Cursor Agent
+rules: tweak:setting; size-small:setting; compliance:role+abac+policy; signal:phrase:tweak:setting; signal:surface:tweak:page+panel+banner+channel+ui
+Posted nothing. Wrote nothing outside this packet.
+
+## 2026-12-07T13:08:49Z baseline paused
+
+Frame has not started. No reachable server shows the current Data Spillage Handling page or a quarantined-message review card. The August spinwick mattermost-pr-37820-bzgu6.test.mattermost.cloud did not respond. community.mattermost.com and community-daily.mattermost.com respond and this environment has no login. Docker is not installed and the local Go is 1.22, while the server requires 1.27, so the product was not booted here. Waiting for a test server URL and a login before any frame or prototype work.

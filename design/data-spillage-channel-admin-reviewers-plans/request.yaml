@@ -1,0 +1,102 @@
+slug: data-spillage-channel-admin-reviewers-plans
+title: data-spillage-channel-admin-reviewers-plans
+source_kind: brief
+source_ref: design/data-spillage-channel-admin-reviewers-plans/source.md
+source_fetch: local
+tier: explore
+size: large
+rounds_max: 10
+compliance: true
+mode: gated
+rules_fired:
+  - "tweak:setting"
+  - "size-small:setting"
+  - "compliance:role+abac+policy"
+  - "signal:phrase:tweak:setting"
+  - "signal:surface:tweak:page+panel+banner+channel+ui"
+size_signals:
+  novelty: unknown
+  interaction_depth: unknown
+  prior_art: unknown
+prototype: null
+risk_flags: []
+risk_score: 0
+approval_required: pm-or-eng
+outcome_headline: "[INFERRED] Current channel admins of a channel receive quarantined message reports for that channel, in addition to the configured reviewers."
+users: "[INFERRED] System Console reviewers, System Administrators, Team Administrators, channel admins, and a program security officer"
+customer_words: null
+decider: Cursor Agent
+lighthouse_name: null
+verified: null
+needs_confirmation:
+  - field: outcome_headline
+    value: "[INFERRED] Current channel admins of a channel receive quarantined message reports for that channel, in addition to the configured reviewers."
+    added_by: triage
+stage_frame: pending
+stage_research: pending
+stage_explore: pending
+stage_critique_options: pending
+stage_build: pending
+stage_critique: pending
+stage_persona: pending
+stage_verify: pending
+stage_handoff: pending
+stage_check: pending
+frame_invalidations: 0
+research_invalidates_frame: false
+research_invalidation_applied: false
+options_round: 0
+options_phase: explore
+options_decision: null
+options_applied: false
+refine_used: false
+refine_option: null
+back_edge_research: false
+back_edge_frame: false
+late_back_edge: false
+recommended_option: null
+chosen_option: null
+chosen_by: null
+eligible_options: []
+fallback_options: []
+explorer_pick: null
+build_round: 0
+verify_round: 0
+verify_repairs: 0
+verify_repair_open: false
+last_verdict: null
+last_scores:
+
+previous_scores:
+
+previous_blockers: null
+regression_pending: false
+check_ok: false
+check_ran: false
+stop: null
+stop_reason: null
+prs: 0
+started_at: "2026-12-07T13:08:36Z"
+budget_minutes: 90
+inferred_fields:
+  - outcome_headline
+  - users
+inference_unreliable: []
+signals:
+  - kind: phrase
+    tier: tweak
+    hits:
+      - setting
+  - kind: surface
+    tier: tweak
+    hits:
+      - page
+      - panel
+      - banner
+      - channel
+      - ui
+designer_recommendation:
+  involve: true
+  reason: "Compliance is on: the source decides who may receive quarantined reports on ABAC channels. Nothing is selected, and the two plans differ in interaction model: Plan A is one server True/False control, Plan B adds a Follow server / On / Off choice plus a member picker in Channel Settings and in System Console Channel Configuration. All changes land on existing surfaces (Data Spillage Handling, Channel Settings Configuration, Channel Configuration), and no strong prototype phrase appears, so this is not a prototype; the open choice between two plans fits explore rather than tweak. Confidence is medium because a single-plan decision could reduce this to a tweak."
+commit: 464b8028527db1d503280489469444767fb3fb9f
+design_pass_version: 2026-11-24.3
