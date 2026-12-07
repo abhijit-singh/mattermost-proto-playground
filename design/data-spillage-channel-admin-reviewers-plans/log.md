@@ -59,3 +59,7 @@ status: active
 ## 2026-12-07T14:34:27Z explore complete
 
 explorer_pick=B
+
+## 2026-12-07T14:35:16Z critique-options start
+
+status: active
