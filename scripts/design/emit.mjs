@@ -12,6 +12,7 @@ import {
   appendLog,
   die,
   loadRequest,
+  mdSection,
   packetDir,
   printResult,
   saveRequest,
@@ -167,6 +168,76 @@ export function emitPacket(slug) {
   request.prs = complete.prs;
   saveRequest(slug, request);
   appendLog(slug, 'emit', 'Drafts only. Posted nothing.');
+  return complete;
+}
+
+// An explore run that stops with nothing selected still leaves a draft a person can work from.
+export function emitOptionsSketch(slug) {
+  const request = loadRequest(slug);
+  const dir = path.join(packetDir(slug), 'emit');
+  const person = request.assignee || request.decider;
+  const open = openFindings(slug, request);
+  const parts = [
+    `# Options sketch (draft): ${request.title}`,
+    `Assign to: ${person}. If this pull request has no assignee, ${person} takes it.`,
+    `**Draft. This is an options sketch. Nothing is selected.** The run stopped: ${request.stop_reason || 'no reason recorded.'}`,
+    ...checkpointSections(slug, request),
+  ];
+  const scores = packetText(slug, 'critique-options.md');
+  parts.push(
+    scores
+      ? `## Options and scores\n\nThe options are in \`design/${slug}/options.md\`. Scores are the median of three critics.\n\n${scores.replace(/^# .*\n/, '').trim()}`
+      : `## Options\n\nThe options are in \`design/${slug}/options.md\`. They were not scored.`,
+  );
+  const evidence = (
+    mdSection(packetText(slug, 'research.md') || '', 'Evidence not found') || ''
+  ).trim();
+  if (evidence) {
+    parts.push(`## Evidence not found\n\n${evidence}`);
+  }
+  if (open.look.length) {
+    parts.push(
+      `## Reviewer should look at\n\nCritics raised these on the sketches.\n\n${open.look.join('\n')}`,
+    );
+  }
+  if (open.asked.length) {
+    parts.push(`## Asked for, not sketched\n\n${open.asked.join('\n')}`);
+  }
+  parts.push(
+    `Tier: ${request.tier}\nRisk: ${request.risk_score} (${request.approval_required})`,
+    'This draft was not posted.',
+  );
+  writeText(path.join(dir, 'pr-body.md'), `${parts.join('\n\n')}\n`);
+  const complete = {
+    slug,
+    tier: request.tier,
+    mode: request.mode,
+    stop: 'escalate',
+    stop_reason: request.stop_reason || '',
+    prs: 1,
+    targets: 'playground',
+    draft: true,
+    label: 'options sketch',
+    posted: false,
+    pull_request_opened: false,
+    chosen_option: null,
+    recommended_option: request.recommended_option || null,
+    decider: request.decider,
+    working_minutes: Math.round(workingMinutes(request) * 10) / 10,
+    waited_minutes: Number(request.waited_minutes || 0),
+    stage_minutes: stageMinutes(request),
+  };
+  writeText(
+    path.join(dir, 'design-complete.json'),
+    JSON.stringify(complete, null, 2),
+  );
+  request.prs = 1;
+  saveRequest(slug, request);
+  appendLog(
+    slug,
+    'emit options sketch',
+    'Draft pull request body for an options sketch. Posted nothing.',
+  );
   return complete;
 }
 

@@ -29,7 +29,8 @@ Scripts decide the next step, the median score, the round count, and the checks.
 - The critique step picks one or two personas from `design/personas/` (the FY26 catalog's MissionOps panel). Do not invent a persona.
 - Build with `compass-build`. Review the prototype with `compass-review`. That review does not replace the rubric or `design:check`.
 - Do not run `compass-migrate` or `prototype-to-production`.
-- Emit writes drafts in the packet and does not post them. Open one playground pull request only when this tier built a prototype.
+- Emit writes drafts in the packet and does not post them. Open one playground pull request when this tier built a prototype.
+- When an explore run stops with options written and none selected, the stop line says `prs=1`. Open one draft playground pull request, titled as `emit/pr-body.md` is: "Options sketch (draft): …". It carries the options, the scores, the open questions and what is missing.
 - Use `emit/pr-body.md` as the pull request description, unchanged. It opens with the questions for the person. Assign the pull request to the person its first line names. If your tools cannot set an assignee, leave that line first and say so in your last message.
 - The limit is 90 working minutes. `next.mjs` keeps the clock: time spent waiting for a person is not counted, and it does not start a round that cannot be scored before the limit. In gated mode, when you must wait for a person outside a gate, run `node scripts/design/stage.mjs <slug> wait --reason "<why>"` and `resume` when they answer. In autopilot, do not wait. Cost is not recorded.
 - Run `npm run design:next` as soon as a stage returns and before you start the next one. It stamps the real start and end of each stage.
@@ -39,4 +40,4 @@ Scripts decide the next step, the median score, the round count, and the checks.
 STOP <skip|gap|escalate|emit> | prs=<0|1> | targets=<none|playground> | sha=<commit> | reason=<one sentence>
 ```
 
-`prs=1` and `targets=playground` only when a prototype was built. Every other stop is `prs=0` and `targets=none`.
+`prs=1` and `targets=playground` when a prototype was built, or when an explore run stopped with options written and none selected (a draft options sketch). Every other stop is `prs=0` and `targets=none`. Use the values `next.mjs` prints.

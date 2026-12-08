@@ -19,6 +19,7 @@ import {
   stageModel,
   workingMinutes,
 } from './lib.mjs';
+import { emitOptionsSketch } from './emit.mjs';
 import { proveCheckout, stopLine } from './prove.mjs';
 
 function isMain() {
@@ -529,10 +530,32 @@ function recordStep(slug, step) {
   saveRequest(slug, request);
 }
 
+// An explore run that stops with options written opens a draft pull request for them.
+function sketchDraft(slug, step) {
+  if (step.stop !== 'escalate') {
+    return step;
+  }
+  const request = loadRequest(slug);
+  if (
+    request.tier !== 'explore' ||
+    !fs.existsSync(path.join(packetDir(slug), 'options.md'))
+  ) {
+    return step;
+  }
+  emitOptionsSketch(slug);
+  return {
+    ...step,
+    prs: 1,
+    targets: 'playground',
+    draft: 'options sketch',
+    reason: `${step.reason} Open one draft playground pull request titled "Options sketch (draft)" with emit/pr-body.md.`,
+  };
+}
+
 export function planNext(slug) {
-  const step = planStep(slug);
-  recordStep(slug, step);
-  return step;
+  const planned = planStep(slug);
+  recordStep(slug, planned);
+  return sketchDraft(slug, planned);
 }
 
 function planStep(slug) {
