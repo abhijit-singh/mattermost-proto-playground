@@ -119,6 +119,8 @@ export function buildBrief(slug, kind, persona) {
     section(frame, 'Baseline images'),
     section(frame, 'Shipped behavior to keep'),
     section(frame, 'Change manifest'),
+    section(frame, 'Proposed controls'),
+    'Standing design rules: design/standing-rules.md',
     imagePairs(slug, request),
     section(frame, 'Assumptions'),
     section(research, 'Prior decisions'),

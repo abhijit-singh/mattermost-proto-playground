@@ -77,6 +77,8 @@ You may go beyond the source on two grounds only. A compliance requirement deman
 
 A compliance point or a shipped bug next to the change is ground \`adjacent\`: a follow-up, not a scene. Something a person asked to keep for later is ground \`later\`: drawn apart from the main flow.
 
+Proposed controls. Read \`design/standing-rules.md\`. Fill \`## Proposed controls\` with one row for each control, message or screen that the source, the ticket or you propose. A UI element the source names is a proposal, not a decision: it goes through the table too. Each row names the nearest existing group or pattern on the same shipped screen (\`path:line\` and the baseline image), two or three candidates, the pick, and one line of why. One candidate joins an existing group before adding a row. Pick the lightest candidate a user will notice at the point of the decision. A heavier one (a notice, an inline action) needs a next step the screen can offer in place. Where the screen has no clear precedent, a new element is the Compass component with its defaults. Search \`en.json\` for the shipped term before you name anything. A row for a setting says what turning it off does to anything saved under it.
+
 Fill \`## Shipped behavior to keep\`: the interactions on the touched screens (a row click opens the policy) and the validation and error strings their forms have today, each with \`path:line\` or its \`en.json\` key.
 
 Complete the stage with \`--set prototype=scenes\` or \`--set prototype=none\`, \`--set baseline_images=present\` or \`--set baseline_images=missing\`, and \`--set risk_flags=\` using only keys from \`design/risk.yaml\`.
@@ -86,7 +88,9 @@ Use the \`design-pass-lookup\` subagent for read-only questions. This stage does
 
 Write \`design/<slug>/research.md\` from \`design/templates/research.md\`. Cover prior decisions, Seeds, earlier Figma reached through links, the last 2–3 releases on the surface, sibling work, and outside precedent.
 
-When \`request.yaml\` has \`compliance: true\`, add \`## Control table\` with 3 to 10 controls drawn from NIST 800-53, 800-207, 800-162, DoD Zero Trust, ACP 240, and NATO STANAG. Rubric line 10 checks that table.
+When \`request.yaml\` has \`compliance: true\`, read \`.cursor/skills/design-pass-research/compliance.md\` and add \`## Control table\` with 3 to 10 controls drawn from NIST 800-53, 800-207, 800-162, DoD Zero Trust, ACP 240, and NATO STANAG. Rubric line 10 checks that table. A row states the requirement ("does not rely on color alone"), not a widget ("has text").
+
+Check the frame's \`## Proposed controls\` against what you find: a shipped precedent the frame missed, a prior decision on the same control, a term \`en.json\` already has. Write each under \`## Prior decisions\` with the row it affects.
 
 You do not widen the scope. When you find something the change manifest does not list (a compliance point, a shipped bug, a neighbouring gap), write it under \`## Scope notes\` as \`adjacent\`. It becomes a follow-up, not a scene. Say it needs a manifest row only when a control cannot be met on a surface the manifest already has.
 
@@ -95,7 +99,7 @@ You may mark the frame invalid once with \`--set frame_invalid=true\`. A second 
 Use \`design-pass-lookup\` for read-only questions. If a sibling repo is missing, say it was not searched. This stage does not build.`,
   explore: `${common('explore')}
 
-Write \`design/<slug>/options.md\` from \`design/templates/options.md\`. Two or three options, differing in interaction model, not in styling. Each option has an \`After-flow\`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
+Write \`design/<slug>/options.md\` from \`design/templates/options.md\`. Two or three options, differing in interaction model, not in styling. Each option's controls start from the frame's \`## Proposed controls\` table and \`design/standing-rules.md\`; when an option departs from a pick, it says why. Each option has an \`After-flow\`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
 
 Set \`--set explorer_pick=<option id>\` to the option you would take forward.
 
@@ -131,7 +135,7 @@ Write \`design/<slug>/rounds/<n>/critique.sample-<k>.md\` in the output format i
 
 ${imageLines}
 
-${parityLines} Line 11 (Shipped parity) is scored only when the brief says \`baseline_images: present\`; otherwise leave its row out. Line 12 (Smallest change) is scored only when the brief says \`tier: tweak\` or \`size: small\`: check every scene, state and new string against the change manifest in the brief. Do not pass line 2 or line 11 from the code alone when an image pair exists.
+${parityLines} Line 11 (Shipped parity) is scored only when the brief says \`baseline_images: present\`; otherwise leave its row out. Line 12 (Smallest change) is scored only when the brief says \`tier: tweak\` or \`size: small\`: check every scene, state and new string against the change manifest in the brief. For line 9, check each new control against the pick in the brief's \`## Proposed controls\` table and against \`design/standing-rules.md\`. Do not pass line 2 or line 11 from the code alone when an image pair exists.
 
 The script takes the median. A failing first sample is not confirmed by more samples.`,
   persona: `${common('persona')}
@@ -162,6 +166,8 @@ Copy \`risk_flags\` into the artifact frontmatter. Do not open a pull request. D
 Read \`${compassBuild}\` before writing UI. Build on the real app shell, Compass only. Import \`@mattermost/compass-ui\` by subpath, never the root barrel. Do not build a design-system component in the playground.
 
 Write the prototype under \`src/pages/prototypes/<slug>/\` with \`scenes/\`, not \`views/\`. Copy \`design/templates/state-matrix.yaml\` and \`design/templates/copy.yaml\` into the packet. Reuse \`en.json\` keys when they exist.
+
+Use the pick in the frame's \`## Proposed controls\` table for each control, and follow \`design/standing-rules.md\`. If a pick cannot be built, say why in \`changed-from-shipped.md\` and build the next candidate. Do not build a control the table does not have.
 
 Build only what the frame's change manifest lists. Make a scene only for a surface in the manifest, and name the manifest row on its \`scenes:\` row in \`state-matrix.yaml\`. No scene for UI the frame marks unchanged. Do not draw an \`adjacent\` row. The four required states (loading, empty, error, success) apply to what the change introduces; for the rest write \`na_reason: "n/a: unchanged from shipped"\`. Every state you do draw says how a user reaches it (\`reach:\`). If a rule under the frame's decisions prevents the case, draw nothing for it. In \`copy.yaml\`, mark a string that is used unchanged from \`en.json\` with \`shipped: true\`, and give every new or changed string its manifest row and a one-line \`why\`. \`design:check\` fails on a scene or a new string with no manifest row.
 
@@ -228,9 +234,39 @@ ${body}
 `;
 }
 
+const complianceGuide = `# Writing the control table
+
+Read this when \`request.yaml\` has \`compliance: true\`. Research writes \`## Control table\` in \`research.md\`; rubric line 10 checks it.
+
+## Sources
+
+NIST SP 800-53, NIST SP 800-207, NIST SP 800-162, the DoD Zero Trust Reference Architecture, ACP 240, and NATO STANAG 4774 and 4778. Open the document before you cite it. Do not cite a control id, a pillar name or a clause from memory. If you could not open a source, write \`not opened\` in the Source cell. Such a row is a question for the pull request and cannot be a ground for a change (see \`design/follow-ups.md\`, C1 to C4).
+
+## Rows
+
+3 to 10 rows. Each row has the control, its source, and what the UI must show.
+
+- State the requirement, not a widget. "The state does not rely on color alone" is a requirement. "The row has a text tag" is one way to meet it, and it shuts out an icon with an accessible name. The frame's Proposed controls table picks the widget.
+- Say which screen the control applies to. A control that can be met on a surface already in the frame's change manifest constrains that surface. It does not add a new one.
+- A control that applies to a neighbouring screen is \`adjacent\`. Write it under \`## Scope notes\`. It becomes a follow-up in the design note, not a scene.
+- A control may be the ground for a new manifest row only when it cannot be met on a surface the manifest already has. Say why in the row.
+- Do not copy a row from another packet without opening its source again.
+`;
+
 export function expectedFiles() {
   const stages = Object.keys(loadModels().stages);
-  const files = [];
+  const files = [
+    {
+      path: path.join(
+        repoRoot,
+        '.cursor',
+        'skills',
+        'design-pass-research',
+        'compliance.md',
+      ),
+      contents: complianceGuide,
+    },
+  ];
   for (const stage of stages) {
     files.push({
       path: path.join(repoRoot, '.cursor', 'agents', `design-pass-${stage}.md`),

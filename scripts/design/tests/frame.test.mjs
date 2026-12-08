@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { repoRoot } from '../lib.mjs';
 import { framed, read, run, test } from './harness.mjs';
 
 function check(made) {
@@ -84,7 +85,42 @@ test('a run with no baseline says so at the top of the pull request', () => {
 test('a packet from the earlier process version is not held to the new frame', () => {
   const made = framed({
     request: { design_pass_version: '2026-11-24.3' },
-    frame: { 'Baseline images': null, 'Shipped behavior to keep': null },
+    frame: {
+      'Baseline images': null,
+      'Shipped behavior to keep': null,
+      'Change manifest': null,
+      'Proposed controls': null,
+    },
   });
   assert.equal(check(made).status, 0);
+});
+
+const CONTROL_HEAD =
+  '| Control | Manifest | Nearest existing | Candidates | Pick | Why |\n| --- | --- | --- | --- | --- | --- |';
+
+test('a proposed control names its neighbour, its candidates and a pick', () => {
+  const one = `${CONTROL_HEAD}\n| Deleted marker | M1 | | tag | | |`;
+  const out = check(framed({ frame: { 'Proposed controls': one } })).out;
+  assert.match(out, /"Deleted marker" names no nearest existing pattern/);
+  assert.match(out, /"Deleted marker" needs two or three candidates/);
+  assert.match(out, /"Deleted marker" has no pick/);
+});
+
+test('a frame says so when the change adds no control', () => {
+  const empty = check(framed({ frame: { 'Proposed controls': CONTROL_HEAD } }));
+  assert.match(empty.out, /Proposed controls has no row/);
+  const none = check(
+    framed({
+      frame: { 'Proposed controls': 'None: the change only removes a column.' },
+    }),
+  );
+  assert.equal(none.status, 0, none.out);
+});
+
+test('the research skill ships its compliance guide', () => {
+  const guide = read(
+    repoRoot,
+    '.cursor/skills/design-pass-research/compliance.md',
+  );
+  assert.match(guide, /State the requirement, not a widget/);
 });

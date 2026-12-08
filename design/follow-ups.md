@@ -12,6 +12,8 @@ Open items found while building the pass. Each one is something no one has confi
 | C4  | NIST SP 800-53 control IDs in the cheat sheet     | Ported from standards-mapper, not checked against Rev 5 (CPRT) in this pass.                                                     | Anyone; one-time check   |
 | C5  | Compliance keyword list (`triage.rules.json`)     | "export", "policy", "role", "identity" and "guest" may turn compliance on for work with no control impact. Tune after real runs. | Designer, after 5 runs   |
 
+`.cursor/skills/design-pass-research/compliance.md` now exists and holds the rules for writing a control row. It does not hold a control cheat sheet or pillar names: C1 to C4 are still open, so research opens each source and writes `not opened` when it cannot.
+
 ## Research inputs
 
 | #   | Item                                      | Why it is open                                                                                                                                  | Who can close it |

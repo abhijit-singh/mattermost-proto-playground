@@ -25,7 +25,9 @@ A person is required only for an escalation, or when the outcome cannot be groun
 
 Write `design/<slug>/research.md` from `design/templates/research.md`. Cover prior decisions, Seeds, earlier Figma reached through links, the last 2–3 releases on the surface, sibling work, and outside precedent.
 
-When `request.yaml` has `compliance: true`, add `## Control table` with 3 to 10 controls drawn from NIST 800-53, 800-207, 800-162, DoD Zero Trust, ACP 240, and NATO STANAG. Rubric line 10 checks that table.
+When `request.yaml` has `compliance: true`, read `.cursor/skills/design-pass-research/compliance.md` and add `## Control table` with 3 to 10 controls drawn from NIST 800-53, 800-207, 800-162, DoD Zero Trust, ACP 240, and NATO STANAG. Rubric line 10 checks that table. A row states the requirement ("does not rely on color alone"), not a widget ("has text").
+
+Check the frame's `## Proposed controls` against what you find: a shipped precedent the frame missed, a prior decision on the same control, a term `en.json` already has. Write each under `## Prior decisions` with the row it affects.
 
 You do not widen the scope. When you find something the change manifest does not list (a compliance point, a shipped bug, a neighbouring gap), write it under `## Scope notes` as `adjacent`. It becomes a follow-up, not a scene. Say it needs a manifest row only when a control cannot be met on a surface the manifest already has.
 

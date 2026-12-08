@@ -1,6 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { GROUNDS, bare, idList, manifestRows, packetText } from './frame.mjs';
+import {
+  GROUNDS,
+  bare,
+  frameTable,
+  idList,
+  manifestRows,
+  packetText,
+} from './frame.mjs';
 import {
   isStructured,
   loadCapture,
@@ -34,6 +41,43 @@ export function frameFindings(request) {
   }
   failures.push(...baselineFailures(request, frame));
   failures.push(...manifestFailures(frame));
+  failures.push(...controlFailures(frame));
+  return failures;
+}
+
+function controlFailures(frame) {
+  const failures = [];
+  const section = mdSection(frame, 'Proposed controls');
+  if (section == null) {
+    return ['frame.md has no ## Proposed controls section.'];
+  }
+  const rows = frameTable(frame, 'Proposed controls');
+  if (!rows.length && !/^none\b/im.test(section)) {
+    failures.push(
+      'Proposed controls has no row. List each control, message or screen the change proposes, or write "None: <why the change adds no control>".',
+    );
+  }
+  for (const row of rows) {
+    const label = bare(row.control) || 'a row';
+    if (!bare(row['nearest existing'])) {
+      failures.push(
+        `Proposed control "${label}" names no nearest existing pattern. Write "none on this screen" if there is none.`,
+      );
+    }
+    const candidates = bare(row.candidates)
+      .split(';')
+      .filter((item) => item.trim());
+    if (candidates.length < 2) {
+      failures.push(
+        `Proposed control "${label}" needs two or three candidates, separated by ";".`,
+      );
+    }
+    for (const field of ['pick', 'why']) {
+      if (!bare(row[field])) {
+        failures.push(`Proposed control "${label}" has no ${field}.`);
+      }
+    }
+  }
   return failures;
 }
 

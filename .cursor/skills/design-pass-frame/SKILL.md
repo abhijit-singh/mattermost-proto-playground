@@ -36,6 +36,8 @@ You may go beyond the source on two grounds only. A compliance requirement deman
 
 A compliance point or a shipped bug next to the change is ground `adjacent`: a follow-up, not a scene. Something a person asked to keep for later is ground `later`: drawn apart from the main flow.
 
+Proposed controls. Read `design/standing-rules.md`. Fill `## Proposed controls` with one row for each control, message or screen that the source, the ticket or you propose. A UI element the source names is a proposal, not a decision: it goes through the table too. Each row names the nearest existing group or pattern on the same shipped screen (`path:line` and the baseline image), two or three candidates, the pick, and one line of why. One candidate joins an existing group before adding a row. Pick the lightest candidate a user will notice at the point of the decision. A heavier one (a notice, an inline action) needs a next step the screen can offer in place. Where the screen has no clear precedent, a new element is the Compass component with its defaults. Search `en.json` for the shipped term before you name anything. A row for a setting says what turning it off does to anything saved under it.
+
 Fill `## Shipped behavior to keep`: the interactions on the touched screens (a row click opens the policy) and the validation and error strings their forms have today, each with `path:line` or its `en.json` key.
 
 Complete the stage with `--set prototype=scenes` or `--set prototype=none`, `--set baseline_images=present` or `--set baseline_images=missing`, and `--set risk_flags=` using only keys from `design/risk.yaml`.

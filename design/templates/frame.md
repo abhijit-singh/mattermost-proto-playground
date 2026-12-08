@@ -51,6 +51,18 @@ Every change this run will draw. A scene, a state or a new string needs a row he
 - `adjacent` rows (a compliance point or a shipped bug next to the change) are not drawn. They become follow-ups in the design note.
 - `later` rows are drawn apart from the main flow, and only when a person asked for them.
 
+## Proposed controls
+
+One row for each control, message or screen that the source, the ticket or this frame proposes. A UI element the source names is a proposal and goes through this table too. Read `design/standing-rules.md` first.
+
+| Control | Manifest | Nearest existing | Candidates | Pick | Why |
+| ------- | -------- | ---------------- | ---------- | ---- | --- |
+
+- **Nearest existing** is the group or pattern closest to it on the same shipped screen, with `path:line` and the baseline image. Write `none on this screen` when there is none.
+- **Candidates** are two or three, separated by `;`. One of them joins the existing group.
+- **Pick** is the lightest candidate a user will notice at the point of the decision. A heavier one needs a next step the screen can offer in place.
+- **Why** is one line. For a setting, it also says what turning it off does to anything saved under it.
+
 ## Compass components
 
 ## Assumptions
