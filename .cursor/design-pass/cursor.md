@@ -12,6 +12,22 @@ A kickoff may give three optional inputs: screenshots of the screens as shipped,
 
 Scripts decide the next step, the median score, the round count, and the checks. You design. A person approves the pull request.
 
+## Mattermost server
+
+This environment runs its own Mattermost server, so a stage can look at screens as shipped and capture them. Do not ask anyone for a server or a login, and do not stop for one.
+
+- Address: `http://localhost:8065`
+- System admin: `admin` / `Password123`
+- Member: `member` / `Password123`
+- Team: `design-pass`. Both accounts are in it.
+- To capture a screen: `npm run design:shipped -- <surface> <screen>--<state> --path <url path> --shows "<what the image shows>"`. It logs in as the system admin, saves the image under `design/baselines/<surface>/`, adds the row to that folder's `index.md` and prints the row for the frame. Add `--user member` to capture as the member, and `--click "<text or selector>"` to open a menu or a dialog first.
+- The start hook starts the server and writes `/tmp/mattermost-server.log`. `bash .cursor/scripts/mattermost-server.sh status` says whether it is up. `bash .cursor/scripts/mattermost-server.sh` starts it, or adds a missing sample account to a running one. For `mmctl`: `docker exec design-pass-mattermost mmctl --local <command>`.
+- It is the latest development build of Mattermost on an empty database: one team, two users, no other data. Create the channel, policy or post a state needs before you capture it. Give the server version with anything you cite from it, because it can be ahead of the last release.
+- License: with no license the server runs on Mattermost Entry, which opens the Attribute-Based Access and Data Spillage Handling pages of the System Console. When the environment has an `MM_LICENSE` secret, the start script applies it; a test license also needs `MM_SERVICEENVIRONMENT=test`, which the script tries first. Never print `MM_LICENSE` and never write it to a file. To turn on a feature flag, set `MM_FEATUREFLAGS_<NAME>` in the environment and start the server again.
+- If nothing answers and the start script cannot bring it up, write that under `## Missing inputs` in the frame and continue with the other baseline sources.
+
+The two accounts are sample accounts on a throwaway server inside this VM. They are not secrets.
+
 ## Write targets and research clones
 
 - Write targets: this playground, and `compass-design`.

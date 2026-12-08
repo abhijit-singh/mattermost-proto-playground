@@ -26,7 +26,8 @@
     "design:test-triage": "node scripts/design/test-triage.mjs",
     "design:test": "node scripts/design/test-process.mjs",
     "design:capture": "node scripts/design/screenshots.mjs",
-    "design:reconcile": "node scripts/design/reconcile.mjs"
+    "design:reconcile": "node scripts/design/reconcile.mjs",
+    "design:shipped": "node scripts/design/shipped.mjs"
   },
   "dependencies": {
     "@fontsource/metropolis": "^5.2.5",

@@ -25,7 +25,7 @@ Name each role and license state the touched route admits (for example system ad
 
 ## Baseline images
 
-One row per screen the change touches, in the state the feature is for. Sources, in order: `design/baselines/<surface>/`, kickoff, test server.
+One row per screen the change touches, in the state the feature is for. Sources, in order: `design/baselines/<surface>/`, kickoff, the environment's own server (`npm run design:shipped`).
 
 | Screen | Image | Source | Date | Role and object |
 | ------ | ----- | ------ | ---- | --------------- |
@@ -58,7 +58,7 @@ Every statement about how the product behaves that this frame relies on. A claim
 | ID  | Claim | Evidence | Where and when |
 | --- | ----- | -------- | -------------- |
 
-- `seen`: on a running server or in a baseline image. Give the server or image and the date.
+- `seen`: on a running server or in a baseline image. Give the server and its version, or the image, and the date.
 - `read`: in code. Give the repo, the commit and the commit date.
 - `stated`: in the source, the ticket or a recorded decision. Give the link or the quote.
 - `assumed`: anything else. A claim about a repo this run cannot read is always `assumed`.
@@ -99,7 +99,7 @@ Each assumption has a `Test:` line that ends with `(run)` or `(not run)`.
 
 ## Missing inputs
 
-Anything the run needed and did not have: a document the source says it is based on, a screenshot, a login. One line each, with what was used in its place. Write `None.` when nothing is missing.
+Anything the run needed and did not have: a document the source says it is based on, a screenshot, a server that did not start. One line each, with what was used in its place. Write `None.` when nothing is missing.
 
 ## Open questions
 
