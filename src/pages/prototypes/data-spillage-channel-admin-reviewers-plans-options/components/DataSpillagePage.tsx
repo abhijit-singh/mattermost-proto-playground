@@ -8,28 +8,39 @@ import { SectionNotice } from '@mattermost/compass-ui/components/section-notice'
 import AdminConsoleFrame from './AdminConsoleFrame';
 import {
     ADDITIONAL_REVIEWERS_HELP,
+    ADDITIONAL_REVIEWERS_OPEN_REPORTS,
     ADDITIONAL_SETTINGS_HELP,
+    BACKUP_OPTIONS,
     CONTENT_REVIEWERS_HELP,
+    GLOBAL_REVIEWERS_LABEL,
+    GLOBAL_REVIEWER_OPTIONS,
+    NO_GLOBAL_REVIEWERS_ERROR,
     NOTIFICATION_HELP,
     NOTIFICATION_ROWS,
-    PLAN_A_CHANNEL_ADMINS_HELP,
-    PLAN_A_SAVE_OFF,
-    PLAN_A_SAVE_ON,
-    PLAN_A_SEND_SCOPE,
-    PLAN_B_CHANNEL_ADMINS_HELP,
-    PLAN_B_SAVE_OFF,
-    PLAN_B_SAVE_ON,
-    PLAN_B_SEND_SCOPE,
+    PER_CHANNEL_HELP,
+    PER_CHANNEL_LABEL,
     QUARANTINE_REASONS,
+    backupHelp,
+    backupLabel,
+    channelsWithoutReviewersCount,
+    noEligibleReviewersDescription,
+    noEligibleReviewersTitle,
+    type BackupValue,
+    type ReviewerSettings,
 } from '../dataSpillageOptionsData';
 import settings from '../settings.module.scss';
 
-type Plan = 'a' | 'b';
 type BooleanValue = 'true' | 'false';
 
 type DataSpillagePageProps = {
-    plan: Plan;
+    saved: ReviewerSettings;
+    onSave: (next: ReviewerSettings) => void;
+    /** Shows the separate backup-reviewer option (not in the initial scope). */
+    showBackupOption?: boolean;
 };
+
+const toBool = (value: BooleanValue) => value === 'true';
+const toValue = (value: boolean): BooleanValue => (value ? 'true' : 'false');
 
 function TrueFalse({
     name,
@@ -116,27 +127,74 @@ function TrueFalse({
     );
 }
 
-export default function DataSpillagePage({ plan }: DataSpillagePageProps) {
+export default function DataSpillagePage({
+    saved,
+    onSave,
+    showBackupOption = false,
+}: DataSpillagePageProps) {
     const ns = useId();
-    const [channelAdmins, setChannelAdmins] = useState<BooleanValue>('false');
-    const [saved, setSaved] = useState<BooleanValue>('false');
-    const [notice, setNotice] = useState<string | null>(null);
+    const backupLabelId = useId();
+    const backupHelpId = useId();
+    const [channelAdmins, setChannelAdmins] = useState(saved.channelAdmins);
+    const initialGlobal = GLOBAL_REVIEWER_OPTIONS.map((option) => option.value);
+    const [globalReviewers, setGlobalReviewers] = useState<string[]>(initialGlobal);
+    const [savedGlobal, setSavedGlobal] = useState<string[]>(initialGlobal);
+    const [globalInput, setGlobalInput] = useState('');
+    const [sysAdmins, setSysAdmins] = useState(true);
+    const [savedSysAdmins, setSavedSysAdmins] = useState(true);
+    const [teamAdmins, setTeamAdmins] = useState(true);
+    const [savedTeamAdmins, setSavedTeamAdmins] = useState(true);
+    const [saveAttempted, setSaveAttempted] = useState(false);
+    const [perChannel, setPerChannel] = useState<BooleanValue>(
+        toValue(saved.perChannel),
+    );
+    const [sameForAllTeams, setSameForAllTeams] = useState<BooleanValue>('true');
+    const [savedSame, setSavedSame] = useState<BooleanValue>('true');
+    const [backup, setBackup] = useState<BackupValue>('always');
+    const [savedBackup, setSavedBackup] = useState<BackupValue>('always');
     const [reasons, setReasons] = useState<string[]>([...QUARANTINE_REASONS]);
-    const dirty = channelAdmins !== saved;
+
+    const dirty =
+        channelAdmins !== saved.channelAdmins ||
+        toBool(perChannel) !== saved.perChannel ||
+        sameForAllTeams !== savedSame ||
+        backup !== savedBackup ||
+        sysAdmins !== savedSysAdmins ||
+        teamAdmins !== savedTeamAdmins ||
+        globalReviewers.join() !== savedGlobal.join();
+
+    // Shipped rule: with one set of reviewers for all teams, someone must review.
+    const noReviewers =
+        toBool(sameForAllTeams) &&
+        globalReviewers.length === 0 &&
+        !sysAdmins &&
+        !teamAdmins &&
+        !channelAdmins;
+    const showError = saveAttempted && noReviewers;
 
     const save = () => {
-        const turningOn = channelAdmins === 'true';
-        if (plan === 'a') {
-            setNotice(turningOn ? PLAN_A_SAVE_ON : PLAN_A_SAVE_OFF);
-        } else {
-            setNotice(turningOn ? PLAN_B_SAVE_ON : PLAN_B_SAVE_OFF);
+        if (noReviewers) {
+            setSaveAttempted(true);
+            return;
         }
-        setSaved(channelAdmins);
+        setSaveAttempted(false);
+        onSave({ channelAdmins, perChannel: toBool(perChannel) });
+        setSavedSame(sameForAllTeams);
+        setSavedBackup(backup);
+        setSavedGlobal(globalReviewers);
+        setSavedSysAdmins(sysAdmins);
+        setSavedTeamAdmins(teamAdmins);
     };
 
     const cancel = () => {
-        setChannelAdmins(saved);
-        setNotice(null);
+        setChannelAdmins(saved.channelAdmins);
+        setPerChannel(toValue(saved.perChannel));
+        setSameForAllTeams(savedSame);
+        setBackup(savedBackup);
+        setGlobalReviewers(savedGlobal);
+        setSysAdmins(savedSysAdmins);
+        setTeamAdmins(savedTeamAdmins);
+        setSaveAttempted(false);
     };
 
     return (
@@ -147,10 +205,8 @@ export default function DataSpillagePage({ plan }: DataSpillagePageProps) {
             saveDisabled={!dirty}
             onSave={save}
             onCancel={cancel}
+            footerStatus={showError ? 'error' : 'none'}
         >
-            {notice ? (
-                <SectionNotice type="success" title="Saved" description={notice} />
-            ) : null}
             <TrueFalse
                 name={`${ns}-enable`}
                 label="Enable Data Spillage Handling"
@@ -164,23 +220,56 @@ export default function DataSpillagePage({ plan }: DataSpillagePageProps) {
                     <TrueFalse
                         name={`${ns}-same`}
                         label="Same reviewers for all teams"
-                        defaultValue="true"
+                        value={sameForAllTeams}
+                        onChange={setSameForAllTeams}
                     />
-                    <div className={settings['settings__row']}>
-                        <div className={settings['settings__label']}>
-                            Reviewers
+                    {toBool(sameForAllTeams) ? (
+                        <div
+                            className={settings['settings__row']}
+                            data-wt-focus="global-reviewers"
+                        >
+                            <div className={settings['settings__label']}>
+                                {GLOBAL_REVIEWERS_LABEL}
+                            </div>
+                            <div className={settings['settings__fields']}>
+                                <Combobox
+                                    multiple
+                                    aria-label={GLOBAL_REVIEWERS_LABEL}
+                                    placeholder="Start typing to search for users..."
+                                    options={GLOBAL_REVIEWER_OPTIONS}
+                                    value={globalReviewers}
+                                    onChange={(next) =>
+                                        setGlobalReviewers(Array.isArray(next) ? next : [])
+                                    }
+                                    inputValue={globalInput}
+                                    onInputChange={setGlobalInput}
+                                    emptyMessage="No matching users"
+                                    className={settings['settings__search']}
+                                    invalid={showError}
+                                    message={showError ? NO_GLOBAL_REVIEWERS_ERROR : undefined}
+                                />
+                            </div>
                         </div>
-                        <div className={settings['settings__fields']}>
-                            <Combobox
-                                aria-label="Reviewers"
-                                placeholder="Start typing to search for users..."
-                                options={[]}
-                                emptyMessage="Start typing to search for users..."
-                                className={settings['settings__search']}
-                            />
+                    ) : (
+                        <div className={settings['settings__row']}>
+                            <div className={settings['settings__label']}>
+                                Configure data spillage handling per team
+                            </div>
+                            <div className={settings['settings__fields']}>
+                                <Combobox
+                                    label="Acme Co."
+                                    placeholder="Start typing to search for users..."
+                                    options={[]}
+                                    emptyMessage="Start typing to search for users..."
+                                    className={settings['settings__search']}
+                                />
+                            </div>
                         </div>
-                    </div>
-                    <div className={settings['settings__row']}>
+                    )}
+                    <div
+                        className={settings['settings__row']}
+                        data-wt-focus="additional-reviewers"
+                    >
                         <div className={settings['settings__label']}>
                             Additional reviewers
                         </div>
@@ -188,41 +277,100 @@ export default function DataSpillagePage({ plan }: DataSpillagePageProps) {
                             <div className={settings['settings__check-row']}>
                                 <Checkbox
                                     name={`${ns}-sysadmin`}
-                                    defaultChecked
+                                    checked={sysAdmins}
+                                    onChange={(event) => setSysAdmins(event.target.checked)}
                                     size="medium"
                                 >
                                     System Administrators
                                 </Checkbox>
                                 <Checkbox
                                     name={`${ns}-teamadmin`}
-                                    defaultChecked
+                                    checked={teamAdmins}
+                                    onChange={(event) => setTeamAdmins(event.target.checked)}
                                     size="medium"
                                 >
                                     Team Administrators
+                                </Checkbox>
+                                <Checkbox
+                                    name={`${ns}-channeladmin`}
+                                    checked={channelAdmins}
+                                    onChange={(event) =>
+                                        setChannelAdmins(event.target.checked)
+                                    }
+                                    size="medium"
+                                >
+                                    Channel Administrators
                                 </Checkbox>
                             </div>
                             <p className={settings['settings__help']}>
                                 {ADDITIONAL_REVIEWERS_HELP}
                             </p>
+                            <p className={settings['settings__help']}>
+                                {ADDITIONAL_REVIEWERS_OPEN_REPORTS}
+                            </p>
                         </div>
                     </div>
+                    {channelsWithoutReviewersCount(channelAdmins) > 0 ? (
+                        <div data-wt-focus="no-reviewer-error">
+                            <SectionNotice
+                                type="warning"
+                                title={noEligibleReviewersTitle(
+                                    channelsWithoutReviewersCount(channelAdmins),
+                                )}
+                                description={noEligibleReviewersDescription(channelAdmins)}
+                            />
+                        </div>
+                    ) : null}
                     <TrueFalse
-                        name={`${ns}-channel-admins`}
-                        label="Channel admins"
-                        value={channelAdmins}
-                        onChange={setChannelAdmins}
-                        help={
-                            plan === 'a'
-                                ? PLAN_A_CHANNEL_ADMINS_HELP
-                                : PLAN_B_CHANNEL_ADMINS_HELP
-                        }
-                        extra={
-                            plan === 'a' ? PLAN_A_SEND_SCOPE : PLAN_B_SEND_SCOPE
-                        }
-                        focusId={
-                            plan === 'a' ? 'plan-a-channel-admins' : undefined
-                        }
+                        name={`${ns}-per-channel`}
+                        label={PER_CHANNEL_LABEL}
+                        value={perChannel}
+                        onChange={setPerChannel}
+                        help={PER_CHANNEL_HELP}
+                        focusId="per-channel-setting"
                     />
+                    {showBackupOption ? (
+                        <div
+                            className={settings['settings__row']}
+                            data-wt-focus="backup-setting"
+                        >
+                            <div
+                                id={backupLabelId}
+                                className={settings['settings__label']}
+                            >
+                                {backupLabel(toBool(sameForAllTeams))}
+                            </div>
+                            <div className={settings['settings__fields']}>
+                                <div
+                                    role="radiogroup"
+                                    aria-labelledby={backupLabelId}
+                                    aria-describedby={backupHelpId}
+                                    className={settings['settings__radio-stack']}
+                                >
+                                    {BACKUP_OPTIONS.map((option) => (
+                                        <Radio
+                                            key={option.value}
+                                            name={`${ns}-backup`}
+                                            value={option.value}
+                                            size="medium"
+                                            checked={backup === option.value}
+                                            onChange={() =>
+                                                setBackup(option.value)
+                                            }
+                                        >
+                                            {option.label}
+                                        </Radio>
+                                    ))}
+                                </div>
+                                <p
+                                    id={backupHelpId}
+                                    className={settings['settings__help']}
+                                >
+                                    {backupHelp(toBool(sameForAllTeams))}
+                                </p>
+                            </div>
+                        </div>
+                    ) : null}
                 </div>
             </AdminPanel>
             <AdminPanel title="Notification Settings" subtitle={NOTIFICATION_HELP}>
@@ -302,3 +450,4 @@ export default function DataSpillagePage({ plan }: DataSpillagePageProps) {
         </AdminConsoleFrame>
     );
 }
+

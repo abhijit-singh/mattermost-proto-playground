@@ -2,30 +2,46 @@ import { useCallback, useEffect, useState } from 'react';
 import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
 import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
 import { useRegisterWalkthrough, useWalkthrough } from '@/walkthrough';
-import PlanAChannelConfigurationScene from './scenes/PlanAChannelConfigurationScene';
-import PlanAEmptyScene from './scenes/PlanAEmptyScene';
-import PlanAHandlingScene from './scenes/PlanAHandlingScene';
-import PlanBChannelConfigurationScene from './scenes/PlanBChannelConfigurationScene';
-import PlanBChannelSettingsScene from './scenes/PlanBChannelSettingsScene';
-import PlanBEmptyScene from './scenes/PlanBEmptyScene';
-import PlanBHandlingScene from './scenes/PlanBHandlingScene';
-import ReviewCardScene from './scenes/ReviewCardScene';
+import BackupOptionScene from './scenes/BackupOptionScene';
+import ChannelConfigurationScene from './scenes/ChannelConfigurationScene';
+import ChannelSettingsScene from './scenes/ChannelSettingsScene';
+import HandlingScene from './scenes/HandlingScene';
+import PermissionsScene from './scenes/PermissionsScene';
+import {
+    DEFAULT_REVIEWER_SETTINGS,
+    type ReviewerSettings,
+} from './dataSpillageOptionsData';
 import { SCENES, isSceneId, type SceneId } from './dataSpillageOptionsScenes';
 import { dataSpillageOptionsWalkthrough } from './dataSpillageOptionsWalkthrough';
+
+/** Scenes that open with Channel Administrators checked and per-channel reviewers on. */
+const PER_CHANNEL_SCENES: SceneId[] = [
+    'permissions',
+    'channel-settings',
+    'channel-configuration',
+];
 
 export default function DataSpillageChannelAdminReviewersPlansOptions() {
     const { setCenterSlot } = usePrototypeChrome();
     const { active: walkthroughActive } = useWalkthrough();
-    const [scene, setScene] = useState<SceneId>('plan-a-handling');
+    const [scene, setScene] = useState<SceneId>('handling');
+    const [settings, setSettings] = useState<ReviewerSettings>(
+        DEFAULT_REVIEWER_SETTINGS,
+    );
 
-    const onWalkthroughScene = useCallback((next: string) => {
-        if (isSceneId(next)) {
-            setScene(next);
+    // Scenes that show per-channel reviewers open with the setting True.
+    const goToScene = useCallback((next: string) => {
+        if (!isSceneId(next)) {
+            return;
         }
+        if (PER_CHANNEL_SCENES.includes(next)) {
+            setSettings({ channelAdmins: true, perChannel: true });
+        }
+        setScene(next);
     }, []);
 
     useRegisterWalkthrough(dataSpillageOptionsWalkthrough, {
-        onScene: onWalkthroughScene,
+        onScene: goToScene,
     });
 
     useEffect(() => {
@@ -37,53 +53,63 @@ export default function DataSpillageChannelAdminReviewersPlansOptions() {
             <SceneSwitcher
                 scenes={SCENES}
                 activeId={scene}
-                onChange={(id) => {
-                    if (isSceneId(id)) {
-                        setScene(id);
-                    }
-                }}
-                ariaLabel="Data Spillage plan sketches"
+                onChange={goToScene}
+                ariaLabel="Data Spillage reviewer scenes"
             />,
         );
         return () => setCenterSlot(null);
-    }, [scene, setCenterSlot, walkthroughActive]);
+    }, [goToScene, scene, setCenterSlot, walkthroughActive]);
 
-    return renderScene(scene, setScene);
-}
+    const togglePerChannel = () =>
+        setSettings((current) => ({
+            ...current,
+            perChannel: !current.perChannel,
+        }));
 
-function renderScene(
-    scene: SceneId,
-    go: (next: SceneId) => void,
-) {
+    // Remount scenes when saved values change elsewhere.
+    const savedKey = `${settings.channelAdmins}-${settings.perChannel}`;
+    const sceneKey = `${scene}-${savedKey}`;
+
     switch (scene) {
-        case 'plan-a-handling':
-            return <PlanAHandlingScene />;
-        case 'plan-a-empty':
+        case 'handling':
             return (
-                <PlanAEmptyScene
-                    onOpenConfiguration={() => go('plan-a-configuration')}
+                <HandlingScene
+                    key={savedKey}
+                    saved={settings}
+                    onSave={setSettings}
                 />
             );
-        case 'plan-a-configuration':
+        case 'permissions':
             return (
-                <PlanAChannelConfigurationScene
-                    onOpenHandling={() => go('plan-a-handling')}
+                <PermissionsScene
+                    settings={settings}
+                    onTogglePerChannel={togglePerChannel}
                 />
             );
-        case 'plan-b-handling':
-            return <PlanBHandlingScene />;
-        case 'plan-b-settings':
-            return <PlanBChannelSettingsScene />;
-        case 'plan-b-configuration':
-            return <PlanBChannelConfigurationScene />;
-        case 'plan-b-empty':
+        case 'channel-settings':
             return (
-                <PlanBEmptyScene
-                    onOpenConfiguration={() => go('plan-b-configuration')}
+                <ChannelSettingsScene
+                    key={sceneKey}
+                    settings={settings}
+                    onTogglePerChannel={togglePerChannel}
                 />
             );
-        case 'review-card':
-            return <ReviewCardScene />;
+        case 'channel-configuration':
+            return (
+                <ChannelConfigurationScene
+                    key={sceneKey}
+                    settings={settings}
+                    onTogglePerChannel={togglePerChannel}
+                />
+            );
+        case 'option-backup':
+            return (
+                <BackupOptionScene
+                    key={savedKey}
+                    saved={settings}
+                    onSave={setSettings}
+                />
+            );
         default: {
             const unreachable: never = scene;
             return unreachable;

@@ -1,0 +1,90 @@
+// System Scheme permission table, matching the current System Console:
+// two columns, a header rule, striped rows, and indented groups with carets.
+.permissions {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    color: var(--center-channel-color);
+
+    &__head,
+    &__row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        column-gap: var(--spacing-s);
+        align-items: center;
+        padding: var(--spacing-xxs) var(--spacing-s);
+    }
+
+    &__head {
+        padding-top: var(--spacing-s);
+        padding-bottom: var(--spacing-s);
+        border-bottom: 1px solid rgba(var(--center-channel-color-rgb), var(--opacity-16));
+        font-weight: var(--font-weight-semibold);
+    }
+
+    &__row--stripe {
+        background: rgba(var(--center-channel-color-rgb), var(--opacity-4));
+    }
+
+    &__name {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xxs);
+        min-width: 0;
+
+        // Checkbox defaults to full width. Keep the box beside its label.
+        > label {
+            width: auto;
+            flex: 0 0 auto;
+        }
+    }
+
+    &__label {
+        min-width: 0;
+        padding-left: var(--spacing-xxs);
+    }
+
+    &__caret,
+    &__caret-space {
+        flex: 0 0 auto;
+        width: var(--spacing-l);
+        height: var(--spacing-l);
+    }
+
+    &__caret {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: rgba(var(--center-channel-color-rgb), var(--opacity-64));
+        cursor: pointer;
+        border-radius: var(--radius-xs);
+
+        &:focus-visible {
+            outline: 2px solid var(--button-bg);
+        }
+    }
+
+    &__description {
+        min-width: 0;
+        color: rgba(var(--center-channel-color-rgb), var(--opacity-72));
+    }
+
+    &__link {
+        color: var(--link-color);
+        text-decoration: none;
+    }
+
+    &__intro {
+        padding: var(--spacing-m) var(--spacing-m);
+        border: 1px solid rgba(var(--center-channel-color-rgb), var(--opacity-12));
+        border-radius: var(--radius-s);
+        background: var(--center-channel-bg);
+        color: var(--link-color);
+        font-size: var(--font-size-100);
+        line-height: var(--line-height-100);
+    }
+}

@@ -1,5 +1,9 @@
+import alexAvatar from '@/assets/avatars/Darius Cole.png';
 import elenaAvatar from '@/assets/avatars/Sofia Bauer.png';
 import jonahAvatar from '@/assets/avatars/Ethan Brooks.png';
+import marcusAvatar from '@/assets/avatars/Marco Rinaldi.png';
+import priyaAvatar from '@/assets/avatars/Leila Haddad.png';
+import samAvatar from '@/assets/avatars/Isabella Cruz.png';
 import type { ComboboxOption } from '@mattermost/compass-ui/components/combobox';
 
 /**
@@ -9,30 +13,178 @@ import type { ComboboxOption } from '@mattermost/compass-ui/components/combobox'
 export const ELENA_AVATAR = elenaAvatar;
 export const JONAH_AVATAR = jonahAvatar;
 
-export const CHANNEL_ID = 'x7k2';
+export const TEAM_NAME = 'Acme Co.';
 
-export const PLAN_A_CHANNEL_ADMINS_HELP =
-    'When true, the current channel admins of a channel receive quarantined message reports for that channel, in addition to the reviewers above. When false, only the reviewers above receive them.';
+export type ReviewerSource =
+    | 'global'
+    | 'system-admin'
+    | 'team-admin'
+    | 'channel-admin'
+    | 'added';
 
-export const PLAN_B_CHANNEL_ADMINS_HELP =
-    'When true, channel admins receive quarantined message reports unless a channel turns them off. When false, they receive them only where a channel turns them on. Channels that have not chosen follow this setting.';
+export type ReviewerPerson = {
+    id: string;
+    name: string;
+    avatar: string;
+    source: ReviewerSource;
+};
 
-export const PLAN_A_SEND_SCOPE =
-    'Turning this on sends open reports server-wide. Reports already delivered stay delivered. This cannot be undone.';
+/** Reviewers set on Data Spillage Handling. Which of them can read depends on the channel. */
+export const SERVER_REVIEWERS: ReviewerPerson[] = [
+    { id: 'alex-kim', name: 'Alex Kim', avatar: alexAvatar, source: 'global' },
+    { id: 'priya-shah', name: 'Priya Shah', avatar: priyaAvatar, source: 'global' },
+    { id: 'admin', name: 'admin', avatar: '', source: 'system-admin' },
+    { id: 'marcus-lee', name: 'Marcus Lee', avatar: marcusAvatar, source: 'team-admin' },
+];
 
-export const PLAN_B_SEND_SCOPE =
-    'Saving the server setting updates only channels still on Follow server setting. Reports already delivered stay delivered. This cannot be undone.';
+export const CHANNEL_ADMINS: ReviewerPerson[] = [
+    { id: 'elena-vasquez', name: 'Elena Vasquez', avatar: elenaAvatar, source: 'channel-admin' },
+];
 
-export const ABAC_SKIP_ASSUMPTION =
-    'Assumption: a person who cannot read the channel is skipped at send time. Research says that skip is the plan, not today\u2019s behavior. This assumption fails if a person who cannot read the channel still receives the report.';
+/** Channel members who can read the channel and can be added as reviewers. */
+export const ADDABLE_MEMBERS: ReviewerPerson[] = [
+    { id: 'jonah-hale', name: 'Jonah Hale', avatar: jonahAvatar, source: 'added' },
+    { id: 'sam-ortiz', name: 'Sam Ortiz', avatar: samAvatar, source: 'added' },
+];
 
-export const ELENA_MEMBER_VALUE = 'elena-vasquez';
+/** Sample channels a reviewer can switch between, outside the product frame. */
+export type ChannelSample = 'restricted' | 'no-admin' | 'readable';
 
-export const ELENA_SKIP_LINE =
-    'Elena Vasquez is skipped on the next report if she can no longer read the channel.';
+export type ChannelProfile = {
+    label: string;
+    name: string;
+    /** Membership policy (attribute-based access) on. */
+    abac: boolean;
+    /** Ids of reviewers from System Console who pass the channel's read check. */
+    readers: string[];
+    admins: ReviewerPerson[];
+};
 
+export const CHANNEL_SAMPLES: Record<ChannelSample, ChannelProfile> = {
+    restricted: {
+        label: 'No global reviewer can read',
+        name: 'Program Alpha',
+        abac: true,
+        readers: [],
+        admins: CHANNEL_ADMINS,
+    },
+    'no-admin': {
+        label: 'No global reviewer, no channel admin',
+        name: 'Program Bravo',
+        abac: true,
+        readers: [],
+        admins: [],
+    },
+    readable: {
+        label: 'Global reviewers can read',
+        name: 'Logistics Planning',
+        abac: false,
+        // Private channel: the team admin isn't a member, so can't read it.
+        readers: ['alex-kim', 'priya-shah', 'admin'],
+        admins: CHANNEL_ADMINS,
+    },
+};
+
+/** Channel-level reviewer choices, shared by both options. */
+export type ChannelReviewerState = {
+    /** Effective value. Starts from the server's Channel Administrators checkbox. */
+    channelAdmins: boolean;
+    added: string[];
+};
+
+export function channelReviewers(
+    state: ChannelReviewerState,
+    channel: ChannelProfile,
+): ReviewerPerson[] {
+    return [
+        ...SERVER_REVIEWERS.filter((person) => channel.readers.includes(person.id)),
+        ...(state.channelAdmins ? channel.admins : []),
+        ...ADDABLE_MEMBERS.filter((person) => state.added.includes(person.id)),
+    ];
+}
+
+export const OTHER_REVIEWERS_LABEL = 'Other reviewers';
+
+export const CHANNEL_ADMINS_HELP =
+    'Channel administrators review quarantined messages from this channel.';
+
+export const CHANNEL_ADMINS_NONE = 'This channel has no channel administrators';
+
+/**
+ * One line in place of the System Console roles. Counts only
+ * reviewers who can read the channel, since only they are sent its reports.
+ * "Global reviewers" becomes "team reviewers" when Same reviewers for all teams
+ * is False.
+ */
+export function serverReviewersSummary(channel: ChannelProfile): string | null {
+    const count = channel.readers.length;
+    if (count === 0) {
+        return null; // Nothing to say: only the controls below apply.
+    }
+    return `${count} global ${count === 1 ? 'reviewer' : 'reviewers'} will be sent quarantined messages from this channel for review.`;
+}
+
+export const NO_REVIEWER_TITLE = 'No one can review quarantined messages from this channel';
+
+export const NO_REVIEWER_DESCRIPTION =
+    'Add a reviewer who can read this channel. Until then, Quarantine for Review is hidden in this channel.';
+
+export const ADDED_REVIEWERS_HELP =
+    'Channel members who can read this channel. People you add also get its open reports.';
+
+/**
+ * How many channels have no reviewer who can read them, given the draft value
+ * of the Channel Administrators checkbox. Program Alpha's only eligible
+ * reviewer is its channel admin; Program Bravo has no channel admin.
+ */
+export function channelsWithoutReviewersCount(channelAdmins: boolean): number {
+    return channelAdmins ? 1 : 2;
+}
+
+// System Console warning. Gives a count and names no channel: the admin
+// reading it may not be allowed to see which channels are affected.
+export function noEligibleReviewersTitle(count: number): string {
+    return count === 1
+        ? '1 channel has no eligible content reviewer'
+        : `${count} channels have no eligible content reviewer`;
+}
+
+export function noEligibleReviewersDescription(channelAdmins: boolean): string {
+    const base =
+        'Membership rules can keep the reviewers above out of a channel. Quarantine for Review is hidden in those channels until someone who can read them is a reviewer.';
+    return channelAdmins
+        ? base
+        : `${base} Checking Channel Administrators lets each channel’s admins review it.`;
+}
+
+/** Confirmation when a save leaves the channel with no eligible reviewer. */
+export const ZERO_REVIEWERS_CONFIRM_TITLE = 'Save with no reviewers?';
+
+export const ZERO_REVIEWERS_CONFIRM_BODY =
+    'No one who can read this channel will review its quarantined messages. Quarantine for Review will be hidden in this channel until a reviewer is added.';
+
+/** Saved Data Spillage Handling values that other scenes read. */
+export type ReviewerSettings = {
+    channelAdmins: boolean;
+    perChannel: boolean;
+};
+
+export const DEFAULT_REVIEWER_SETTINGS: ReviewerSettings = {
+    channelAdmins: false,
+    perChannel: false,
+};
+
+// Shipped help text, extended by one sentence for Channel Administrators.
 export const ADDITIONAL_REVIEWERS_HELP =
-    'If enabled, system administrators will be sent quarantined posts for review from every team that they are a part of. Team administrators will only be sent quarantined posts for review from their respective teams.';
+    'If enabled, system administrators will be sent quarantined posts for review from every team that they are a part of. Team administrators will only be sent quarantined posts for review from their respective teams. Channel administrators will only be sent quarantined posts for review from their respective channels.';
+
+export const ADDITIONAL_REVIEWERS_OPEN_REPORTS =
+    'Reviewers you add here also receive reports that are still open.';
+
+export const PER_CHANNEL_LABEL = 'Allow reviewers to be set per channel';
+
+export const PER_CHANNEL_HELP =
+    'When true, reviewers can be changed for each channel in Channel Settings and on the channel’s page in System Console. This also adds the Manage Content Reviewers permission to System Console > Permissions, granted to Channel Administrators by default.';
 
 export const CONTENT_REVIEWERS_HELP =
     'Define who should review content in your environment.';
@@ -43,29 +195,53 @@ export const NOTIFICATION_HELP =
 export const ADDITIONAL_SETTINGS_HELP =
     'Configure how you want the quarantine to behave.';
 
-export const ADDITIONAL_PEOPLE_HELP =
-    'They receive reports for this channel in addition to the System Console reviewers and, when included, the channel admins.';
 
-export const ABAC_PICKER_HELP =
-    'On an ABAC channel the picker would offer only members allowed to read the channel.';
 
-export const PICKER_OPEN_POINT =
-    'Not confirmed: the PRFAQ allowed any user on a non-ABAC channel. This sketch limits the picker to members.';
 
-export const CHANNEL_SAVE_HELP =
-    'Saving this block sends each open Pending or Assigned report for this channel to people who are now eligible and do not already have it. Reports already delivered stay delivered. This cannot be undone.';
+/** Backup-reviewer option (separate, not in the initial scope). */
+export const BACKUP_OPTIONS = [
+    { value: 'always', label: 'For every channel' },
+    {
+        value: 'fallback',
+        label: 'Only for channels with no channel reviewer who can read them',
+    },
+] as const;
 
-export const PLAN_A_SAVE_ON =
-    'Each open Pending or Assigned report on the server goes to channel admins who are now eligible and do not already have it. Reports already delivered stay delivered. This cannot be undone.';
+export type BackupValue = (typeof BACKUP_OPTIONS)[number]['value'];
 
-export const PLAN_A_SAVE_OFF =
-    'Channel admins are not added to later reports. Reports already delivered stay delivered.';
+export function centralReviewersName(sameForAllTeams: boolean) {
+    return sameForAllTeams ? 'global reviewers' : 'team reviewers';
+}
 
-export const PLAN_B_SAVE_ON =
-    'Channels that have not chosen follow this setting. A channel set to On or Off is left as it is. Each open Pending or Assigned report in a channel that follows the server goes to channel admins who are now eligible and do not already have it. Reports already delivered stay delivered. This cannot be undone.';
+export function backupLabel(sameForAllTeams: boolean) {
+    return `Send reports to ${centralReviewersName(sameForAllTeams)}`;
+}
 
-export const PLAN_B_SAVE_OFF =
-    'Channel admins receive later reports only where a channel is On. A channel set to On or Off is left as it is. Reports already delivered stay delivered.';
+export function backupHelp(sameForAllTeams: boolean) {
+    const who = sameForAllTeams
+        ? 'Global reviewers are the people selected above'
+        : 'Team reviewers are the people selected for each team above';
+    return `${who}, plus System Administrators and Team Administrators when checked. Channel reviewers are a channel’s administrators, when Channel Administrators is checked, and anyone added in the channel’s settings. A reviewer who can’t read a channel never receives its reports.`;
+}
+
+/** Global reviewers picked on Data Spillage Handling. */
+export const GLOBAL_REVIEWER_OPTIONS: ComboboxOption[] = SERVER_REVIEWERS.filter(
+    (person) => person.source === 'global',
+).map((person) => ({
+    value: person.id,
+    label: person.name,
+    leadingAvatar: { src: person.avatar, alt: person.name },
+}));
+
+export const GLOBAL_REVIEWERS_LABEL = 'Global reviewers';
+
+/**
+ * Shown on Save when Same reviewers for all teams is True and no one would
+ * review. Replaces the shipped "Common reviewers or additional reviewers must
+ * be set when "Same reviewers for all teams" is enabled."
+ */
+export const NO_GLOBAL_REVIEWERS_ERROR =
+    'Add a global reviewer, or check System Administrators, Team Administrators or Channel Administrators.';
 
 export const QUARANTINE_REASONS = [
     'Inappropriate content',
@@ -121,26 +297,14 @@ export const NOTIFICATION_ROWS: NotificationRow[] = [
     },
 ];
 
-export const CHANNEL_MEMBERS: ComboboxOption[] = [
-    {
-        value: ELENA_MEMBER_VALUE,
-        label: 'Elena Vasquez',
+export const ADDABLE_OPTIONS: ComboboxOption[] = ADDABLE_MEMBERS.map(
+    (person) => ({
+        value: person.id,
+        label: person.name,
         secondaryLabel: 'Channel member',
-        leadingAvatar: {
-            src: ELENA_AVATAR,
-            alt: 'Elena Vasquez',
-        },
-    },
-    {
-        value: 'jonah-hale',
-        label: 'Jonah Hale',
-        secondaryLabel: 'Channel member',
-        leadingAvatar: {
-            src: JONAH_AVATAR,
-            alt: 'Jonah Hale',
-        },
-    },
-];
+        leadingAvatar: { src: person.avatar, alt: person.name },
+    }),
+);
 
 export type PermissionRow = {
     label: string;

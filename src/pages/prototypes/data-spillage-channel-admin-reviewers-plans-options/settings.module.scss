@@ -48,6 +48,14 @@
         }
     }
 
+    &__radio-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-s);
+        padding-top: var(--spacing-xxs);
+    }
+
     &__help {
         margin: 0;
         font-size: var(--font-size-75);
