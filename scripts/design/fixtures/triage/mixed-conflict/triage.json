@@ -17,7 +17,9 @@
   "outcome_headline": {
     "value": "Add a new flow for onboarding and also a small copy change on the existing button.",
     "confidence": "high",
-    "evidence": ["Add a new flow for onboarding and also a small copy change on the existing button."]
+    "evidence": [
+      "Add a new flow for onboarding and also a small copy change on the existing button."
+    ]
   },
   "users": { "value": null, "confidence": "high", "evidence": [] },
   "customer_words": { "value": null, "confidence": "high", "evidence": [] },
