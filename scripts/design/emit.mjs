@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { arguedExceptions, manifestRows, packetText } from './frame.mjs';
 import {
   appendLog,
   die,
@@ -46,11 +47,39 @@ export function emitPacket(slug) {
       `**The rendered prototype was not captured.** ${request.captures_reason || ''} Reviewers scored from the code alone.`,
     );
   }
+  const manifest = manifestRows(packetText(slug, 'frame.md') || '');
+  const exceptions = arguedExceptions(manifest);
+  if (exceptions.length) {
+    notices.push(
+      `## Beyond the source\n\nThe source does not ask for these. Each is in the prototype on the ground given. Strike any you do not want.\n\n${exceptions
+        .map(
+          (row) =>
+            `- ${row.id} ${row.surface}, ${row.element}: ${row.change}. Ground: ${row.ground.raw}. Cost: ${row.cost}.`,
+        )
+        .join('\n')}`,
+    );
+  }
+  const later = manifest.filter((row) => row.ground.kind === 'later');
+  if (later.length) {
+    notices.push(
+      `## Kept for later\n\nDrawn apart from the main flow because a person asked for them.\n\n${later
+        .map(
+          (row) => `- ${row.id} ${row.surface}, ${row.element}: ${row.change}.`,
+        )
+        .join('\n')}`,
+    );
+  }
+  const adjacent = manifest.filter((row) => row.ground.kind === 'adjacent');
+  const followUps = adjacent.length
+    ? `## Follow-ups, not drawn\n\n${adjacent
+        .map((row) => `- ${row.surface}, ${row.element}: ${row.change}.`)
+        .join('\n')}\n\n`
+    : '';
   const top = notices.length ? `${notices.join('\n\n')}\n\n` : '';
   const approval = `Decider: ${request.decider}. The person who started this run is the decider and may assign the pull request to someone else.\n\n${designerText}\n`;
   writeText(
     path.join(dir, 'pr-body.md'),
-    `# ${request.title}\n\n${top}Tier: ${request.tier}\nSize: ${request.size}\nCompliance: ${request.compliance}\nChosen option: ${request.chosen_option || 'n/a'}\nChosen by: ${request.chosen_by || 'n/a'}\nRisk: ${request.risk_score} (${request.approval_required})\n\n## Approval\n\n${approval}\n## Needs confirmation\n\n${confirms || 'None.'}\n\nThis draft was not posted.\n`,
+    `# ${request.title}\n\n${top}Tier: ${request.tier}\nSize: ${request.size}\nCompliance: ${request.compliance}\nChosen option: ${request.chosen_option || 'n/a'}\nChosen by: ${request.chosen_by || 'n/a'}\nRisk: ${request.risk_score} (${request.approval_required})\n\n${followUps}## Approval\n\n${approval}\n## Needs confirmation\n\n${confirms || 'None.'}\n\nThis draft was not posted.\n`,
   );
   writeText(
     path.join(dir, 'source-comment.md'),

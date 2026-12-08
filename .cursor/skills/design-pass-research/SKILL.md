@@ -26,6 +26,8 @@ Write `design/<slug>/research.md` from `design/templates/research.md`. Cover pri
 
 When `request.yaml` has `compliance: true`, add `## Control table` with 3 to 10 controls drawn from NIST 800-53, 800-207, 800-162, DoD Zero Trust, ACP 240, and NATO STANAG. Rubric line 10 checks that table.
 
+You do not widen the scope. When you find something the change manifest does not list (a compliance point, a shipped bug, a neighbouring gap), write it under `## Scope notes` as `adjacent`. It becomes a follow-up, not a scene. Say it needs a manifest row only when a control cannot be met on a surface the manifest already has.
+
 You may mark the frame invalid once with `--set frame_invalid=true`. A second invalidation escalates. The script counts it.
 
 Use `design-pass-lookup` for read-only questions. If a sibling repo is missing, say it was not searched. This stage does not build.

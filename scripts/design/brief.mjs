@@ -90,6 +90,8 @@ export function buildBrief(slug, kind, persona) {
   const header = [
     `slug: ${slug}`,
     `kind: ${kind}`,
+    `tier: ${request.tier}`,
+    `size: ${request.size}`,
     `risk_score: ${request.risk_score}`,
     `approval_required: ${request.approval_required}`,
     `chosen_option: ${request.chosen_option || ''}`,
@@ -116,6 +118,7 @@ export function buildBrief(slug, kind, persona) {
     section(frame, 'Baseline map'),
     section(frame, 'Baseline images'),
     section(frame, 'Shipped behavior to keep'),
+    section(frame, 'Change manifest'),
     imagePairs(slug, request),
     section(frame, 'Assumptions'),
     section(research, 'Prior decisions'),

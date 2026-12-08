@@ -18,6 +18,10 @@ Copied from `changed-from-shipped.md`. Every difference from the baseline images
 | Screen | Difference | Required by |
 | ------ | ---------- | ----------- |
 
+## Follow-ups, not drawn
+
+Manifest rows marked `adjacent`: compliance points and shipped bugs next to the change.
+
 ## Walkthrough
 
 ## Production translation

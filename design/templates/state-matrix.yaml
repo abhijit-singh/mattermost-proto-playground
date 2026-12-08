@@ -1,8 +1,13 @@
-# One row per scene in the prototype. baseline is the shipped image the scene is
+# One row per scene in the prototype. manifest is the frame's change manifest row
+# (or rows, "M1, M2") the scene draws. baseline is the shipped image the scene is
 # compared with (a path under design/baselines/), or null when the screen is new.
 scenes:
   - id: null
+    manifest: null
     baseline: null
+# The four required states apply to what the change introduces. For anything else:
+# na_reason: "n/a: unchanged from shipped". A state with a scene says how a user
+# reaches it (reach:). click: or hover: lets the capture script open it.
 states:
   - id: loading
     required: true

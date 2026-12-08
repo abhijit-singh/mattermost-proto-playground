@@ -1,31 +1,28 @@
 import assert from 'node:assert/strict';
 import { prototypeHash } from '../lib.mjs';
 import { inspectPage, launchBrowser } from '../screenshots.mjs';
-import { addToPacket, fixture, read, run, test } from './harness.mjs';
+import {
+  MATRIX_YAML,
+  SCENES_TS,
+  addToPacket,
+  fixture,
+  frameMd,
+  read,
+  run,
+  test,
+} from './harness.mjs';
 
-const SCENES = `export const SCENES = [
-  { id: 'list', label: 'List' },
-  { id: 'detail', label: 'Detail' },
-];
-`;
-const MATRIX = `scenes:
-  - id: list
-    baseline: null
-  - id: detail
-    baseline: null
-states:
-  - id: loading
-    required: true
-    scene: null
-    na_reason: "n/a: unchanged from shipped"
-`;
 const NOTE_PATTERNS = ['^(assumption|not confirmed)\\s*[:—–-]'];
 
 function built(request = {}) {
   return fixture({
     request: { stage_build: 'complete', ...request },
-    packet: { 'state-matrix.yaml': MATRIX, 'copy.yaml': 'strings: []\n' },
-    proto: { 'fixtureScenes.ts': SCENES },
+    packet: {
+      'frame.md': frameMd(),
+      'state-matrix.yaml': MATRIX_YAML,
+      'copy.yaml': 'strings: []\n',
+    },
+    proto: { 'fixtureScenes.ts': SCENES_TS },
   });
 }
 

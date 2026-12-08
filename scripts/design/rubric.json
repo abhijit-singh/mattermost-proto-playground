@@ -62,6 +62,12 @@
         "name": "Shipped parity",
         "must_pass": true,
         "applies": "baseline"
+      },
+      {
+        "id": 12,
+        "name": "Smallest change",
+        "must_pass": false,
+        "applies": "small"
       }
     ]
   },

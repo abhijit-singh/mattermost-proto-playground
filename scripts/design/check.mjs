@@ -5,6 +5,7 @@ import {
   frameFindings,
   parityFindings,
   renderedFindings,
+  scopeFindings,
 } from './packet-checks.mjs';
 import { assertSkillsInSync } from './sync-skills.mjs';
 import { wordingHits } from './wording.mjs';
@@ -235,6 +236,7 @@ export function checkPacket(slug) {
 
   failures.push(...frameFindings(request));
   failures.push(...parityFindings(request));
+  failures.push(...scopeFindings(request));
 
   const rendered = renderedFindings(request);
   failures.push(...rendered.failures);

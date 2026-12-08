@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { GROUNDS, bare, idList, manifestRows, packetText } from './frame.mjs';
 import {
   isStructured,
   loadCapture,
@@ -15,21 +16,10 @@ import {
   workRoot,
 } from './lib.mjs';
 
-function packetText(slug, name) {
-  const file = path.join(packetDir(slug), name);
-  return fs.existsSync(file) ? readText(file) : null;
-}
-
 function inCheckout(relative) {
   return [workRoot, repoRoot].some((root) =>
     fs.existsSync(path.join(root, relative)),
   );
-}
-
-function bare(cell) {
-  return String(cell || '')
-    .replace(/`/g, '')
-    .trim();
 }
 
 // The frame tables a run on the current process version must fill.
@@ -43,6 +33,125 @@ export function frameFindings(request) {
     return ['frame.md is missing.'];
   }
   failures.push(...baselineFailures(request, frame));
+  failures.push(...manifestFailures(frame));
+  return failures;
+}
+
+function manifestFailures(frame) {
+  const failures = [];
+  if (mdSection(frame, 'Change manifest') == null) {
+    return ['frame.md has no ## Change manifest section.'];
+  }
+  const rows = manifestRows(frame);
+  if (!rows.length) {
+    return [
+      'The change manifest has no row. Build and explore draw only what it lists.',
+    ];
+  }
+  const seen = new Set();
+  for (const row of rows) {
+    const label = row.id || row.element || 'a row';
+    if (!row.id) {
+      failures.push(`Change manifest: "${label}" has no ID.`);
+    } else if (seen.has(row.id)) {
+      failures.push(`Change manifest: ID ${row.id} is used twice.`);
+    }
+    seen.add(row.id);
+    for (const field of ['surface', 'element', 'change']) {
+      if (!row[field]) {
+        failures.push(`Change manifest ${label}: no ${field}.`);
+      }
+    }
+    if (!GROUNDS.includes(row.ground.kind)) {
+      failures.push(
+        `Change manifest ${label}: ground "${row.ground.raw}" is not one of ${GROUNDS.join(', ')}.`,
+      );
+    }
+    if (row.ground.kind === 'source' && !row.requiredBy) {
+      failures.push(
+        `Change manifest ${label}: no source sentence under Required by. A change the source does not ask for needs a compliance or 3x ground, or it is a question for the pull request.`,
+      );
+    }
+    if (['compliance', '3x'].includes(row.ground.kind)) {
+      if (!row.ground.detail) {
+        failures.push(
+          `Change manifest ${label}: ground ${row.ground.kind} names no ${row.ground.kind === '3x' ? 'before and after' : 'control'}.`,
+        );
+      }
+      if (!row.cost) {
+        failures.push(
+          `Change manifest ${label}: an exception states its cost in scenes, states and strings.`,
+        );
+      }
+    }
+  }
+  return failures;
+}
+
+// Scenes, states and strings may only draw what the change manifest lists.
+export function scopeFindings(request) {
+  const failures = [];
+  const dir = prototypeDir(request);
+  if (
+    !isStructured(request) ||
+    !fs.existsSync(dir) ||
+    !reviewStageDone(request)
+  ) {
+    return failures;
+  }
+  const rows = manifestRows(packetText(request.slug, 'frame.md') || '');
+  const drawable = rows
+    .filter((row) => row.ground.kind !== 'adjacent')
+    .map((row) => row.id);
+  const cites = (label, cell) => {
+    const ids = idList(cell);
+    if (!ids.length) {
+      failures.push(`${label} has no change manifest row.`);
+    }
+    for (const id of ids) {
+      if (!rows.some((row) => row.id === id)) {
+        failures.push(`${label} cites ${id}, which is not in the manifest.`);
+      } else if (!drawable.includes(id)) {
+        failures.push(
+          `${label} draws ${id}, which the manifest marks adjacent. Adjacent rows are follow-ups, not scenes.`,
+        );
+      }
+    }
+  };
+  const states = matrix(request.slug);
+  if (!states) {
+    failures.push(
+      'state-matrix.yaml is missing. It lists each scene with the manifest row it draws.',
+    );
+    return failures;
+  }
+  const listed = (states.scenes || []).filter((scene) => scene.id);
+  for (const id of sceneIds(dir)) {
+    const scene = listed.find((item) => item.id === id);
+    if (!scene) {
+      failures.push(
+        `Scene ${id} is not listed under scenes: in state-matrix.yaml.`,
+      );
+    } else {
+      cites(`Scene ${id}`, scene.manifest);
+    }
+  }
+  for (const state of states.states || []) {
+    if (state.scene && !state.reach) {
+      failures.push(
+        `State ${state.id} does not say how a user reaches it (reach:).`,
+      );
+    }
+  }
+  const copyFile = path.join(packetDir(request.slug), 'copy.yaml');
+  const strings = fs.existsSync(copyFile)
+    ? loadYaml(copyFile).strings || []
+    : [];
+  for (const entry of strings) {
+    if (entry.shipped !== true) {
+      cites(`String ${entry.id}`, entry.manifest);
+    }
+  }
   return failures;
 }
 
@@ -106,18 +215,9 @@ export function parityFindings(request) {
   ) {
     return failures;
   }
-  const states = matrix(request.slug);
-  const dir = prototypeDir(request);
-  const listed = (states?.scenes || []).filter((scene) => scene.id);
-  if (states && fs.existsSync(dir)) {
-    for (const id of sceneIds(dir)) {
-      if (!listed.some((scene) => scene.id === id)) {
-        failures.push(
-          `Scene ${id} is not listed under scenes: in state-matrix.yaml.`,
-        );
-      }
-    }
-  }
+  const listed = (matrix(request.slug)?.scenes || []).filter(
+    (scene) => scene.id,
+  );
   if (request.baseline_images !== 'present') {
     return failures;
   }

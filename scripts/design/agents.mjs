@@ -71,6 +71,12 @@ Baseline images. Fill \`## Baseline images\` with one row per screen the change 
 
 When none of the three sources has a screen, you may read an existing playground prototype of it or the Compass layout specimen, for structure only. Say so in the table, and complete the stage with \`--set baseline_images=missing\`. Otherwise complete with \`--set baseline_images=present\`.
 
+Change manifest. Fill \`## Change manifest\` with one row for each thing the run will change: the surface, the element, the change, and the sentence in the source that requires it. This table caps the scope. Build and explore draw nothing that is not in it, so leave out what the source does not ask for.
+
+You may go beyond the source on two grounds only. A compliance requirement demands it, and the control cannot be met on a surface already in the manifest: ground \`compliance:\`, naming the control. Or the result is about three times better for the user and that justifies the cost: ground \`3x:\`, with the before and after. Either row states its cost in scenes, states and strings, and the pull request lists it first so a person can strike it. Anything else you would like to add is a question under \`## Open questions\`, with your recommended answer. It is not a row.
+
+A compliance point or a shipped bug next to the change is ground \`adjacent\`: a follow-up, not a scene. Something a person asked to keep for later is ground \`later\`: drawn apart from the main flow.
+
 Fill \`## Shipped behavior to keep\`: the interactions on the touched screens (a row click opens the policy) and the validation and error strings their forms have today, each with \`path:line\` or its \`en.json\` key.
 
 Complete the stage with \`--set prototype=scenes\` or \`--set prototype=none\`, \`--set baseline_images=present\` or \`--set baseline_images=missing\`, and \`--set risk_flags=\` using only keys from \`design/risk.yaml\`.
@@ -82,6 +88,8 @@ Write \`design/<slug>/research.md\` from \`design/templates/research.md\`. Cover
 
 When \`request.yaml\` has \`compliance: true\`, add \`## Control table\` with 3 to 10 controls drawn from NIST 800-53, 800-207, 800-162, DoD Zero Trust, ACP 240, and NATO STANAG. Rubric line 10 checks that table.
 
+You do not widen the scope. When you find something the change manifest does not list (a compliance point, a shipped bug, a neighbouring gap), write it under \`## Scope notes\` as \`adjacent\`. It becomes a follow-up, not a scene. Say it needs a manifest row only when a control cannot be met on a surface the manifest already has.
+
 You may mark the frame invalid once with \`--set frame_invalid=true\`. A second invalidation escalates. The script counts it.
 
 Use \`design-pass-lookup\` for read-only questions. If a sibling repo is missing, say it was not searched. This stage does not build.`,
@@ -92,6 +100,8 @@ Write \`design/<slug>/options.md\` from \`design/templates/options.md\`. Two or 
 Set \`--set explorer_pick=<option id>\` to the option you would take forward.
 
 On an explore-tier run, put sketches in \`src/pages/prototypes/<slug>-options/\`. Do not build the product prototype.
+
+Sketch only what the frame's change manifest lists. No scene for UI the frame marks unchanged. A screen two options share is drawn once. Write \`design/<slug>/state-matrix.yaml\` with one \`scenes:\` row per sketch scene, naming the manifest row it draws and its baseline image.
 
 ${captureSteps} This applies when the run has sketches.
 
@@ -121,7 +131,7 @@ Write \`design/<slug>/rounds/<n>/critique.sample-<k>.md\` in the output format i
 
 ${imageLines}
 
-${parityLines} Line 11 (Shipped parity) is scored only when the brief says \`baseline_images: present\`; otherwise leave its row out. Do not pass line 2 or line 11 from the code alone when an image pair exists.
+${parityLines} Line 11 (Shipped parity) is scored only when the brief says \`baseline_images: present\`; otherwise leave its row out. Line 12 (Smallest change) is scored only when the brief says \`tier: tweak\` or \`size: small\`: check every scene, state and new string against the change manifest in the brief. Do not pass line 2 or line 11 from the code alone when an image pair exists.
 
 The script takes the median. A failing first sample is not confirmed by more samples.`,
   persona: `${common('persona')}
@@ -135,10 +145,12 @@ You are one fresh judge. Read \`node scripts/design/brief.mjs <slug> verify\`, \
 
 ${imageLines}
 
-${parityLines} Score line 11 only when the brief says \`baseline_images: present\`.
+${parityLines} Score line 11 only when the brief says \`baseline_images: present\`, and line 12 only when it says \`tier: tweak\` or \`size: small\`.
 
 Write \`design/<slug>/rounds/verify-<a>/verify.sample-<k>.md\` in the critique output format. The script merges three samples. One repair is allowed. You do not start a second repair.`,
   handoff: `${common('handoff')}
+
+List the manifest's \`adjacent\` rows and research's scope notes in the artifact under \`## Follow-ups, not drawn\`.
 
 Copy \`design/<slug>/changed-from-shipped.md\` into the artifact under \`## Changed from shipped\`. When \`baseline_images\` is \`missing\`, write "Not compared with shipped screens" there.
 
@@ -149,7 +161,9 @@ Copy \`risk_flags\` into the artifact frontmatter. Do not open a pull request. D
 
 Read \`${compassBuild}\` before writing UI. Build on the real app shell, Compass only. Import \`@mattermost/compass-ui\` by subpath, never the root barrel. Do not build a design-system component in the playground.
 
-Write the prototype under \`src/pages/prototypes/<slug>/\` with \`scenes/\`, not \`views/\`. Copy \`design/templates/state-matrix.yaml\` and \`design/templates/copy.yaml\` into the packet. Every required state is present or \`n/a\` with a reason. Reuse \`en.json\` keys when they exist.
+Write the prototype under \`src/pages/prototypes/<slug>/\` with \`scenes/\`, not \`views/\`. Copy \`design/templates/state-matrix.yaml\` and \`design/templates/copy.yaml\` into the packet. Reuse \`en.json\` keys when they exist.
+
+Build only what the frame's change manifest lists. Make a scene only for a surface in the manifest, and name the manifest row on its \`scenes:\` row in \`state-matrix.yaml\`. No scene for UI the frame marks unchanged. Do not draw an \`adjacent\` row. The four required states (loading, empty, error, success) apply to what the change introduces; for the rest write \`na_reason: "n/a: unchanged from shipped"\`. Every state you do draw says how a user reaches it (\`reach:\`). If a rule under the frame's decisions prevents the case, draw nothing for it. In \`copy.yaml\`, mark a string that is used unchanged from \`en.json\` with \`shipped: true\`, and give every new or changed string its manifest row and a one-line \`why\`. \`design:check\` fails on a scene or a new string with no manifest row.
 
 ${captureSteps}
 

@@ -8,7 +8,8 @@ import {
   test,
 } from './harness.mjs';
 
-const TEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+// The fixture is a tweak, so line 12 is scored too.
+const TEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
 const ELEVEN = [...TEN, 11];
 const DIFFS = '## Differences from shipped\n\n- none';
 const IMAGES = `## Images\n\n${IMAGE_LINES}`;
@@ -25,7 +26,8 @@ test('a built packet with its comparison passes', () => {
 test('check fails when a scene is not listed in the state matrix', () => {
   const made = builtPacket({
     packet: {
-      'state-matrix.yaml': 'scenes:\n  - id: list\n    baseline: null\n',
+      'state-matrix.yaml':
+        'scenes:\n  - id: list\n    manifest: M1\n    baseline: null\n',
     },
   });
   assert.match(check(made).out, /Scene detail is not listed under scenes/);
@@ -53,7 +55,7 @@ test('check fails when a scene is paired with an image the frame does not list',
   const made = builtPacket({
     packet: {
       'state-matrix.yaml':
-        'scenes:\n  - id: list\n    baseline: design/baselines/abac/other.png\n  - id: detail\n    baseline: null\n',
+        'scenes:\n  - id: list\n    manifest: M1\n    baseline: design/baselines/abac/other.png\n  - id: detail\n    manifest: M2\n    baseline: null\n',
     },
   });
   assert.match(check(made).out, /not in the frame's Baseline images table/);

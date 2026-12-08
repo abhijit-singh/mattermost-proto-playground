@@ -1,1 +1,7 @@
+# One entry per string in the prototype.
+#   - id: <en.json key, or a new dotted id>
+#     defaultMessage: <the text>
+#     shipped: true            # the string is in en.json and is used unchanged
+#     manifest: M1             # for a new or changed string: the change manifest row that needs it
+#     why: <one line>          # for a new or changed string
 strings: []

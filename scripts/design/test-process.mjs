@@ -2,6 +2,7 @@ import { runAll } from './tests/harness.mjs';
 import './tests/rendered.test.mjs';
 import './tests/frame.test.mjs';
 import './tests/parity.test.mjs';
+import './tests/scope.test.mjs';
 
 const failed = await runAll();
 if (failed) {

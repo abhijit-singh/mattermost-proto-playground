@@ -12,6 +12,10 @@
 
 ## Outside precedent
 
+## Scope notes
+
+Anything research found that the change manifest does not list: a compliance point, a shipped bug, a neighbouring gap. Each is `adjacent` (a follow-up, not drawn) unless a control cannot be met on a surface already in the manifest.
+
 ## Control table
 
 | Control | Source | What the UI must show |

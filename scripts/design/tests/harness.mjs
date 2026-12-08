@@ -80,6 +80,10 @@ Kinds of object:
   'Shipped behavior to keep': `| Screen | Interaction or string | Where |
 | --- | --- | --- |
 | Policy list | A row click opens the policy | policies.tsx:40 |`,
+  'Change manifest': `| ID | Surface | Element | Change | Required by | Ground | Cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| M1 | Policy list | Policy row | Warning icon with a tooltip | "Highlight it in the policy" | source | |
+| M2 | Policy editor | Rule row | Notice above the rules | "Highlight it in the policy" | source | |`,
 };
 
 // A frame.md that passes every frame check; pass a section to replace or null to drop it.
@@ -115,8 +119,10 @@ export const SCENES_TS = `export const SCENES = [
 
 export const MATRIX_YAML = `scenes:
   - id: list
+    manifest: M1
     baseline: design/baselines/abac/policy-list.png
   - id: detail
+    manifest: M2
     baseline: null
 states:
   - id: loading

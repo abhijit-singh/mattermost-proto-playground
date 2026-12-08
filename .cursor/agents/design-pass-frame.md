@@ -31,6 +31,12 @@ Baseline images. Fill `## Baseline images` with one row per screen the change to
 
 When none of the three sources has a screen, you may read an existing playground prototype of it or the Compass layout specimen, for structure only. Say so in the table, and complete the stage with `--set baseline_images=missing`. Otherwise complete with `--set baseline_images=present`.
 
+Change manifest. Fill `## Change manifest` with one row for each thing the run will change: the surface, the element, the change, and the sentence in the source that requires it. This table caps the scope. Build and explore draw nothing that is not in it, so leave out what the source does not ask for.
+
+You may go beyond the source on two grounds only. A compliance requirement demands it, and the control cannot be met on a surface already in the manifest: ground `compliance:`, naming the control. Or the result is about three times better for the user and that justifies the cost: ground `3x:`, with the before and after. Either row states its cost in scenes, states and strings, and the pull request lists it first so a person can strike it. Anything else you would like to add is a question under `## Open questions`, with your recommended answer. It is not a row.
+
+A compliance point or a shipped bug next to the change is ground `adjacent`: a follow-up, not a scene. Something a person asked to keep for later is ground `later`: drawn apart from the main flow.
+
 Fill `## Shipped behavior to keep`: the interactions on the touched screens (a row click opens the policy) and the validation and error strings their forms have today, each with `path:line` or its `en.json` key.
 
 Complete the stage with `--set prototype=scenes` or `--set prototype=none`, `--set baseline_images=present` or `--set baseline_images=missing`, and `--set risk_flags=` using only keys from `design/risk.yaml`.
