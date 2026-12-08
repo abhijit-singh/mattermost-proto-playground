@@ -1,5 +1,9 @@
 import PolicyListPage from '../components/PolicyListPage';
 
-export default function PolicyListDeletedAttribute() {
-  return <PolicyListPage />;
+type Props = {
+  onOpenPolicy: () => void;
+};
+
+export default function PolicyListDeletedAttribute({ onOpenPolicy }: Props) {
+  return <PolicyListPage onOpenPolicy={onOpenPolicy} />;
 }

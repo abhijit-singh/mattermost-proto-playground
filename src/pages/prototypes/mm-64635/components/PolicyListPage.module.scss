@@ -1,59 +1,87 @@
 .policy-list {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-m);
+  gap: var(--spacing-l);
 
-  &__toolbar {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  &__table {
+  &__search {
     width: 100%;
-    border-collapse: collapse;
+    max-width: 320px;
   }
 
   &__caption {
     position: absolute;
     width: 1px;
     height: 1px;
-    padding: 0;
-    margin: -1px;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+    clip: rect(0 0 0 0);
     white-space: nowrap;
-    border: 0;
   }
 
-  &__head,
-  &__cell {
-    padding: var(--spacing-m) var(--spacing-l);
-    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), var(--opacity-8));
-    text-align: start;
-    vertical-align: middle;
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
   }
 
   &__head {
-    color: rgba(var(--center-channel-color-rgb), var(--opacity-72));
-    font-size: var(--font-size-75);
+    padding: var(--spacing-s) var(--spacing-m);
+    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.16);
+    color: var(--center-channel-color);
     font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-75);
+    text-align: left;
+  }
+
+  &__cell {
+    padding: var(--spacing-s) var(--spacing-m);
+    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+    color: var(--center-channel-color);
+    font-weight: var(--font-weight-regular);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  &__row {
+    &:hover {
+      background: rgba(var(--center-channel-color-rgb), 0.04);
+    }
+
+    // Only the row that has a detail scene opens it.
+    &--link {
+      cursor: pointer;
+    }
   }
 
   &__name {
-    display: flex;
-    flex-wrap: wrap;
+    display: inline-flex;
     align-items: center;
     gap: var(--spacing-xs);
   }
 
-  &__policy-name {
-    font-weight: var(--font-weight-semibold);
+  &__applies {
+    width: 40%;
   }
 
   &__actions {
-    width: 1%;
-    text-align: end;
-    white-space: nowrap;
+    width: 48px;
+    text-align: right;
+  }
+
+  &__status {
+    color: var(--online-indicator);
+  }
+
+  &__details {
+    text-align: right;
+  }
+
+  &__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-xs);
+    color: rgba(var(--center-channel-color-rgb), 0.64);
+    font-size: var(--font-size-100);
   }
 }

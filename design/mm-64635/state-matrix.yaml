@@ -9,8 +9,8 @@ states:
     na_reason: This tweak does not change the existing table empty state.
   - id: error
     required: true
-    scene: attributes-delete-error
-    na_reason: null
+    scene: null
+    na_reason: A failed attribute delete is unrelated to this feature and has no realistic trigger here; dropped per designer review 2026-12-08.
   - id: success
     required: true
     scene: policy-detail-deleted-attribute
@@ -30,8 +30,4 @@ states:
   - id: policy-detail-deleted-attribute
     required: true
     scene: policy-detail-deleted-attribute
-    na_reason: null
-  - id: attributes-delete-error
-    required: true
-    scene: attributes-delete-error
     na_reason: null

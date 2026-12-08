@@ -1,14 +1,5 @@
 import AttributeManagementPage from '../components/AttributeManagementPage';
 
-type Props = {
-  onViewFlaggedPolicy: () => void;
-};
-
-export default function AttributesAfterDelete({ onViewFlaggedPolicy }: Props) {
-  return (
-    <AttributeManagementPage
-      mode="after-delete"
-      onViewFlaggedPolicy={onViewFlaggedPolicy}
-    />
-  );
+export default function AttributesAfterDelete() {
+  return <AttributeManagementPage mode="after-delete" />;
 }

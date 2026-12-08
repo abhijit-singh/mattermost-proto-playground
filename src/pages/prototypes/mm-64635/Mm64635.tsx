@@ -3,7 +3,6 @@ import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
 import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
 import AttributesAfterDelete from './scenes/AttributesAfterDelete';
 import AttributesDeleteConfirm from './scenes/AttributesDeleteConfirm';
-import AttributesDeleteError from './scenes/AttributesDeleteError';
 import PolicyDetailDeletedAttribute from './scenes/PolicyDetailDeletedAttribute';
 import PolicyListDeletedAttribute from './scenes/PolicyListDeletedAttribute';
 import { isSceneId, SCENES, type SceneId } from './mm64635Scenes';
@@ -40,23 +39,19 @@ function renderScene(scene: SceneId, setScene: (next: SceneId) => void) {
         />
       );
     case 'attributes-after-delete':
+      return <AttributesAfterDelete />;
+    case 'policy-list-deleted-attribute':
       return (
-        <AttributesAfterDelete
-          onViewFlaggedPolicy={() =>
-            setScene('policy-detail-deleted-attribute')
-          }
+        <PolicyListDeletedAttribute
+          onOpenPolicy={() => setScene('policy-detail-deleted-attribute')}
         />
       );
-    case 'policy-list-deleted-attribute':
-      return <PolicyListDeletedAttribute />;
     case 'policy-detail-deleted-attribute':
       return (
         <PolicyDetailDeletedAttribute
           onBack={() => setScene('policy-list-deleted-attribute')}
         />
       );
-    case 'attributes-delete-error':
-      return <AttributesDeleteError />;
     default: {
       const unreachable: never = scene;
       return unreachable;

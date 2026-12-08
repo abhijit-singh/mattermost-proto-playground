@@ -1,51 +1,78 @@
-// Stand-in rows for the prototype. Clearance is the attribute a membership
-// policy still names after it is removed from Attribute Management.
+// Stand-in rows for the prototype. Clearance is the attribute the Mission
+// rooms membership policy still names after it is deleted from Attribute
+// Management.
+
+export type AttributeType = 'text' | 'select' | 'multiselect' | 'ranked';
 
 export type AttributeRow = {
   id: string;
   name: string;
-  type: string;
-  appliesTo: string;
+  type: AttributeType;
+  appliesTo: 'Users' | 'Channels';
   source: string;
   options: string;
+  readOnly?: boolean;
 };
 
 export const CLEARANCE_ATTRIBUTE = 'Clearance';
 export const AFFECTED_POLICY = 'Mission rooms';
-export const CLEAN_POLICY = 'Standup';
+
+export const ATTRIBUTE_TYPE_LABEL: Record<AttributeType, string> = {
+  text: 'Text',
+  select: 'Select',
+  multiselect: 'Multiselect',
+  ranked: 'Ranked',
+};
 
 export const ATTRIBUTES: AttributeRow[] = [
   {
+    id: 'classification',
+    name: 'Classification',
+    type: 'ranked',
+    appliesTo: 'Channels',
+    source: 'Classification Markings',
+    options: '6 options',
+    readOnly: true,
+  },
+  {
     id: 'clearance',
     name: CLEARANCE_ATTRIBUTE,
-    type: 'Select',
+    type: 'ranked',
     appliesTo: 'Users',
     source: 'Managed here',
     options: '4 options',
   },
   {
-    id: 'program',
-    name: 'Compartmented program access - Europe desk',
-    type: 'Select',
-    appliesTo: 'Users',
-    source: 'Managed here',
-    options: '6 options',
-  },
-  {
     id: 'department',
     name: 'Department',
-    type: 'Text',
+    type: 'select',
     appliesTo: 'Users',
     source: 'Managed here',
-    options: 'Free Text',
+    options: '4 options',
+  },
+  {
+    id: 'device-type',
+    name: 'Device_Type',
+    type: 'multiselect',
+    appliesTo: 'Users',
+    source: 'Managed here',
+    options: '5 options',
   },
   {
     id: 'duty-station',
     name: 'Duty station',
-    type: 'Text',
+    type: 'text',
     appliesTo: 'Users',
     source: 'Managed here',
     options: 'Free Text',
+  },
+  {
+    id: 'nationality',
+    name: 'Nationality',
+    type: 'select',
+    appliesTo: 'Users',
+    source: 'Managed here',
+    options: '4 options',
   },
 ];
 
@@ -60,7 +87,7 @@ export type PolicyRow = {
   id: string;
   name: string;
   appliesTo: string;
-  usesDeletedAttribute: boolean;
+  deletedAttribute?: string;
 };
 
 export const POLICIES: PolicyRow[] = [
@@ -68,62 +95,50 @@ export const POLICIES: PolicyRow[] = [
     id: 'mission-rooms',
     name: AFFECTED_POLICY,
     appliesTo: '3 channels',
-    usesDeletedAttribute: true,
+    deletedAttribute: CLEARANCE_ATTRIBUTE,
   },
-  {
-    id: 'standup',
-    name: CLEAN_POLICY,
-    appliesTo: '1 channel',
-    usesDeletedAttribute: false,
-  },
+  { id: 'alpha', name: 'Alpha Program', appliesTo: '1 channel' },
+  { id: 'beta', name: 'Beta Program', appliesTo: '1 channel' },
+  { id: 'arctic', name: 'Arctic Watch Program', appliesTo: 'None' },
+  { id: 'standup', name: 'Standup', appliesTo: '2 channels' },
 ];
 
-export const ASSIGNED_CHANNELS = [
-  'Mission brief',
-  'Field reports',
-  'Europe desk',
+export const SYNC_JOBS = [
+  { id: 'job-2', status: 'Success', finished: 'Dec 08, 2026 - 02:23 PM', runTime: '0 seconds' },
+  { id: 'job-1', status: 'Success', finished: 'Dec 08, 2026 - 01:23 PM', runTime: '0 seconds' },
 ];
 
 export type PolicyRule = {
   id: string;
   attribute: string;
-  operator: string;
+  attributeType: AttributeType;
+  operator: 'is' | 'is not';
   value: string;
+  // The attribute was deleted from Attribute Management. The saved rule still
+  // stores its name.
+  deleted?: boolean;
 };
 
 export const MISSION_ROOM_RULES: PolicyRule[] = [
   {
     id: 'rule-clearance',
-    attribute: 'clearance',
+    attribute: CLEARANCE_ATTRIBUTE,
+    attributeType: 'ranked',
     operator: 'is',
-    value: 'Top secret',
+    value: 'Top Secret',
+    deleted: true,
   },
   {
     id: 'rule-department',
-    attribute: 'department',
+    attribute: 'Department',
+    attributeType: 'select',
     operator: 'is',
     value: 'Operations',
   },
 ];
 
-// Attributes that still exist. Clearance is omitted: a deleted attribute is
-// not a choice on a healthy rule or on Add attribute. The stale row keeps the
-// stored name as its current value.
-export const RULE_ATTRIBUTE_OPTIONS = [
-  {
-    value: 'program',
-    label: 'Compartmented program access - Europe desk',
-  },
-  { value: 'department', label: 'Department' },
-  { value: 'duty-station', label: 'Duty station' },
+export const ASSIGNED_CHANNELS = [
+  { name: 'Mission brief', team: 'Operations' },
+  { name: 'Field reports', team: 'Operations' },
+  { name: 'Europe desk', team: 'Intelligence' },
 ];
-
-export const RULE_OPERATOR_OPTIONS = [{ value: 'is', label: 'is' }];
-
-export const RULE_VALUE_OPTIONS: Record<string, { value: string; label: string }[]> =
-  {
-    clearance: [{ value: 'Top secret', label: 'Top secret' }],
-    department: [{ value: 'Operations', label: 'Operations' }],
-    program: [{ value: 'Europe desk', label: 'Europe desk' }],
-    'duty-station': [{ value: 'Brussels', label: 'Brussels' }],
-  };

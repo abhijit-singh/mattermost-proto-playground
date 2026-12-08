@@ -1,10 +1,21 @@
+// Shipped Attribute Management: one full-width panel, padded search, the table
+// runs edge to edge. AdminPanel caps at 920px and pads its body, so this page
+// lifts both.
+.attribute-management-panel {
+  max-width: none;
+
+  [class*='admin-panel__body'] {
+    padding: 0;
+  }
+}
+
 .attribute-management {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-l);
 
   &__search {
     width: 100%;
-    max-width: calc(var(--spacing-xxxxxl) * 7);
+    max-width: 320px;
+    padding: var(--spacing-l) var(--spacing-xl);
   }
 }

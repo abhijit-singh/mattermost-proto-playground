@@ -1,3 +1,5 @@
+// Mirrors compass-design admin-console.specimen.module.scss, sized to fill
+// the prototype viewport instead of a floating specimen card.
 .system-console {
   display: flex;
   flex: 1 1 auto;
@@ -8,49 +10,65 @@
 
   &__sidebar {
     display: flex;
-    flex: 0 0 auto;
-    align-self: stretch;
+    flex-shrink: 0;
+    height: 100%;
     min-height: 0;
-    overflow: hidden;
-    background: var(--sidebar-bg);
+
+    & > * {
+      height: 100% !important;
+    }
   }
 
   &__main {
     display: flex;
-    flex: 1 1 auto;
+    flex: 1;
     flex-direction: column;
     min-width: 0;
     min-height: 0;
     background: var(--center-channel-bg);
   }
 
-  &__body {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-  }
+  &__header {
+    flex-shrink: 0;
 
-  &__scroll {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-  }
+    &--with-subtitle {
+      border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
 
-  &__content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xl);
-    padding: var(--spacing-xxl) var(--spacing-xxxl) var(--spacing-xxxxl);
+      // The subtitle sits inside the same white stripe as the title row.
+      > :first-child {
+        border-bottom: none;
+      }
+    }
   }
 
   &__subtitle {
-    margin: 0;
-    color: rgba(var(--center-channel-color-rgb), var(--opacity-72));
+    margin: calc(var(--spacing-s) * -1) 0 0;
+    padding: 0 var(--spacing-xl) var(--spacing-l);
+    font-family: var(--font-family-body);
     font-size: var(--font-size-100);
     line-height: var(--line-height-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__scroll {
+    flex: 1;
+    min-height: 0;
+    background-color: rgba(var(--center-channel-color-rgb), 0.04);
+
+    :global(.simplebar-wrapper),
+    :global(.simplebar-mask),
+    :global(.simplebar-offset),
+    :global(.simplebar-content-wrapper) {
+      background-color: transparent;
+    }
+  }
+
+  &__panels {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    padding: var(--spacing-xl);
+    padding-bottom: var(--spacing-xxl);
+    box-sizing: border-box;
   }
 }
