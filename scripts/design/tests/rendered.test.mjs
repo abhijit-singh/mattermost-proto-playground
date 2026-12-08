@@ -215,6 +215,21 @@ test('the page inspection finds covered controls and reviewer notes', async () =
     const modal = await page.evaluate(inspectPage, NOTE_PATTERNS);
     assert.equal(modal.switcherCovered.length, 2);
     assert.deepEqual(modal.unclickable, []);
+
+    await page.setContent(`<header><div role="tablist"><button role="tab">One</button></div></header>
+<main data-product-frame style="width: 200px">
+  <p>Applies to every team unless a <a href="#scheme">Team Override Scheme with a long name</a> is set.</p>
+  <section style="overflow: hidden">
+    <button>Team Administrators</button>
+    <div aria-hidden="true" style="display: grid; grid-template-rows: 0fr">
+      <div style="overflow: hidden"><button>Collapse Teams</button><p>Assumption: closed.</p></div>
+    </div>
+  </section>
+  <div style="height: 0; overflow: hidden"><a href="#all">All Members</a></div>
+</main>`);
+    const closed = await page.evaluate(inspectPage, NOTE_PATTERNS);
+    assert.deepEqual(closed.unclickable, [], JSON.stringify(closed));
+    assert.deepEqual(closed.notes, []);
   } finally {
     await browser.close();
   }

@@ -162,21 +162,48 @@ export function inspectPage(notePatterns) {
         : '';
     return `<${element.tagName.toLowerCase()}${cls}>${name ? ` "${name}"` : ''}`;
   };
+  // A closed panel keeps its content in the page: hidden from assistive
+  // technology, or clipped by a box with no height or width.
+  const collapsed = (element) => {
+    if (element.closest('[aria-hidden="true"], [inert]')) {
+      return true;
+    }
+    for (let box = element.parentElement; box; box = box.parentElement) {
+      const style = getComputedStyle(box);
+      if (
+        /hidden|clip/.test(`${style.overflowX} ${style.overflowY}`) &&
+        (box.clientHeight === 0 || box.clientWidth === 0)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
+  // A link that wraps has one box per line, and the middle of the whole can be
+  // between them, so each box is tried.
   const hitAt = (element) => {
-    const rect = element.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) {
-      return { ok: false, reason: 'cannot be scrolled into view' };
+    const boxes = [...element.getClientRects()].filter(
+      (rect) => rect.width > 0 && rect.height > 0,
+    );
+    let reason = 'cannot be scrolled into view';
+    for (const rect of boxes.length
+      ? boxes
+      : [element.getBoundingClientRect()]) {
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) {
+        continue;
+      }
+      const hit = document.elementFromPoint(x, y);
+      if (
+        hit &&
+        (element.contains(hit) || hit.closest('label')?.control === element)
+      ) {
+        return { ok: true };
+      }
+      reason = `covered by ${describe(hit)}`;
     }
-    const hit = document.elementFromPoint(x, y);
-    if (
-      hit &&
-      (element.contains(hit) || hit.closest('label')?.control === element)
-    ) {
-      return { ok: true };
-    }
-    return { ok: false, reason: `covered by ${describe(hit)}` };
+    return { ok: false, reason };
   };
 
   const switcherCovered = header
@@ -201,7 +228,8 @@ export function inspectPage(notePatterns) {
       !inFrame(control) ||
       !visible(control) ||
       control.disabled ||
-      control.getAttribute('aria-disabled') === 'true'
+      control.getAttribute('aria-disabled') === 'true' ||
+      collapsed(control)
     ) {
       continue;
     }
@@ -222,7 +250,7 @@ export function inspectPage(notePatterns) {
     if (!text || !parent || !inFrame(parent) || !visible(parent)) {
       continue;
     }
-    if (patterns.some((pattern) => pattern.test(text))) {
+    if (patterns.some((pattern) => pattern.test(text)) && !collapsed(parent)) {
       notes.push(text.slice(0, 140));
     }
   }
