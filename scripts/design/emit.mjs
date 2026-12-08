@@ -15,6 +15,8 @@ import {
   packetDir,
   printResult,
   saveRequest,
+  stageMinutes,
+  workingMinutes,
   writeText,
 } from './lib.mjs';
 
@@ -154,6 +156,9 @@ export function emitPacket(slug) {
     decider: request.decider,
     designer_recommendation: request.designer_recommendation || null,
     needs_confirmation: request.needs_confirmation || [],
+    working_minutes: Math.round(workingMinutes(request) * 10) / 10,
+    waited_minutes: Number(request.waited_minutes || 0),
+    stage_minutes: stageMinutes(request),
   };
   writeText(
     path.join(dir, 'design-complete.json'),

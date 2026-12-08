@@ -35,6 +35,8 @@ Read `design/decisions/` and the frame's `## Decided` section. When you find a r
 
 Look for the documents the frame lists under `## Missing inputs`. If you find one, read it and say so under `## Prior decisions`. If you do not, leave the line as it is: the pull request names it at the top.
 
+Evidence. Options lines 3 (Grounded) and 4 (Tests the assumptions) need a precedent and evidence that a sketch cannot make up. When you looked for a precedent, the PRFAQ or outside evidence and did not find it, list it under `## Evidence not found` with where you looked, and complete the stage with `--set evidence_missing=true`. The loop then does not send the options back to explore for those two lines alone.
+
 You do not widen the scope. When you find something the change manifest does not list (a compliance point, a shipped bug, a neighbouring gap), write it under `## Scope notes` as `adjacent`. It becomes a follow-up, not a scene. Say it needs a manifest row only when a control cannot be met on a surface the manifest already has.
 
 You may mark the frame invalid once with `--set frame_invalid=true`. A second invalidation escalates. The script counts it.

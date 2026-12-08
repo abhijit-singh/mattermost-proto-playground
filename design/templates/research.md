@@ -12,6 +12,10 @@
 
 ## Outside precedent
 
+## Evidence not found
+
+What you looked for and did not find: a precedent, the PRFAQ, outside evidence. One line each, with where you looked. When this section has a line, complete the stage with `--set evidence_missing=true`.
+
 ## Claims
 
 Statements about product behavior that research adds or corrects. Same columns and evidence tags as the frame's Claims table. Use IDs `RC1`, `RC2`, …

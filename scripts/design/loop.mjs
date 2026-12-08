@@ -81,6 +81,7 @@ export function decideOptions(input) {
     backEdgeFrame,
     lateBackEdge,
     refinedOption,
+    evidenceMissing,
     rubric,
   } = input;
   const lastExploreRound = lateBackEdge ? 3 : 2;
@@ -131,6 +132,32 @@ export function decideOptions(input) {
   if (eligible.length) {
     const amongEligible = highestMean(eligible, scoresByOption, explorerPick);
     return { action: 'pass', recommend: amongEligible, eligible, fallback: [] };
+  }
+
+  // Grounded and Tests the assumptions need evidence. A new sketch cannot supply it.
+  const evidenceLines = [3, 4];
+  const shortOnEvidence = optionIds.filter((option) => {
+    const scores = scoresByOption[option];
+    const low = rubric.lines
+      .map((line) => line.id)
+      .filter((id) => scores[id] == null || scores[id] < 4);
+    return (
+      low.length > 0 &&
+      low.every((id) => evidenceLines.includes(id) && scores[id] != null)
+    );
+  });
+  if (evidenceMissing && shortOnEvidence.length) {
+    const best =
+      preferred && shortOnEvidence.includes(preferred)
+        ? preferred
+        : highestMean(shortOnEvidence, scoresByOption, explorerPick);
+    return {
+      action: 'escalate',
+      recommend: best,
+      eligible,
+      evidenceOnly: true,
+      reason: `Option ${best} is under 4 only on Grounded and Tests the assumptions, and research recorded that evidence as not found. Another sketch round cannot raise those lines. The run ends with the options, the scores and the missing evidence.`,
+    };
   }
 
   if (round === 1 || round < lastExploreRound) {
@@ -493,6 +520,7 @@ function mergeCritiqueOptions(slug) {
     backEdgeFrame: Boolean(request.back_edge_frame),
     lateBackEdge: Boolean(request.late_back_edge),
     refinedOption: request.refine_option,
+    evidenceMissing: request.evidence_missing === true,
     rubric,
   });
   request.last_option_scores = scoresByOption;

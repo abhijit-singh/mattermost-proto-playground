@@ -74,3 +74,7 @@ stop_reason: null
 prs: 0
 started_at: null
 budget_minutes: 90
+waited_minutes: 0
+waiting_since: null
+stage_times: []
+evidence_missing: false

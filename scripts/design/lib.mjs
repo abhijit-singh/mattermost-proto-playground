@@ -352,6 +352,43 @@ export function minutesSince(iso) {
   return (Date.now() - then) / 60000;
 }
 
+// Minutes the run has worked. Time spent waiting for a person is not counted.
+export function workingMinutes(request) {
+  const waiting = request.waiting_since
+    ? minutesSince(request.waiting_since)
+    : 0;
+  return Math.max(
+    0,
+    minutesSince(request.started_at) -
+      Number(request.waited_minutes || 0) -
+      waiting,
+  );
+}
+
+// What one pass of a stage usually takes: the run's own longest, else the default.
+export function stageEstimate(request, stage) {
+  const own = (request.stage_times || [])
+    .filter((entry) => entry.stage === stage && entry.minutes != null)
+    .map((entry) => Number(entry.minutes));
+  if (own.length) {
+    return Math.max(...own);
+  }
+  const defaults = JSON.parse(readText(path.join(here, 'budget.json'))).stages;
+  return defaults[stage] ?? 0;
+}
+
+export function stageMinutes(request) {
+  const totals = {};
+  for (const entry of request.stage_times || []) {
+    if (entry.minutes != null) {
+      totals[entry.stage] =
+        Math.round(((totals[entry.stage] || 0) + Number(entry.minutes)) * 10) /
+        10;
+    }
+  }
+  return totals;
+}
+
 export function listFiles(dir, predicate) {
   if (!fs.existsSync(dir)) {
     return [];

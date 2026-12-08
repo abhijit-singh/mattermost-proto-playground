@@ -8,13 +8,16 @@ import {
   loadRequest,
   minutesSince,
   missingCritical,
+  nowIso,
   packetDir,
   parseScoreTable,
   prototypeLines,
   saveRequest,
   scorePasses,
   selectPersonas,
+  stageEstimate,
   stageModel,
+  workingMinutes,
 } from './lib.mjs';
 import { proveCheckout, stopLine } from './prove.mjs';
 
@@ -87,6 +90,21 @@ function answerFindings(request, folder) {
   request.open_findings = null;
 }
 
+// A round whose result cannot be scored before the limit is not started.
+function fits(request, stages) {
+  const left = (request.budget_minutes || 90) - workingMinutes(request);
+  const needed = stages.reduce(
+    (sum, stage) => sum + stageEstimate(request, stage),
+    0,
+  );
+  if (left >= needed) {
+    return null;
+  }
+  request.stop = 'escalate';
+  request.stop_reason = `${Math.max(0, Math.round(left))} working minutes are left and ${stages.join(' plus ')} usually takes ${Math.ceil(needed)}. The run stops with the last scored state.`;
+  return stopStep('escalate', request.stop_reason);
+}
+
 function applyResearchInvalidation(request) {
   if (
     !request.research_invalidates_frame ||
@@ -154,6 +172,16 @@ function applyOptions(request) {
     }
     request.stage_critique_options = 'complete';
     return null;
+  }
+  if (
+    decision === 'refine' ||
+    decision === 'back-edge' ||
+    decision === 'late-back-edge'
+  ) {
+    const short = fits(request, ['explore', 'critique-options']);
+    if (short) {
+      return short;
+    }
   }
   if (decision === 'refine') {
     request.refine_used = true;
@@ -269,6 +297,10 @@ function startBuild(request) {
     request.stop = 'escalate';
     request.stop_reason = `Build round budget is spent (${request.rounds_max}).`;
     return stopStep('escalate', request.stop_reason);
+  }
+  const short = fits(request, ['build', 'critique']);
+  if (short) {
+    return short;
   }
   request.build_round = (request.build_round || 0) + 1;
   answerFindings(request, `rounds/${request.build_round}`);
@@ -451,7 +483,59 @@ function finish(slug, request) {
   });
 }
 
+// Stamps when each step was handed out and when the run came back for the next one,
+// and keeps time spent waiting for a person off the clock.
+function recordStep(slug, step) {
+  const request = loadRequest(slug);
+  const now = nowIso();
+  const times = request.stage_times || [];
+  const open = times.find((entry) => !entry.ended);
+  const waits = step.kind === 'wait' || step.stop === 'gap';
+  const name = waits ? 'waiting' : step.stop ? null : step.next;
+  if (open && open.stage !== name) {
+    open.ended = now;
+    open.minutes =
+      Math.round(((Date.parse(now) - Date.parse(open.started)) / 60000) * 10) /
+      10;
+  }
+  if (name && (!open || open.stage !== name)) {
+    times.push({ stage: name, started: now, ended: null, minutes: null });
+  }
+  request.stage_times = times;
+  if (waits && !request.waiting_since) {
+    request.waiting_since = now;
+    request.waiting_by = 'script';
+    appendLog(
+      slug,
+      'waiting',
+      `${step.reason || 'Waiting for a person.'}\nThis time is not counted.`,
+    );
+  } else if (
+    !waits &&
+    request.waiting_since &&
+    request.waiting_by === 'script'
+  ) {
+    const waited = minutesSince(request.waiting_since);
+    request.waited_minutes =
+      Math.round((Number(request.waited_minutes || 0) + waited) * 10) / 10;
+    request.waiting_since = null;
+    request.waiting_by = null;
+    appendLog(
+      slug,
+      'resumed',
+      `waited: ${Math.round(waited * 10) / 10} min, not counted`,
+    );
+  }
+  saveRequest(slug, request);
+}
+
 export function planNext(slug) {
+  const step = planStep(slug);
+  recordStep(slug, step);
+  return step;
+}
+
+function planStep(slug) {
   const request = loadRequest(slug);
   if (
     request.stop === 'escalate' &&
@@ -484,10 +568,10 @@ export function planNext(slug) {
       targets: request.prs === 1 ? 'playground' : 'none',
     });
   }
-  if (minutesSince(request.started_at) >= (request.budget_minutes || 90)) {
+  const budget = request.budget_minutes || 90;
+  if (workingMinutes(request) >= budget) {
     request.stop = 'escalate';
-    request.stop_reason =
-      '90 minutes have passed since intake. The script cannot see the 50 USD cap.';
+    request.stop_reason = `${budget} working minutes are spent. Time spent waiting for a person is not counted (${Number(request.waited_minutes || 0)} min so far). Cost is not recorded.`;
     saveRequest(slug, request);
     appendLog(slug, 'budget', request.stop_reason);
     return stopStep('escalate', request.stop_reason);
@@ -525,7 +609,10 @@ export function planNext(slug) {
       request.chosen_option == null &&
       request.options_decision !== 'pass'
     ) {
-      step = agentStep('explore');
+      step =
+        (request.stage_explore === 'pending' &&
+          fits(request, ['explore', 'critique-options'])) ||
+        agentStep('explore');
     } else if (request.chosen_option == null) {
       step = optionsLoop(slug, request);
     }

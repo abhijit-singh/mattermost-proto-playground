@@ -36,6 +36,8 @@ Always median of 3 fresh samples (`scripts/design/loop.mjs merge-critique-option
 | Refine             | The refined option, plus any fallback |                                                                                                         | Pass. The refined option is recommended if it is eligible; otherwise the fallback is used. |
 | Refine             | None                                  |                                                                                                         | Escalate                                                                                   |
 
+**Evidence stop.** When no option is eligible, an option is under 4 only on line 3 (Grounded) or line 4 (Tests the assumptions), and research recorded `evidence_missing: true`, the run does not go back to explore. A new sketch cannot raise those lines. It ends with the options, the scores and the evidence that is missing, and the stop opens the draft options pull request. This rule is checked before the rows above for a round with no eligible option.
+
 The last explore round is round 2, or round 3 after a late back-edge.
 
 `send_back_to` values a critic may write:
