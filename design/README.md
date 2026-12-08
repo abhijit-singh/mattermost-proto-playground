@@ -59,6 +59,8 @@ Tier sets the stages. **Size** (`small | large`, `scripts/design/size.rules.json
 
 **Time.** The limit is 90 working minutes (`budget_minutes`). `next.mjs` keeps the clock. Time spent waiting for a person is not counted: a gate or a gap starts the wait and the next step ends it, and in gated mode `stage.mjs <slug> wait --reason "…"` and `resume` cover any other wait. Autopilot refuses `wait`. Before it starts an explore or a build round, the script adds what that round and its critics usually take (`scripts/design/budget.json`, or the run's own longest time for the stage) and stops with the last scored state when they will not fit. Each step's real start and end are in `request.yaml` under `stage_times`, and `emit/design-complete.json` has the working minutes by stage. Cost is not recorded.
 
+**After the run.** When a person or an agent edits the prototype after the run has finished, run `npm run design:reconcile -- <slug> --why "…"` before pushing. It recaptures the screenshots, brings the `scenes:` list in `state-matrix.yaml` in line with the code (a new scene is added with no manifest row, so the check asks for one), lists the `copy.yaml` strings that are no longer in the code, re-runs `design:check`, rewrites `emit/pr-body.md` when the check passes, and appends what it found, with your reason, to `design/<slug>/review-log.md`. `design:check` fails while `state-matrix.yaml`, the design note, the handoff or `changed-from-shipped.md` names a scene that is no longer in the prototype. Update the pull request description from `emit/pr-body.md`.
+
 **Craft pass (explore runs).** Explore names the one control that carries the design (`Hardest control:` in `options.md`). After an option is chosen, one fresh critic scores lines 2, 4, 6 and 8 on the chosen sketch and one persona tries that control (`rounds/craft/`); `loop.mjs merge-craft` writes `craft.md` and adds the findings to `open-findings.md`, so they open the pull request draft. The pass is advisory: it does not gate and does not earn a round. It is skipped, and the draft says so, when the run has no sketches or the pass will not fit in the time left.
 
 **An explore run that stops.** When an explore run escalates after `options.md` is written (no eligible option, the evidence stop, or the time limit), `next.mjs` writes `emit/pr-body.md` as "Options sketch (draft)": why the run stopped, the questions, what is missing, the options with their scores, the evidence research did not find, and what critics raised. The stop line says `prs=1 | targets=playground`, and the run opens one draft pull request with the sketches. Nothing is selected in it.
@@ -89,6 +91,7 @@ node scripts/design/loop.mjs <slug> merge-critique-options | merge-critique | me
 node scripts/design/brief.mjs <slug> critique | critique-options | verify | craft | persona <persona>   # what one judge reads: request values, the frame, research and option sections it scores, and each capture paired with its baseline image
 npm run design:capture -- <slug> [--url=<base>]     # opens every scene in a browser, writes design/<slug>/screenshots/ and capture.json
 npm run design:check -- <slug>                      # guardrails; exit non-zero on failure
+npm run design:reconcile -- <slug> --why "<what changed and why>" [--url=<base>] [--no-capture]   # after edits to a finished run: recapture, sync the scene list, flag stale copy, re-run the check, rewrite emit/pr-body.md, append review-log.md
 npm run design:test                                 # regression cases for the scripts (no browser needed, except one case that skips without it)
 npm run design:emit -- <slug>                       # PR body, source comment, Seed log draft, design-complete.json under design/<slug>/emit/
 ```
@@ -165,6 +168,7 @@ scripts/design/             lib, triage(+rules), size.rules, models, agents, req
 - Skip triage because the request "obviously" needs design. The record of the decision is the point.
 - Show an admin the name of a channel or a person they cannot read.
 - Reword, re-case or demote something shipped that the change does not touch.
+- Leave the packet describing an earlier version of the prototype. Run `design:reconcile` after edits.
 - Continue past `rounds_max` or past a plateau.
 - Merge or approve a PR in autopilot. The PR approval is always a person.
 - Store process state anywhere but `design/<slug>/`.

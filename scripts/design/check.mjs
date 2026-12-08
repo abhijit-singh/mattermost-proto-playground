@@ -9,6 +9,7 @@ import {
   parityFindings,
   renderedFindings,
   scopeFindings,
+  staleFindings,
 } from './packet-checks.mjs';
 import { assertSkillsInSync } from './sync-skills.mjs';
 import { wordingHits } from './wording.mjs';
@@ -242,6 +243,7 @@ export function checkPacket(slug) {
   failures.push(...scopeFindings(request));
   failures.push(...findingsFindings(request).failures);
   failures.push(...optionsFindings(request));
+  failures.push(...staleFindings(request));
   const compass = compassFindings(request);
   failures.push(...compass.failures);
   warnings.push(...compass.warnings);

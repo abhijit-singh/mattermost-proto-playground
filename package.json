@@ -25,7 +25,8 @@
     "design:sync-skills": "node scripts/design/sync-skills.mjs",
     "design:test-triage": "node scripts/design/test-triage.mjs",
     "design:test": "node scripts/design/test-process.mjs",
-    "design:capture": "node scripts/design/screenshots.mjs"
+    "design:capture": "node scripts/design/screenshots.mjs",
+    "design:reconcile": "node scripts/design/reconcile.mjs"
   },
   "dependencies": {
     "@fontsource/metropolis": "^5.2.5",

@@ -35,6 +35,7 @@ Scripts decide the next step, the median score, the round count, and the checks.
 - Use `emit/pr-body.md` as the pull request description, unchanged. It opens with the questions for the person. Assign the pull request to the person its first line names. If your tools cannot set an assignee, leave that line first and say so in your last message.
 - The limit is 90 working minutes. `next.mjs` keeps the clock: time spent waiting for a person is not counted, and it does not start a round that cannot be scored before the limit. In gated mode, when you must wait for a person outside a gate, run `node scripts/design/stage.mjs <slug> wait --reason "<why>"` and `resume` when they answer. In autopilot, do not wait. Cost is not recorded.
 - Run `npm run design:next` as soon as a stage returns and before you start the next one. It stamps the real start and end of each stage.
+- When you change a prototype after its run has stopped, for example on review comments, run `npm run design:reconcile -- <slug> --why "<what changed and why>"` before you push, fix what it reports, and update the pull request description from `emit/pr-body.md`.
 - End with exactly one stop line and no text after it:
 
 ```text

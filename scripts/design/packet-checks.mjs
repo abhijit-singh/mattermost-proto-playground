@@ -580,3 +580,87 @@ export function optionsFindings(request) {
   }
   return failures;
 }
+
+const SCENE_DOCS = ['design-note.md', 'handoff.md', 'changed-from-shipped.md'];
+
+// The packet may not describe a scene that is no longer in the code.
+export function staleFindings(request, { force = false } = {}) {
+  const failures = [];
+  const dir = prototypeDir(request);
+  if ((!force && !isStructured(request)) || !fs.existsSync(dir)) {
+    return failures;
+  }
+  const inCode = sceneIds(dir);
+  const states = matrix(request.slug) || {};
+  const gone = new Set(request.removed_scenes || []);
+  for (const scene of (states.scenes || []).filter((item) => item.id)) {
+    if (!inCode.includes(scene.id)) {
+      gone.add(scene.id);
+      failures.push(
+        `state-matrix.yaml lists scene ${scene.id}, which is no longer in the prototype.`,
+      );
+    }
+  }
+  for (const state of states.states || []) {
+    if (state.scene && !inCode.includes(state.scene)) {
+      gone.add(state.scene);
+      failures.push(
+        `State ${state.id} points to scene ${state.scene}, which is no longer in the prototype.`,
+      );
+    }
+  }
+  for (const scene of loadCapture(request.slug)?.scenes || []) {
+    gone.add(scene.id);
+  }
+  for (const name of SCENE_DOCS) {
+    const text = packetText(request.slug, name);
+    if (!text) {
+      continue;
+    }
+    const shots = path.join(packetDir(request.slug), 'screenshots');
+    for (const [, file] of text.matchAll(/screenshots\/([\w.@-]+\.png)/g)) {
+      if (fs.existsSync(shots) && !fs.existsSync(path.join(shots, file))) {
+        failures.push(
+          `${name} points to screenshots/${file}, which does not exist.`,
+        );
+      }
+    }
+    for (const id of gone) {
+      if (inCode.includes(id)) {
+        continue;
+      }
+      const mention = new RegExp(
+        `(?<![\\w-])${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`,
+      );
+      if (mention.test(text)) {
+        failures.push(
+          `${name} names scene ${id}, which is no longer in the prototype. Run npm run design:reconcile -- ${request.slug} and bring the text up to date.`,
+        );
+      }
+    }
+  }
+  return failures;
+}
+
+// copy.yaml strings whose text is not in the prototype code any more.
+export function staleStrings(request) {
+  const dir = prototypeDir(request);
+  const copyFile = path.join(packetDir(request.slug), 'copy.yaml');
+  if (!fs.existsSync(dir) || !fs.existsSync(copyFile)) {
+    return [];
+  }
+  const code = listFiles(dir, (file) => /\.(tsx|ts|json)$/.test(file))
+    .map((file) => fs.readFileSync(file, 'utf8'))
+    .join('\n')
+    .replace(/\s+/g, ' ');
+  return (loadYaml(copyFile).strings || [])
+    .filter((entry) => entry.id && entry.defaultMessage)
+    .filter((entry) =>
+      String(entry.defaultMessage)
+        .split(/\{[^}]*\}/)
+        .map((chunk) => chunk.replace(/\s+/g, ' ').trim())
+        .filter((chunk) => chunk.length >= 4)
+        .some((chunk) => !code.includes(chunk)),
+    )
+    .map((entry) => entry.id);
+}
