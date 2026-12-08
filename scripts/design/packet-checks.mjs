@@ -672,3 +672,39 @@ export function staleStrings(request) {
     )
     .map((entry) => entry.id);
 }
+
+// Each role the route admits is drawn, or says which role it sees the same as.
+export function roleFindings(request) {
+  const failures = [];
+  const states = matrix(request.slug);
+  if (
+    !isStructured(request) ||
+    !isBuilt(request) ||
+    request.stage_build !== 'complete' ||
+    !states
+  ) {
+    return failures;
+  }
+  const roles = (states.roles || []).filter((role) => role.id);
+  if (!roles.length) {
+    failures.push(
+      'state-matrix.yaml has no roles: row. List each role or license state the route admits, with the scene that draws it or an na_reason.',
+    );
+  }
+  const scenes = (states.scenes || []).map((scene) => scene.id);
+  for (const role of roles) {
+    if (!role.scene && !role.na_reason) {
+      failures.push(`Role ${role.id} has no scene and no n/a reason.`);
+    } else if (role.scene && scenes.length && !scenes.includes(role.scene)) {
+      failures.push(
+        `Role ${role.id} points to scene ${role.scene}, which is not under scenes: in state-matrix.yaml.`,
+      );
+    }
+  }
+  for (const value of states.viewports || []) {
+    if (!/^\d{3,4}x\d{3,4}$/.test(String(value).trim())) {
+      failures.push(`Viewport "${value}" is not <width>x<height>.`);
+    }
+  }
+  return failures;
+}

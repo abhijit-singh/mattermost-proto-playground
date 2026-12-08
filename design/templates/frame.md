@@ -15,6 +15,8 @@ measure:
 
 ## Users
 
+Name each role and license state the touched route admits (for example system admin, read-only admin, member, an admin editing another user, unlicensed), from the route's permission check. Build draws or accounts for each one under `roles:` in `state-matrix.yaml`.
+
 ## Ships today
 
 ## Baseline map

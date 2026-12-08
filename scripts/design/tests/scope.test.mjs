@@ -167,3 +167,35 @@ test('the brief gives a critic the manifest and the run size', () => {
   assert.match(brief, /tier: tweak\nsize: small/);
   assert.match(brief, /## Change manifest[\s\S]*Warning icon with a tooltip/);
 });
+
+test('each role the route admits is drawn or accounted for', () => {
+  const matrixWith = (roles) =>
+    MATRIX_YAML.replace(/roles:\n(?:  .*\n)+?(?=states:)/, roles);
+  const none = builtPacket({ packet: { 'state-matrix.yaml': matrixWith('') } });
+  assert.match(
+    run('check.mjs', [none.slug], none.root).out,
+    /state-matrix\.yaml has no roles: row/,
+  );
+
+  const bad = builtPacket({
+    packet: {
+      'state-matrix.yaml': matrixWith(
+        'roles:\n  - id: system-admin\n    scene: list\n  - id: read-only-admin\n    scene: null\n    na_reason: null\n  - id: member\n    scene: gone\nviewports:\n  - narrow\n',
+      ),
+    },
+  });
+  const out = run('check.mjs', [bad.slug], bad.root).out;
+  assert.match(out, /Role read-only-admin has no scene and no n\/a reason/);
+  assert.match(out, /Role member points to scene gone/);
+  assert.match(out, /Viewport "narrow" is not <width>x<height>/);
+  assert.doesNotMatch(out, /Role system-admin/);
+
+  const good = builtPacket({
+    packet: {
+      'state-matrix.yaml': matrixWith(
+        'roles:\n  - id: system-admin\n    scene: list\n  - id: read-only-admin\n    scene: null\n    na_reason: "n/a: sees the same list as system-admin; the row menu is not part of this change"\nviewports:\n  - 820x900\n',
+      ),
+    },
+  });
+  assert.equal(run('check.mjs', [good.slug], good.root).status, 0);
+});

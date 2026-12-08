@@ -136,6 +136,10 @@ export const MATRIX_YAML = `scenes:
   - id: detail
     manifest: M2
     baseline: null
+roles:
+  - id: system-admin
+    scene: list
+    na_reason: null
 states:
   - id: loading
     required: true

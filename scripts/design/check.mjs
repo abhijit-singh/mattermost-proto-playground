@@ -8,6 +8,7 @@ import {
   optionsFindings,
   parityFindings,
   renderedFindings,
+  roleFindings,
   scopeFindings,
   staleFindings,
 } from './packet-checks.mjs';
@@ -244,6 +245,7 @@ export function checkPacket(slug) {
   failures.push(...findingsFindings(request).failures);
   failures.push(...optionsFindings(request));
   failures.push(...staleFindings(request));
+  failures.push(...roleFindings(request));
   const compass = compassFindings(request);
   failures.push(...compass.failures);
   warnings.push(...compass.warnings);

@@ -27,6 +27,8 @@ Write `design/<slug>/frame.md` from `design/templates/frame.md`. Keep every head
 
 Keep any outcome, users, customer words, or decider already copied from the source. Do not replace them.
 
+Under `## Users`, name each role and license state the touched route admits, from the route's permission check. Build draws or accounts for each one.
+
 When the source poses a choice between plans ("A or B"), say under `## Users` who each plan is for and what each of them would lose under the other plan. Do not assume the answer is one plan or the other.
 
 Baseline images. Fill `## Baseline images` with one row per screen the change touches: the image, where it came from, its date, and the role and object it shows (for example a channel admin on a private channel with a membership policy). The image shows the state the feature is for, not the nearest screen you could find. Look in this order, as `design/baselines/README.md` describes: `design/baselines/<surface>/`, then screenshots attached at kickoff, then a test server login. Copy an image from kickoff or a test server into `design/baselines/<surface>/` and add its row to that folder's `index.md`. In autopilot, use a test server only when the login is already in place. Do not wait for one. List the kinds of object the change behaves differently for (public, private and policy channels, for example), with an image or a sample for each, so no kind goes undrawn.
