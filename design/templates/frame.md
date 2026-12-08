@@ -38,6 +38,18 @@ Interactions on the touched screens, and the validation and error strings their 
 | Screen | Interaction or string | Where |
 | ------ | --------------------- | ----- |
 
+## Claims
+
+Every statement about how the product behaves that this frame relies on. A claim that is only `read` or `assumed` is unconfirmed: it cannot be the reason for a manifest row, a treatment or a string, and it goes to the top of the pull request as a question.
+
+| ID  | Claim | Evidence | Where and when |
+| --- | ----- | -------- | -------------- |
+
+- `seen`: on a running server or in a baseline image. Give the server or image and the date.
+- `read`: in code. Give the repo, the commit and the commit date.
+- `stated`: in the source, the ticket or a recorded decision. Give the link or the quote.
+- `assumed`: anything else. A claim about a repo this run cannot read is always `assumed`.
+
 ## Change manifest
 
 Every change this run will draw. A scene, a state or a new string needs a row here.
@@ -66,6 +78,8 @@ One row for each control, message or screen that the source, the ticket or this 
 ## Compass components
 
 ## Assumptions
+
+Each assumption has a `Test:` line that ends with `(run)` or `(not run)`.
 
 ## Risk
 

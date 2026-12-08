@@ -3,6 +3,7 @@ import './tests/rendered.test.mjs';
 import './tests/frame.test.mjs';
 import './tests/parity.test.mjs';
 import './tests/scope.test.mjs';
+import './tests/claims.test.mjs';
 
 const failed = await runAll();
 if (failed) {

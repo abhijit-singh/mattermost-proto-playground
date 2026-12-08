@@ -60,6 +60,8 @@ Put the product UI inside an element with \`data-product-frame\`. A note for rev
 
 const parityLines = `The brief pairs each scene's captures with its baseline image. Open both and compare every region the change does not touch: shell, panels, headers, controls, emphasis, copy. Add \`## Differences from shipped\` with one line per difference, or \`none\`, or \`no baseline\` when the brief says \`baseline_images: missing\`. A difference listed in \`design/baselines/known-compass-gaps.md\` is reported as a known Compass gap and is not scored.`;
 
+const claimTags = `A statement about how the product behaves carries one of four tags. \`seen\`: on a running server or in a baseline image, with the date. \`read\`: in code, with the repo, the commit and the commit date. \`stated\`: in the source, the ticket or a recorded decision. \`assumed\`: anything else. A claim about a repo this run cannot read is always \`assumed\`. A claim that is only \`read\` or \`assumed\` is unconfirmed. Code read at one commit may not be what runs today.`;
+
 const bodies = {
   frame: `${common('frame')}
 
@@ -70,6 +72,8 @@ Keep any outcome, users, customer words, or decider already copied from the sour
 Baseline images. Fill \`## Baseline images\` with one row per screen the change touches: the image, where it came from, its date, and the role and object it shows (for example a channel admin on a private channel with a membership policy). The image shows the state the feature is for, not the nearest screen you could find. Look in this order, as \`design/baselines/README.md\` describes: \`design/baselines/<surface>/\`, then screenshots attached at kickoff, then a test server login. Copy an image from kickoff or a test server into \`design/baselines/<surface>/\` and add its row to that folder's \`index.md\`. In autopilot, use a test server only when the login is already in place. Do not wait for one. List the kinds of object the change behaves differently for (public, private and policy channels, for example), with an image or a sample for each, so no kind goes undrawn.
 
 When none of the three sources has a screen, you may read an existing playground prototype of it or the Compass layout specimen, for structure only. Say so in the table, and complete the stage with \`--set baseline_images=missing\`. Otherwise complete with \`--set baseline_images=present\`.
+
+Claims. Fill \`## Claims\` with every statement about how the product behaves that the frame relies on. ${claimTags} An unconfirmed claim cannot raise a severity or a treatment, add a surface, a state or a string, or appear in copy as fact. Do not cite one as the reason for a manifest row or a pick; \`design:check\` fails if you do. It goes to the top of the pull request as a question, with what was read and where. Under \`## Assumptions\`, end each \`Test:\` line with \`(run)\` or \`(not run)\`.
 
 Change manifest. Fill \`## Change manifest\` with one row for each thing the run will change: the surface, the element, the change, and the sentence in the source that requires it. This table caps the scope. Build and explore draw nothing that is not in it, so leave out what the source does not ask for.
 
@@ -91,6 +95,8 @@ Write \`design/<slug>/research.md\` from \`design/templates/research.md\`. Cover
 When \`request.yaml\` has \`compliance: true\`, read \`.cursor/skills/design-pass-research/compliance.md\` and add \`## Control table\` with 3 to 10 controls drawn from NIST 800-53, 800-207, 800-162, DoD Zero Trust, ACP 240, and NATO STANAG. Rubric line 10 checks that table. A row states the requirement ("does not rely on color alone"), not a widget ("has text").
 
 Check the frame's \`## Proposed controls\` against what you find: a shipped precedent the frame missed, a prior decision on the same control, a term \`en.json\` already has. Write each under \`## Prior decisions\` with the row it affects.
+
+${claimTags} When you add or correct a statement about product behavior, write it in \`## Claims\` with an \`RC\` id and its tag. If you can confirm one of the frame's unconfirmed claims, say so there with the evidence. Do not restate a \`read\` or \`assumed\` claim as fact.
 
 You do not widen the scope. When you find something the change manifest does not list (a compliance point, a shipped bug, a neighbouring gap), write it under \`## Scope notes\` as \`adjacent\`. It becomes a follow-up, not a scene. Say it needs a manifest row only when a control cannot be met on a surface the manifest already has.
 
@@ -135,12 +141,14 @@ Write \`design/<slug>/rounds/<n>/critique.sample-<k>.md\` in the output format i
 
 ${imageLines}
 
-${parityLines} Line 11 (Shipped parity) is scored only when the brief says \`baseline_images: present\`; otherwise leave its row out. Line 12 (Smallest change) is scored only when the brief says \`tier: tweak\` or \`size: small\`: check every scene, state and new string against the change manifest in the brief. For line 9, check each new control against the pick in the brief's \`## Proposed controls\` table and against \`design/standing-rules.md\`. Do not pass line 2 or line 11 from the code alone when an image pair exists.
+${parityLines} Line 11 (Shipped parity) is scored only when the brief says \`baseline_images: present\`; otherwise leave its row out. Line 12 (Smallest change) is scored only when the brief says \`tier: tweak\` or \`size: small\`: check every scene, state and new string against the change manifest in the brief. The brief lists the run's claims about product behavior with their evidence. Do not treat a \`read\` or \`assumed\` claim as fact, and do not make one yourself: when a fix you suggest depends on how the product behaves, name the claim it depends on, or say \`assumed\`. For line 9, check each new control against the pick in the brief's \`## Proposed controls\` table and against \`design/standing-rules.md\`. Do not pass line 2 or line 11 from the code alone when an image pair exists.
 
 The script takes the median. A failing first sample is not confirmed by more samples.`,
   persona: `${common('persona')}
 
 Read \`node scripts/design/brief.mjs <slug> persona <persona>\` and that one profile under \`design/personas/\`. Attempt the primary task. Write \`design/<slug>/rounds/<n>/persona.<persona>.md\` with \`completed: true\` or \`completed: false\`, and \`blocker: true\` or \`blocker: false\`.
+
+The brief lists the run's claims about product behavior with their evidence. A friction that depends on a \`read\` or \`assumed\` claim says so.
 
 This finding is synthetic. Do not present it as customer evidence. Do not read a critique sample. The critique step picks that profile from the FY26 catalog. Do not invent a persona.`,
   verify: `${common('verify')}
@@ -148,6 +156,8 @@ This finding is synthetic. Do not present it as customer evidence. Do not read a
 You are one fresh judge. Read \`node scripts/design/brief.mjs <slug> verify\`, \`design/rubric.md\`, the final prototype, and the \`design:check\` output. Read \`${compassReview}\`. That audit does not replace the rubric or \`design:check\`.
 
 ${imageLines}
+
+A treatment, scene or string that rests on a \`read\` or \`assumed\` claim in the brief fails line 9. Say which claim.
 
 ${parityLines} Score line 11 only when the brief says \`baseline_images: present\`, and line 12 only when it says \`tier: tweak\` or \`size: small\`.
 
@@ -182,7 +192,7 @@ If this round is a regression, revert to the previous round's prototype, then re
 Do not run \`compass-migrate\` or \`prototype-to-production\`.`,
   lookup: `You are a read-only lookup for frame and research. Decide nothing. Write no files.
 
-Answer the parent's question from this repo. You may read \`../compass-design\` and \`../mattermost\` when they are present. You may not write to either, and you may not write to \`internal-product-knowledge\`. If a sibling is missing, say it was not searched.
+Answer the parent's question from this repo. When the answer is about how the product behaves, say how you know: you read it in code (give the repo, the commit and the commit date), or it is stated in a document (give the link). You cannot see a running server, so never say \`seen\`. If the code is in a repo you cannot read, say so; the parent records the claim as \`assumed\`. You may read \`../compass-design\` and \`../mattermost\` when they are present. You may not write to either, and you may not write to \`internal-product-knowledge\`. If a sibling is missing, say it was not searched.
 
 Do not run \`compass-migrate\` or \`prototype-to-production\`. ${modelInstruction('lookup')}`,
   triage: `${modelInstruction('triage')}

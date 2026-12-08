@@ -1,6 +1,12 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { arguedExceptions, manifestRows, packetText } from './frame.mjs';
+import {
+  arguedExceptions,
+  isUnconfirmed,
+  loadClaims,
+  manifestRows,
+  packetText,
+} from './frame.mjs';
 import {
   appendLog,
   die,
@@ -55,6 +61,17 @@ export function emitPacket(slug) {
         .map(
           (row) =>
             `- ${row.id} ${row.surface}, ${row.element}: ${row.change}. Ground: ${row.ground.raw}. Cost: ${row.cost}.`,
+        )
+        .join('\n')}`,
+    );
+  }
+  const unconfirmed = loadClaims(slug).filter(isUnconfirmed);
+  if (unconfirmed.length) {
+    notices.push(
+      `## Not confirmed\n\nThe run could not confirm these statements about how the product behaves. Nothing in the design rests on them. Please say whether each is right.\n\n${unconfirmed
+        .map(
+          (claim) =>
+            `- ${claim.id}: ${claim.claim} (${claim.evidence}${claim.where ? `: ${claim.where}` : ''})`,
         )
         .join('\n')}`,
     );

@@ -28,6 +28,8 @@ When `request.yaml` has `compliance: true`, read `.cursor/skills/design-pass-res
 
 Check the frame's `## Proposed controls` against what you find: a shipped precedent the frame missed, a prior decision on the same control, a term `en.json` already has. Write each under `## Prior decisions` with the row it affects.
 
+A statement about how the product behaves carries one of four tags. `seen`: on a running server or in a baseline image, with the date. `read`: in code, with the repo, the commit and the commit date. `stated`: in the source, the ticket or a recorded decision. `assumed`: anything else. A claim about a repo this run cannot read is always `assumed`. A claim that is only `read` or `assumed` is unconfirmed. Code read at one commit may not be what runs today. When you add or correct a statement about product behavior, write it in `## Claims` with an `RC` id and its tag. If you can confirm one of the frame's unconfirmed claims, say so there with the evidence. Do not restate a `read` or `assumed` claim as fact.
+
 You do not widen the scope. When you find something the change manifest does not list (a compliance point, a shipped bug, a neighbouring gap), write it under `## Scope notes` as `adjacent`. It becomes a follow-up, not a scene. Say it needs a manifest row only when a control cannot be met on a surface the manifest already has.
 
 You may mark the frame invalid once with `--set frame_invalid=true`. A second invalidation escalates. The script counts it.

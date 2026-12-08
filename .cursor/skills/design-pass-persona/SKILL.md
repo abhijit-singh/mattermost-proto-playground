@@ -24,4 +24,6 @@ A person is required only for an escalation, or when the outcome cannot be groun
 
 Read `node scripts/design/brief.mjs <slug> persona <persona>` and that one profile under `design/personas/`. Attempt the primary task. Write `design/<slug>/rounds/<n>/persona.<persona>.md` with `completed: true` or `completed: false`, and `blocker: true` or `blocker: false`.
 
+The brief lists the run's claims about product behavior with their evidence. A friction that depends on a `read` or `assumed` claim says so.
+
 This finding is synthetic. Do not present it as customer evidence. Do not read a critique sample. The critique step picks that profile from the FY26 catalog. Do not invent a persona.

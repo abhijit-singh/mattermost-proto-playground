@@ -1,10 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  EVIDENCE,
   GROUNDS,
   bare,
+  claimIds,
   frameTable,
   idList,
+  isUnconfirmed,
+  loadClaims,
   manifestRows,
   packetText,
 } from './frame.mjs';
@@ -42,6 +46,57 @@ export function frameFindings(request) {
   failures.push(...baselineFailures(request, frame));
   failures.push(...manifestFailures(frame));
   failures.push(...controlFailures(frame));
+  failures.push(...claimFailures(request, frame));
+  return failures;
+}
+
+function claimFailures(request, frame) {
+  const failures = [];
+  if (mdSection(frame, 'Claims') == null) {
+    return ['frame.md has no ## Claims section.'];
+  }
+  const claims = loadClaims(request.slug);
+  for (const claim of claims) {
+    const label = claim.id || claim.claim || 'a claim';
+    if (!claim.id) {
+      failures.push(`Claim "${label}" has no ID.`);
+    }
+    if (!EVIDENCE.includes(claim.evidence)) {
+      failures.push(
+        `Claim ${label}: evidence "${claim.evidence}" is not one of ${EVIDENCE.join(', ')}.`,
+      );
+    } else if (claim.evidence !== 'assumed' && !claim.where) {
+      failures.push(
+        `Claim ${label} is tagged ${claim.evidence} and does not say where and when.`,
+      );
+    }
+  }
+  const unconfirmed = claims.filter(isUnconfirmed).map((claim) => claim.id);
+  const rests = (label, text) => {
+    for (const id of claimIds(text)) {
+      if (unconfirmed.includes(id)) {
+        failures.push(
+          `${label} rests on ${id}, which is not confirmed. An unconfirmed claim cannot add a surface, a state, a treatment or a string. Ask it at the top of the pull request.`,
+        );
+      }
+    }
+  };
+  for (const row of manifestRows(frame)) {
+    rests(
+      `Change manifest ${row.id}`,
+      `${row.requiredBy} ${row.ground.raw} ${row.change}`,
+    );
+  }
+  for (const row of frameTable(frame, 'Proposed controls')) {
+    rests(`Proposed control "${bare(row.control)}"`, `${row.pick} ${row.why}`);
+  }
+  const copyFile = path.join(packetDir(request.slug), 'copy.yaml');
+  const strings = fs.existsSync(copyFile)
+    ? loadYaml(copyFile).strings || []
+    : [];
+  for (const entry of strings) {
+    rests(`String ${entry.id}`, `${entry.claim || ''} ${entry.why || ''}`);
+  }
   return failures;
 }
 

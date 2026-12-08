@@ -105,6 +105,7 @@ export function buildBrief(slug, kind, persona) {
       section(frame, 'Problem'),
       section(frame, 'Outcome'),
       section(frame, 'Users'),
+      section(frame, 'Claims'),
       section(frame, 'Assumptions'),
       persona ? `persona: ${persona}` : '',
     ]
@@ -118,6 +119,8 @@ export function buildBrief(slug, kind, persona) {
     section(frame, 'Baseline map'),
     section(frame, 'Baseline images'),
     section(frame, 'Shipped behavior to keep'),
+    section(frame, 'Claims'),
+    section(research, 'Claims'),
     section(frame, 'Change manifest'),
     section(frame, 'Proposed controls'),
     'Standing design rules: design/standing-rules.md',

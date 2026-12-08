@@ -80,6 +80,9 @@ Kinds of object:
   'Shipped behavior to keep': `| Screen | Interaction or string | Where |
 | --- | --- | --- |
 | Policy list | A row click opens the policy | policies.tsx:40 |`,
+  Claims: `| ID | Claim | Evidence | Where and when |
+| --- | --- | --- | --- |
+| C1 | A deleted attribute stays in the policy's rules | seen | baseline policy-editor.png, 2026-12-08 |`,
   'Change manifest': `| ID | Surface | Element | Change | Required by | Ground | Cost |
 | --- | --- | --- | --- | --- | --- | --- |
 | M1 | Policy list | Policy row | Warning icon with a tooltip | "Highlight it in the policy" | source | |

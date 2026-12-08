@@ -50,3 +50,32 @@ export function idList(cell) {
     .split(/[,\s]+/)
     .filter(Boolean);
 }
+
+export const EVIDENCE = ['seen', 'read', 'stated', 'assumed'];
+const CLAIM_ID = /\b(?:RC|C)\d+\b/g;
+
+function claimRows(markdown) {
+  return frameTable(markdown, 'Claims').map((row) => ({
+    id: bare(row.id),
+    claim: bare(row.claim),
+    evidence: bare(row.evidence).toLowerCase(),
+    where: bare(row['where and when']),
+  }));
+}
+
+// Claims about product behavior from the frame and from research.
+export function loadClaims(slug) {
+  return [
+    ...claimRows(packetText(slug, 'frame.md')),
+    ...claimRows(packetText(slug, 'research.md')),
+  ];
+}
+
+// Read in code or assumed: nobody has confirmed it on the product.
+export function isUnconfirmed(claim) {
+  return claim.evidence === 'read' || claim.evidence === 'assumed';
+}
+
+export function claimIds(text) {
+  return String(text || '').match(CLAIM_ID) || [];
+}
