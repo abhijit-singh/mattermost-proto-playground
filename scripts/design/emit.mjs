@@ -89,6 +89,11 @@ export function emitPacket(slug) {
     : 'No designer recommendation was recorded.';
   const notices = checkpointSections(slug, request);
   const manifest = manifestRows(packetText(slug, 'frame.md') || '');
+  if (request.craft === 'skipped') {
+    notices.push(
+      `**The craft pass was skipped.** ${request.craft_reason || ''} The chosen sketch had no review of its copy, states and load.`,
+    );
+  }
   const open = openFindings(slug, request);
   if (open.look.length) {
     notices.push(
@@ -160,6 +165,7 @@ export function emitPacket(slug) {
     working_minutes: Math.round(workingMinutes(request) * 10) / 10,
     waited_minutes: Number(request.waited_minutes || 0),
     stage_minutes: stageMinutes(request),
+    craft: request.craft || null,
   };
   writeText(
     path.join(dir, 'design-complete.json'),

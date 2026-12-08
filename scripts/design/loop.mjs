@@ -637,6 +637,36 @@ function mergePersona(slug) {
   });
 }
 
+// The craft pass is advisory: its findings are recorded and nothing is scored against a bar.
+function mergeCraft(slug) {
+  const request = loadRequest(slug);
+  const dir = path.join(packetDir(slug), 'rounds', 'craft');
+  const critics = sampleFiles(dir, 'critique.sample-');
+  const personas = sampleFiles(dir, 'persona.');
+  if (!critics.length || !personas.length) {
+    die(
+      'merge-craft needs one critique sample and one persona sample in rounds/craft/.',
+    );
+  }
+  requireImageLines(slug, critics);
+  const files = [...critics, ...personas];
+  writeOpenFindings(slug, request, 'craft', 'C1', files);
+  saveRequest(slug, request);
+  const body = files
+    .map(
+      (file) =>
+        `## ${path.basename(file)}\n\n${fs.readFileSync(file, 'utf8').trim()}`,
+    )
+    .join('\n\n');
+  writeMerged(
+    path.join(packetDir(slug), 'craft.md'),
+    `# Craft pass: ${slug}`,
+    `Advisory. One critic on copy, states, load and shipped behavior, and one persona on the control that carries the design, both on option ${request.chosen_option}. Nothing here gates the run or earns a round. The findings are in \`open-findings.md\` and at the top of the pull request draft.\n\n${body}`,
+  );
+  appendLog(slug, 'merge-craft', `samples: ${files.length}`);
+  printResult({ slug, command: 'merge-craft', samples: files.length });
+}
+
 function mergeVerify(slug) {
   const request = loadRequest(slug);
   const attempt = request.verify_round || 1;
@@ -689,7 +719,7 @@ function main() {
   const [slug, command] = args;
   if (!slug || !command) {
     die(
-      'usage: node scripts/design/loop.mjs <slug> merge-critique-options|merge-critique|merge-persona|merge-verify',
+      'usage: node scripts/design/loop.mjs <slug> merge-critique-options|merge-critique|merge-persona|merge-verify|merge-craft',
     );
   }
   if (command === 'merge-critique-options') {
@@ -700,6 +730,8 @@ function main() {
     mergePersona(slug);
   } else if (command === 'merge-verify') {
     mergeVerify(slug);
+  } else if (command === 'merge-craft') {
+    mergeCraft(slug);
   } else {
     die(`Unknown loop command: ${command}`);
   }

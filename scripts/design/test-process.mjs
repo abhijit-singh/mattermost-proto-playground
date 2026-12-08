@@ -11,6 +11,7 @@ import './tests/time.test.mjs';
 import './tests/shipped.test.mjs';
 import './tests/sketch.test.mjs';
 import './tests/merge.test.mjs';
+import './tests/craft.test.mjs';
 
 const failed = await runAll();
 if (failed) {

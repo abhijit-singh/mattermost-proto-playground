@@ -567,6 +567,12 @@ export function optionsFindings(request) {
       'options.md has no "Merge considered:" line. Say whether a combined option was considered and why it was or was not written.',
     );
   }
+  const hardest = line('Hardest control');
+  if (!hardest || hardest.startsWith('<')) {
+    failures.push(
+      'options.md has no "Hardest control:" line. Name the one control that carries the design and the scene it is sketched in.',
+    );
+  }
   if (request.options_phase === 'merge' && !request.merged_option) {
     failures.push(
       'This is a merge round and merged_option is not set. Complete explore with --set merged_option=<id>.',

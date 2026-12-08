@@ -30,4 +30,6 @@ The brief has a `## Decided` section: rules a person has already decided. Do not
 
 Add `## Findings` to your sample. One line for each thing you would change: `- [defect] <scene id / element>: <what is wrong>`, `- [remove] <scene id / element>: <what to take out>`, or `- [add] <scene id / element>: <what is missing>`. A defect is a fault in what was built. A removal is something built that the source does not need. An add asks for something new: it is never built in this run and goes to the pull request as a scope question, so do not rank it first. Name the element as the UI labels it, so two reviewers who see the same thing write the same target. A finding that depends on an unconfirmed claim ends with `(depends on <claim id>)`. Write `- none` when you have none. The merge rejects a sample without this section. Every friction has a line here.
 
+Craft pass. When `next.mjs` prints `craft: true`, the run is an explore run and the thing to try is a sketch. The brief names the chosen option and its hardest control. Try the primary task through that control and write `design/<slug>/rounds/craft/persona.<persona>.md`. Your sample is advisory: it does not gate the run.
+
 This finding is synthetic. Do not present it as customer evidence. Do not read a critique sample. The critique step picks that profile from the FY26 catalog. Do not invent a persona.

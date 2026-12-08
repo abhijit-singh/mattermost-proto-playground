@@ -4,6 +4,8 @@ explorer_pick:
 
 Merge considered: <yes or no, and in one line why you did or did not write a combined option>
 
+Hardest control: <the one control that carries the design, and the scene it is sketched in>
+
 ## Option A
 
 Interaction model:

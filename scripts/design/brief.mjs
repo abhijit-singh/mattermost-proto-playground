@@ -10,7 +10,13 @@ import {
   readText,
 } from './lib.mjs';
 
-const KINDS = ['critique', 'critique-options', 'verify', 'persona'];
+const KINDS = ['critique', 'critique-options', 'verify', 'persona', 'craft'];
+
+// The one control explore says carries the design.
+function hardestControl(options) {
+  const match = /^Hardest control:[ \t]*(\S.*)$/im.exec(options);
+  return match ? `Hardest control: ${match[1]}` : '';
+}
 
 function isMain() {
   return (
@@ -109,6 +115,10 @@ export function buildBrief(slug, kind, persona) {
       section(frame, 'Claims'),
       section(research, 'Claims'),
       section(frame, 'Assumptions'),
+      request.tier === 'explore' ? hardestControl(options) : '',
+      request.tier === 'explore'
+        ? chosenOption(options, request.chosen_option)
+        : '',
       persona ? `persona: ${persona}` : '',
     ]
       .filter(Boolean)
@@ -140,6 +150,12 @@ export function buildBrief(slug, kind, persona) {
     chosenOption(options, request.chosen_option),
     packetFile(dir, 'changed-from-shipped.md'),
   );
+  if (kind === 'craft') {
+    parts.push(
+      hardestControl(options),
+      'This is the advisory craft pass on a sketch. Score only lines 2, 4, 6 and 8.',
+    );
+  }
   if (kind === 'verify') {
     const check = path.join(dir, 'check.md');
     parts.push(
@@ -154,7 +170,7 @@ function main() {
   const [slug, kind, persona] = args;
   if (!slug || !KINDS.includes(kind)) {
     die(
-      'usage: node scripts/design/brief.mjs <slug> critique|critique-options|verify|persona <persona>',
+      'usage: node scripts/design/brief.mjs <slug> critique|critique-options|verify|craft|persona <persona>',
     );
   }
   if (kind === 'persona' && !persona) {

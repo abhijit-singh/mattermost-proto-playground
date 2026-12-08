@@ -59,6 +59,8 @@ Tier sets the stages. **Size** (`small | large`, `scripts/design/size.rules.json
 
 **Time.** The limit is 90 working minutes (`budget_minutes`). `next.mjs` keeps the clock. Time spent waiting for a person is not counted: a gate or a gap starts the wait and the next step ends it, and in gated mode `stage.mjs <slug> wait --reason "…"` and `resume` cover any other wait. Autopilot refuses `wait`. Before it starts an explore or a build round, the script adds what that round and its critics usually take (`scripts/design/budget.json`, or the run's own longest time for the stage) and stops with the last scored state when they will not fit. Each step's real start and end are in `request.yaml` under `stage_times`, and `emit/design-complete.json` has the working minutes by stage. Cost is not recorded.
 
+**Craft pass (explore runs).** Explore names the one control that carries the design (`Hardest control:` in `options.md`). After an option is chosen, one fresh critic scores lines 2, 4, 6 and 8 on the chosen sketch and one persona tries that control (`rounds/craft/`); `loop.mjs merge-craft` writes `craft.md` and adds the findings to `open-findings.md`, so they open the pull request draft. The pass is advisory: it does not gate and does not earn a round. It is skipped, and the draft says so, when the run has no sketches or the pass will not fit in the time left.
+
 **An explore run that stops.** When an explore run escalates after `options.md` is written (no eligible option, the evidence stop, or the time limit), `next.mjs` writes `emit/pr-body.md` as "Options sketch (draft)": why the run stopped, the questions, what is missing, the options with their scores, the evidence research did not find, and what critics raised. The stop line says `prs=1 | targets=playground`, and the run opens one draft pull request with the sketches. Nothing is selected in it.
 
 **Models.** Every AI stage runs as its own subagent, `design-pass-<stage>`, defined in `.cursor/agents/` and `.claude/agents/`. Those files are generated from `scripts/design/models.json` by `npm run design:sync-skills`, and `design:check` fails when they drift.
@@ -83,8 +85,8 @@ npm run design:request -- <source> [--gated|--autopilot] [--tier X] [--size X] [
 node scripts/design/checkpoint.mjs <slug>          # rewrites and prints design/<slug>/checkpoint.md; stage.mjs writes it when the frame completes
 npm run design:next -- <slug>                       # or /design-pass <slug>: the one thing to run next
 /design-pass <slug>                                 # runs the next step: scripts in this chat, AI stages in their design-pass-<stage> subagent
-node scripts/design/loop.mjs <slug> merge-critique-options | merge-critique | merge-persona | merge-verify
-node scripts/design/brief.mjs <slug> critique | critique-options | verify | persona <persona>   # what one judge reads: request values, the frame, research and option sections it scores, and each capture paired with its baseline image
+node scripts/design/loop.mjs <slug> merge-critique-options | merge-critique | merge-persona | merge-verify | merge-craft
+node scripts/design/brief.mjs <slug> critique | critique-options | verify | craft | persona <persona>   # what one judge reads: request values, the frame, research and option sections it scores, and each capture paired with its baseline image
 npm run design:capture -- <slug> [--url=<base>]     # opens every scene in a browser, writes design/<slug>/screenshots/ and capture.json
 npm run design:check -- <slug>                      # guardrails; exit non-zero on failure
 npm run design:test                                 # regression cases for the scripts (no browser needed, except one case that skips without it)

@@ -5,12 +5,14 @@ import {
   appendLog,
   die,
   isBlank,
+  isStructured,
   loadRequest,
   minutesSince,
   missingCritical,
   nowIso,
   packetDir,
   parseScoreTable,
+  prototypeDir,
   prototypeLines,
   saveRequest,
   scorePasses,
@@ -399,6 +401,63 @@ function optionsLoop(slug, request) {
   return applyOptions(request);
 }
 
+// One advisory look at the chosen sketch: a critic on copy, states, load and shipped
+// behavior, and a persona on the control that carries the design. It never gates.
+function craftPass(slug, request) {
+  if (
+    !isStructured(request) ||
+    !request.chosen_option ||
+    request.craft === 'done' ||
+    request.craft === 'skipped'
+  ) {
+    return null;
+  }
+  const skip = (why) => {
+    request.craft = 'skipped';
+    request.craft_reason = why;
+    appendLog(slug, 'craft skipped', why);
+    return null;
+  };
+  if (!fs.existsSync(prototypeDir(request))) {
+    return skip('The run has no sketches to review.');
+  }
+  const dir = path.join(packetDir(slug), 'rounds', 'craft');
+  const critique = samples(dir, 'critique.sample-');
+  const persona = samples(dir, 'persona.');
+  if (!critique.length || !persona.length) {
+    const left = (request.budget_minutes || 90) - workingMinutes(request);
+    const needed = stageEstimate(request, 'critique');
+    if (!critique.length && !persona.length && left < needed) {
+      return skip(
+        `${Math.max(0, Math.round(left))} working minutes are left and the craft pass usually takes ${Math.ceil(needed)}.`,
+      );
+    }
+    const steps = [];
+    if (!critique.length) {
+      steps.push(agentStep('critique', { sample: 1, craft: true }));
+    }
+    if (!persona.length) {
+      const [profile] = selectPersonas(1);
+      steps.push(agentStep('persona', { persona: profile.slug, craft: true }));
+    }
+    return {
+      kind: 'parallel',
+      next: 'craft',
+      parallel: true,
+      steps,
+      note: 'Advisory craft pass on the chosen sketch. It does not gate and does not earn a round.',
+    };
+  }
+  if (!fs.existsSync(path.join(packetDir(slug), 'craft.md'))) {
+    return scriptStep(
+      'merge-craft',
+      `node scripts/design/loop.mjs ${slug} merge-craft`,
+    );
+  }
+  request.craft = 'done';
+  return null;
+}
+
 function afterOptions(slug, request) {
   if (request.tier === 'explore') {
     return finish(slug, request);
@@ -667,7 +726,7 @@ function planStep(slug) {
     }
   }
   if (!step && request.tier === 'explore') {
-    step = finish(slug, request);
+    step = craftPass(slug, request) || finish(slug, request);
   }
   if (!step && request.tier === 'prototype') {
     step = afterBuild(slug, request);
@@ -691,8 +750,9 @@ function printStep(slug, step) {
     for (const child of step.steps) {
       const sample = child.sample ? ` sample: ${child.sample}` : '';
       const persona = child.persona ? ` persona: ${child.persona}` : '';
+      const craft = child.craft ? ' craft: true' : '';
       console.log(
-        `agent: ${child.agent} model: ${child.modelName}${sample}${persona}`,
+        `agent: ${child.agent} model: ${child.modelName}${sample}${persona}${craft}`,
       );
     }
   } else if (step.agent) {

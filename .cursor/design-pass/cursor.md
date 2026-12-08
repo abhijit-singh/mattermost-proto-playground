@@ -27,6 +27,7 @@ Scripts decide the next step, the median score, the round count, and the checks.
 - Draft any other gated field as `[AI DRAFT]` and list it under `needs_confirmation`. Continue.
 - Copy the option-gate recommendation. A sole eligible option skips the gate and is recorded as sole-eligible.
 - The critique step picks one or two personas from `design/personas/` (the FY26 catalog's MissionOps panel). Do not invent a persona.
+- On an explore run, after an option is chosen, `next.mjs` hands out one advisory craft pass: one critic and one persona on the chosen sketch, then `loop.mjs <slug> merge-craft`. It does not gate, and the script skips it when it will not fit in the time left.
 - Build with `compass-build`. Review the prototype with `compass-review`. That review does not replace the rubric or `design:check`.
 - Do not run `compass-migrate` or `prototype-to-production`.
 - Emit writes drafts in the packet and does not post them. Open one playground pull request when this tier built a prototype.

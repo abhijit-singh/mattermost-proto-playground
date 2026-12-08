@@ -23,7 +23,7 @@ Keep the outcome intake recorded. Do not replace it. Users and customer words ar
 
 A person is required only for an escalation, or when the outcome cannot be grounded in the source.
 
-Write `design/<slug>/options.md` from `design/templates/options.md`. Two or three options, differing in interaction model, not in styling. One of them may combine two others, for example one setting whose off state is the other plan. Fill `Merge considered:` with whether you considered a combined option and, in one line, why you did or did not write one. Each option's controls start from the frame's `## Proposed controls` table and `design/standing-rules.md`; when an option departs from a pick, it says why. Each option has an `After-flow`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
+Write `design/<slug>/options.md` from `design/templates/options.md`. Two or three options, differing in interaction model, not in styling. One of them may combine two others, for example one setting whose off state is the other plan. Fill `Hardest control:` with the one control that carries the design and the scene it is sketched in; after the options verdict a critic and a persona look at that control. Fill `Merge considered:` with whether you considered a combined option and, in one line, why you did or did not write one. Each option's controls start from the frame's `## Proposed controls` table and `design/standing-rules.md`; when an option departs from a pick, it says why. Each option has an `After-flow`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
 
 Set `--set explorer_pick=<option id>` to the option you would take forward.
 

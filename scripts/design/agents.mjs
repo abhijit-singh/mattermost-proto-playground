@@ -125,7 +125,7 @@ You may mark the frame invalid once with \`--set frame_invalid=true\`. A second 
 Use \`design-pass-lookup\` for read-only questions. If a sibling repo is missing, say it was not searched. This stage does not build.`,
   explore: `${common('explore')}
 
-Write \`design/<slug>/options.md\` from \`design/templates/options.md\`. Two or three options, differing in interaction model, not in styling. One of them may combine two others, for example one setting whose off state is the other plan. Fill \`Merge considered:\` with whether you considered a combined option and, in one line, why you did or did not write one. Each option's controls start from the frame's \`## Proposed controls\` table and \`design/standing-rules.md\`; when an option departs from a pick, it says why. Each option has an \`After-flow\`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
+Write \`design/<slug>/options.md\` from \`design/templates/options.md\`. Two or three options, differing in interaction model, not in styling. One of them may combine two others, for example one setting whose off state is the other plan. Fill \`Hardest control:\` with the one control that carries the design and the scene it is sketched in; after the options verdict a critic and a persona look at that control. Fill \`Merge considered:\` with whether you considered a combined option and, in one line, why you did or did not write one. Each option's controls start from the frame's \`## Proposed controls\` table and \`design/standing-rules.md\`; when an option departs from a pick, it says why. Each option has an \`After-flow\`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
 
 Set \`--set explorer_pick=<option id>\` to the option you would take forward.
 
@@ -179,6 +179,8 @@ ${decidedLines} Do not give credit for a control that a decided rule rules out.
 
 ${findingLines} Every \`Fix\` cell you fill has a line here, including on a line you scored 4.
 
+Craft pass. When \`next.mjs\` prints \`craft: true\`, this is the one advisory look at the chosen sketch of an explore run. Read \`node scripts/design/brief.mjs <slug> craft\` in place of the critique brief. Score only lines 2 (Grounded in shipped behavior), 4 (State coverage), 6 (Copy) and 8 (Cognitive load), on the chosen option's scenes and above all on the control the brief names as hardest. Write \`design/<slug>/rounds/craft/critique.sample-1.md\` with the same sections. Nothing you write gates the run or earns a round, and an \`add\` is still not built.
+
 The script takes the median. A failing first sample is not confirmed by more samples.`,
   persona: `${common('persona')}
 
@@ -189,6 +191,8 @@ The brief lists the run's claims about product behavior with their evidence. A f
 ${decidedLines} Set \`blocker: true\` only for something that stops the task and is not ruled out by a decided rule.
 
 ${findingLines} Every friction has a line here.
+
+Craft pass. When \`next.mjs\` prints \`craft: true\`, the run is an explore run and the thing to try is a sketch. The brief names the chosen option and its hardest control. Try the primary task through that control and write \`design/<slug>/rounds/craft/persona.<persona>.md\`. Your sample is advisory: it does not gate the run.
 
 This finding is synthetic. Do not present it as customer evidence. Do not read a critique sample. The critique step picks that profile from the FY26 catalog. Do not invent a persona.`,
   verify: `${common('verify')}

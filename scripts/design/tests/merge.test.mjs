@@ -101,7 +101,7 @@ function exploring(request = {}) {
     },
     packet: {
       'options.md':
-        '# Options\n\nexplorer_pick: B\n\nMerge considered: no, the plans serve different admins.\n\n## Option A\n\n### After-flow\n\n## Option B\n\n### After-flow\n',
+        '# Options\n\nexplorer_pick: B\n\nMerge considered: no, the plans serve different admins.\n\nHardest control: the reviewers block, scene channel-settings.\n\n## Option A\n\n### After-flow\n\n## Option B\n\n### After-flow\n',
     },
   });
 }
@@ -176,8 +176,7 @@ test('explore records whether it considered a merge', () => {
     'options.md':
       '# Options\n\nexplorer_pick: B\n\n## Option A\n\n### After-flow\n\n## Option B\n\n### After-flow\n',
   });
-  assert.match(
-    run('check.mjs', [made.slug], made.root).out,
-    /options\.md has no "Merge considered:" line/,
-  );
+  const out = run('check.mjs', [made.slug], made.root).out;
+  assert.match(out, /options\.md has no "Merge considered:" line/);
+  assert.match(out, /options\.md has no "Hardest control:" line/);
 });
