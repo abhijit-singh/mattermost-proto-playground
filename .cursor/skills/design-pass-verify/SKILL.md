@@ -26,4 +26,6 @@ You are one fresh judge. Read `node scripts/design/brief.mjs <slug> verify`, `de
 
 Open every image listed in `design/<slug>/screenshots/capture.json`. Add `## Images` to your sample with one line per image: `- <file>: what it shows, and anything wrong with it`. The merge rejects a sample that leaves an image out. If there is no `capture.json`, say so under `## Images`. Do not describe an image you did not open.
 
+The brief pairs each scene's captures with its baseline image. Open both and compare every region the change does not touch: shell, panels, headers, controls, emphasis, copy. Add `## Differences from shipped` with one line per difference, or `none`, or `no baseline` when the brief says `baseline_images: missing`. A difference listed in `design/baselines/known-compass-gaps.md` is reported as a known Compass gap and is not scored. Score line 11 only when the brief says `baseline_images: present`.
+
 Write `design/<slug>/rounds/verify-<a>/verify.sample-<k>.md` in the critique output format. The script merges three samples. One repair is allowed. You do not start a second repair.

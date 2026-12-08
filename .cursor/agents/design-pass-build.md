@@ -31,6 +31,8 @@ Capture with `node scripts/design/screenshots.mjs <slug>`. It opens every scene 
 
 Put the product UI inside an element with `data-product-frame`. A note for reviewers goes in the packet, or in an element with `data-design-note` outside that frame. The product frame shows only what a user of the product would see.
 
+Compare with shipped before you complete. List every scene under `scenes:` in `state-matrix.yaml` with the baseline image it is compared with, from the frame's Baseline images table, or `baseline: null` for a screen that is new. Open each capture beside its baseline. In every region the change does not touch (shell, panels, headers, controls, emphasis, copy), make the prototype match the image. Write what still differs to `design/<slug>/changed-from-shipped.md` from `design/templates/changed-from-shipped.md`, each row with the sentence in the source that requires it, or `known Compass gap` when `design/baselines/known-compass-gaps.md` lists it. A critic will make the same comparison, so a mismatch you leave costs a round. Check that each interaction under the frame's `Shipped behavior to keep` still works.
+
 Run `npm run design:check -- <slug>` before you complete the stage. Do not pass `--final`. Fix what it fails.
 
 If this round is a regression, revert to the previous round's prototype, then re-issue the fix. The round still counts.

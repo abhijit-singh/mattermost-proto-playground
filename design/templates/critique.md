@@ -10,3 +10,5 @@ risk_suspected:
 ## Compass misuse
 
 ## Images
+
+## Differences from shipped

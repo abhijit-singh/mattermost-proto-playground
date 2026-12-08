@@ -3,10 +3,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   appendLog,
+  isStructured,
   loadCapture,
   loadRequest,
   loadRubric,
   majority,
+  mdSection,
   mean,
   median,
   missingImageLines,
@@ -14,6 +16,7 @@ import {
   parseOptionsSample,
   parseScoreTable,
   printResult,
+  prototypeLines,
   saveRequest,
   scorePasses,
   die,
@@ -199,6 +202,24 @@ function requireImageLines(slug, files) {
   }
 }
 
+// With a shipped image to compare with, a sample has to say what it found.
+function requireParityLines(request, files) {
+  if (request.baseline_images !== 'present' || !isStructured(request)) {
+    return;
+  }
+  for (const file of files) {
+    const section = mdSection(
+      fs.readFileSync(file, 'utf8'),
+      'Differences from shipped',
+    );
+    if (!section) {
+      die(
+        `${path.basename(file)} has no "## Differences from shipped". The brief pairs each capture with its baseline image; list what differs, or "none". Rerun that sample.`,
+      );
+    }
+  }
+}
+
 function mergeLineScores(samples, lineIds) {
   const merged = {};
   for (const id of lineIds) {
@@ -303,7 +324,7 @@ function writeMerged(file, title, body) {
 
 function mergeCritique(slug) {
   const request = loadRequest(slug);
-  const rubric = loadRubric().prototype;
+  const lines = prototypeLines(request);
   const round = request.build_round;
   const samples = readCritiqueSamples(slug, round);
   if (!samples.length) {
@@ -313,11 +334,11 @@ function mergeCritique(slug) {
     slug,
     samples.map((sample) => sample.file),
   );
-  const first = scorePasses(
-    samples[0].scores,
-    rubric.lines,
-    request.risk_score || 0,
+  requireParityLines(
+    request,
+    samples.map((sample) => sample.file),
   );
+  const first = scorePasses(samples[0].scores, lines, request.risk_score || 0);
   if (samples.length < 3 && first.ok) {
     die(
       'merge-critique refuses to pass a round on one sample. Two more fresh samples are required.',
@@ -330,7 +351,7 @@ function mergeCritique(slug) {
   }
   const merged = mergeLineScores(
     samples.map((sample) => sample.scores),
-    rubric.lines.map((line) => line.id),
+    lines.map((line) => line.id),
   );
   const personas = personaBlockerCount(slug, round);
   if (personas.files === 0) {
@@ -345,7 +366,7 @@ function mergeCritique(slug) {
       : null,
     request.previous_blockers,
     personas.blockers + personas.incomplete,
-    rubric.lines,
+    lines,
     request.risk_score || 0,
   );
   const passed =
@@ -362,7 +383,7 @@ function mergeCritique(slug) {
   request.last_scores = merged;
   request.last_verdict = verdict;
   saveRequest(slug, request);
-  const rows = rubric.lines
+  const rows = lines
     .map((line) => `| ${line.id} | ${line.name} | ${merged[line.id]} |`)
     .join('\n');
   writeMerged(
@@ -384,6 +405,9 @@ function mergeCritiqueOptions(slug) {
     die(`merge-critique-options needs 3 samples, found ${files.length}.`);
   }
   requireImageLines(slug, files);
+  if (loadCapture(slug)) {
+    requireParityLines(request, files);
+  }
   const parsed = files.map((file) =>
     parseOptionsSample(fs.readFileSync(file, 'utf8')),
   );
@@ -510,7 +534,8 @@ function mergeVerify(slug) {
     die(`merge-verify needs 3 samples, found ${files.length}.`);
   }
   requireImageLines(slug, files);
-  const rubric = loadRubric().prototype;
+  requireParityLines(request, files);
+  const lines = prototypeLines(request);
   const samples = files.map((file) => {
     const scores = {};
     for (const row of parseScoreTable(fs.readFileSync(file, 'utf8'))) {
@@ -520,16 +545,16 @@ function mergeVerify(slug) {
   });
   const merged = mergeLineScores(
     samples,
-    rubric.lines.map((line) => line.id),
+    lines.map((line) => line.id),
   );
-  const result = scorePasses(merged, rubric.lines, request.risk_score || 0);
+  const result = scorePasses(merged, lines, request.risk_score || 0);
   request.last_verify_scores = merged;
   request.last_verify_pass = result.ok;
   if (!result.ok) {
     request.verify_repairs = (request.verify_repairs || 0) + 1;
   }
   saveRequest(slug, request);
-  const rows = rubric.lines
+  const rows = lines
     .map((line) => `| ${line.id} | ${line.name} | ${merged[line.id]} |`)
     .join('\n');
   writeMerged(

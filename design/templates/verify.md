@@ -8,3 +8,5 @@ Merged by `scripts/design/loop.mjs`. One sample is `rounds/verify-<a>/verify.sam
 pass:
 
 ## Images
+
+## Differences from shipped

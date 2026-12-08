@@ -663,6 +663,30 @@ export function missingImageLines(markdown, capture) {
   });
 }
 
+// Some prototype lines only apply to some runs: "baseline" needs a shipped
+// image to compare with, "small" is for tweak and small runs.
+export function applicableLines(lines, request) {
+  return lines.filter((line) => {
+    if (!line.applies) {
+      return true;
+    }
+    if (!isStructured(request)) {
+      return false;
+    }
+    if (line.applies === 'baseline') {
+      return request.baseline_images === 'present';
+    }
+    if (line.applies === 'small') {
+      return request.tier === 'tweak' || request.size === 'small';
+    }
+    throw new Error(`Unknown rubric condition: ${line.applies}`);
+  });
+}
+
+export function prototypeLines(request) {
+  return applicableLines(loadRubric().prototype.lines, request);
+}
+
 export function loadRubric() {
   return JSON.parse(readText(path.join(here, 'rubric.json')));
 }

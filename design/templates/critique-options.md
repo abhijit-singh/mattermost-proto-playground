@@ -13,3 +13,5 @@ send_back_to:
 recommended:
 
 ## Images
+
+## Differences from shipped

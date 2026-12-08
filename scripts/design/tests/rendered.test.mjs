@@ -8,7 +8,12 @@ const SCENES = `export const SCENES = [
   { id: 'detail', label: 'Detail' },
 ];
 `;
-const MATRIX = `states:
+const MATRIX = `scenes:
+  - id: list
+    baseline: null
+  - id: detail
+    baseline: null
+states:
   - id: loading
     required: true
     scene: null

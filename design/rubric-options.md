@@ -73,4 +73,8 @@ recommended: <option id the critic would take forward on its merits, eligible or
 ## Images
 - <file from screenshots/capture.json>: what it shows, and anything wrong with it
 … one line per captured image; "no capture.json" when the run has no sketches …
+
+## Differences from shipped
+- <sketch scene>: <what differs from its baseline image in a region the option does not change>
+… or "none"; "no baseline" when baseline_images is missing. Reported, not scored …
 ```

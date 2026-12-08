@@ -13,7 +13,7 @@ const descriptions = {
   'critique-options':
     'Design Pass options critic. Scores one fresh sample of the 7-line options rubric.',
   critique:
-    'Design Pass prototype critic. Scores one fresh sample of the 10-line rubric.',
+    'Design Pass prototype critic. Scores one fresh sample of the prototype rubric.',
   persona:
     'Design Pass persona. One synthetic FY26 profile attempts the primary task.',
   verify: 'Design Pass verify. One fresh judge scores the finished prototype.',
@@ -57,6 +57,8 @@ const imageLines = `Open every image listed in \`design/<slug>/screenshots/captu
 const captureSteps = `Capture with \`node scripts/design/screenshots.mjs <slug>\`. It opens every scene through the scene switcher, saves the default view and the full page of each to \`design/<slug>/screenshots/\`, and writes \`capture.json\`. To capture a state inside a scene, add \`click:\` or \`hover:\` (a selector, or the visible text) to that state's row in \`state-matrix.yaml\`. Open each image yourself and fix what looks wrong. Capture again after every change to the code: \`design:check\` fails on captures older than the code, on a link or button that cannot be clicked, on a reviewer note inside the product frame, and on an opening scene that covers the scene switcher. Do not place images by hand. If the script exits 2, the environment could not capture; it records \`captures: unavailable\` and the pull request says so.
 
 Put the product UI inside an element with \`data-product-frame\`. A note for reviewers goes in the packet, or in an element with \`data-design-note\` outside that frame. The product frame shows only what a user of the product would see.`;
+
+const parityLines = `The brief pairs each scene's captures with its baseline image. Open both and compare every region the change does not touch: shell, panels, headers, controls, emphasis, copy. Add \`## Differences from shipped\` with one line per difference, or \`none\`, or \`no baseline\` when the brief says \`baseline_images: missing\`. A difference listed in \`design/baselines/known-compass-gaps.md\` is reported as a known Compass gap and is not scored.`;
 
 const bodies = {
   frame: `${common('frame')}
@@ -102,7 +104,11 @@ You are one fresh sample. Do not read another sample, the explorer's recommendat
 
 Read \`design/rubric-options.md\` and score every option. Write \`design/<slug>/rounds/options-<n>/critique-options.sample-<k>.md\` in the output format in that rubric, including \`send_back_to\` and \`recommended\`.
 
+Read \`node scripts/design/brief.mjs <slug> critique-options\` first.
+
 ${imageLines}
+
+${parityLines} In an options critique these differences are reported for the next stage. They do not change a score.
 
 You do not merge and you do not pick the option the run will build. The script takes the median.`,
   critique: `${common('critique')}
@@ -114,6 +120,8 @@ Read \`${compassReview}\` and audit the prototype with it. That audit does not r
 Write \`design/<slug>/rounds/<n>/critique.sample-<k>.md\` in the output format in \`design/rubric.md\`. Quote the anchor nearest the score.
 
 ${imageLines}
+
+${parityLines} Line 11 (Shipped parity) is scored only when the brief says \`baseline_images: present\`; otherwise leave its row out. Do not pass line 2 or line 11 from the code alone when an image pair exists.
 
 The script takes the median. A failing first sample is not confirmed by more samples.`,
   persona: `${common('persona')}
@@ -127,8 +135,12 @@ You are one fresh judge. Read \`node scripts/design/brief.mjs <slug> verify\`, \
 
 ${imageLines}
 
+${parityLines} Score line 11 only when the brief says \`baseline_images: present\`.
+
 Write \`design/<slug>/rounds/verify-<a>/verify.sample-<k>.md\` in the critique output format. The script merges three samples. One repair is allowed. You do not start a second repair.`,
   handoff: `${common('handoff')}
+
+Copy \`design/<slug>/changed-from-shipped.md\` into the artifact under \`## Changed from shipped\`. When \`baseline_images\` is \`missing\`, write "Not compared with shipped screens" there.
 
 A tweak writes \`design/<slug>/design-note.md\` from \`design/templates/design-note.md\`. Every other tier that reaches handoff writes \`design/<slug>/handoff.md\` from \`design/templates/handoff.md\` and a guided walkthrough inside the prototype (\`useRegisterWalkthrough\`). Focus targets are sub-regions, not the whole view.
 
@@ -140,6 +152,8 @@ Read \`${compassBuild}\` before writing UI. Build on the real app shell, Compass
 Write the prototype under \`src/pages/prototypes/<slug>/\` with \`scenes/\`, not \`views/\`. Copy \`design/templates/state-matrix.yaml\` and \`design/templates/copy.yaml\` into the packet. Every required state is present or \`n/a\` with a reason. Reuse \`en.json\` keys when they exist.
 
 ${captureSteps}
+
+Compare with shipped before you complete. List every scene under \`scenes:\` in \`state-matrix.yaml\` with the baseline image it is compared with, from the frame's Baseline images table, or \`baseline: null\` for a screen that is new. Open each capture beside its baseline. In every region the change does not touch (shell, panels, headers, controls, emphasis, copy), make the prototype match the image. Write what still differs to \`design/<slug>/changed-from-shipped.md\` from \`design/templates/changed-from-shipped.md\`, each row with the sentence in the source that requires it, or \`known Compass gap\` when \`design/baselines/known-compass-gaps.md\` lists it. A critic will make the same comparison, so a mismatch you leave costs a round. Check that each interaction under the frame's \`Shipped behavior to keep\` still works.
 
 Run \`npm run design:check -- <slug>\` before you complete the stage. Do not pass \`--final\`. Fix what it fails.
 

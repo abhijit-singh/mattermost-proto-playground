@@ -2,7 +2,12 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { STRUCTURED_SINCE, repoRoot, stringifyYaml } from '../lib.mjs';
+import {
+  STRUCTURED_SINCE,
+  prototypeHash,
+  repoRoot,
+  stringifyYaml,
+} from '../lib.mjs';
 
 export const tests = [];
 const roots = [];
@@ -28,6 +33,9 @@ const BASE_REQUEST = {
 
 function writeFiles(dir, files) {
   for (const [name, content] of Object.entries(files)) {
+    if (content == null) {
+      continue;
+    }
     const file = path.join(dir, name);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(
@@ -97,6 +105,88 @@ export function framed({ request = {}, frame = {}, packet = {}, proto } = {}) {
   });
   writeFiles(made.root, { 'design/baselines/abac/policy-list.png': 'png' });
   return made;
+}
+
+export const SCENES_TS = `export const SCENES = [
+  { id: 'list', label: 'List' },
+  { id: 'detail', label: 'Detail' },
+];
+`;
+
+export const MATRIX_YAML = `scenes:
+  - id: list
+    baseline: design/baselines/abac/policy-list.png
+  - id: detail
+    baseline: null
+states:
+  - id: loading
+    required: true
+    scene: null
+    na_reason: "n/a: unchanged from shipped"
+`;
+
+export const CHANGED_MD = `# Changed from shipped
+
+| Screen | Difference | Required by |
+| --- | --- | --- |
+| Policy list | A warning icon on the row | "Highlight it in the policy" |
+`;
+
+// A framed packet whose build is complete and captured, passing every check.
+export function builtPacket({
+  request = {},
+  frame,
+  packet = {},
+  capture,
+} = {}) {
+  const made = framed({
+    request: { stage_build: 'complete', ...request },
+    frame,
+    packet: {
+      'state-matrix.yaml': MATRIX_YAML,
+      'copy.yaml': 'strings: []\n',
+      'changed-from-shipped.md': CHANGED_MD,
+      ...packet,
+    },
+    proto: { 'fixtureScenes.ts': SCENES_TS },
+  });
+  if (capture !== null) {
+    writeFiles(made.dir, {
+      'screenshots/capture.json': {
+        captured_at: '2026-12-08T00:00:00Z',
+        source_hash: prototypeHash(made.protoDir),
+        route: '/prototypes/fixture',
+        viewports: ['1440x900'],
+        scenes: [
+          { id: 'list', label: 'List' },
+          { id: 'detail', label: 'Detail' },
+        ],
+        images: [
+          { file: 'list.png', scene: 'list', state: null, kind: 'view' },
+          { file: 'detail.png', scene: 'detail', state: null, kind: 'view' },
+        ],
+        checks: { unclickable: [], notes_in_frame: [], switcher_covered: [] },
+        ...capture,
+      },
+    });
+  }
+  return made;
+}
+
+export const IMAGE_LINES =
+  '- list.png: the policy table\n- detail.png: the policy editor';
+
+// Three review samples for one round, each with the given body after the scores.
+export function samples(made, folder, prefix, lines, tail, scores = {}) {
+  const rows = lines
+    .map((id) => `| ${id} | line | ${scores[id] ?? 4} | seen |`)
+    .join('\n');
+  const files = {};
+  for (const sample of [1, 2, 3]) {
+    files[`rounds/${folder}/${prefix}${sample}.md`] =
+      `# Sample ${sample}\n\n| # | Line | Score | Evidence |\n|---|---|---|---|\n${rows}\n\n${tail}\n`;
+  }
+  writeFiles(made.dir, files);
 }
 
 export function addToPacket(made, files) {

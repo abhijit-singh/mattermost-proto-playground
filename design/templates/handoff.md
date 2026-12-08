@@ -11,6 +11,13 @@ approval_required: null
 
 ## Prototype
 
+## Changed from shipped
+
+Copied from `changed-from-shipped.md`. Every difference from the baseline images, with the source sentence that requires it.
+
+| Screen | Difference | Required by |
+| ------ | ---------- | ----------- |
+
 ## Walkthrough
 
 ## Production translation

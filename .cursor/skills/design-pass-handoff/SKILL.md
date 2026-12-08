@@ -22,6 +22,8 @@ Keep the outcome intake recorded. Do not replace it. Users and customer words ar
 
 A person is required only for an escalation, or when the outcome cannot be grounded in the source.
 
+Copy `design/<slug>/changed-from-shipped.md` into the artifact under `## Changed from shipped`. When `baseline_images` is `missing`, write "Not compared with shipped screens" there.
+
 A tweak writes `design/<slug>/design-note.md` from `design/templates/design-note.md`. Every other tier that reaches handoff writes `design/<slug>/handoff.md` from `design/templates/handoff.md` and a guided walkthrough inside the prototype (`useRegisterWalkthrough`). Focus targets are sub-regions, not the whole view.
 
 Copy `risk_flags` into the artifact frontmatter. Do not open a pull request. Do not run `prototype-to-production`.

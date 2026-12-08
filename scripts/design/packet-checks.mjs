@@ -3,6 +3,7 @@ import path from 'node:path';
 import {
   isStructured,
   loadCapture,
+  loadYaml,
   mdSection,
   mdTable,
   packetDir,
@@ -10,6 +11,7 @@ import {
   prototypeHash,
   readText,
   repoRoot,
+  sceneIds,
   workRoot,
 } from './lib.mjs';
 
@@ -76,6 +78,84 @@ function baselineFailures(request, frame) {
       if (!bare(row[column])) {
         failures.push(`Baseline image for "${label}" has no ${column}.`);
       }
+    }
+  }
+  return failures;
+}
+
+function isBuilt(request) {
+  return (
+    request.tier === 'prototype' ||
+    (request.tier === 'tweak' && request.prototype === 'scenes')
+  );
+}
+
+function matrix(slug) {
+  const file = path.join(packetDir(slug), 'state-matrix.yaml');
+  return fs.existsSync(file) ? loadYaml(file) : null;
+}
+
+// The comparison with shipped screens: which scene pairs with which image, and
+// what the build says still differs.
+export function parityFindings(request) {
+  const failures = [];
+  if (
+    !isStructured(request) ||
+    !isBuilt(request) ||
+    request.stage_build !== 'complete'
+  ) {
+    return failures;
+  }
+  const states = matrix(request.slug);
+  const dir = prototypeDir(request);
+  const listed = (states?.scenes || []).filter((scene) => scene.id);
+  if (states && fs.existsSync(dir)) {
+    for (const id of sceneIds(dir)) {
+      if (!listed.some((scene) => scene.id === id)) {
+        failures.push(
+          `Scene ${id} is not listed under scenes: in state-matrix.yaml.`,
+        );
+      }
+    }
+  }
+  if (request.baseline_images !== 'present') {
+    return failures;
+  }
+  const frame = packetText(request.slug, 'frame.md') || '';
+  const known = mdTable(mdSection(frame, 'Baseline images')).map((row) =>
+    bare(row.image),
+  );
+  for (const scene of listed) {
+    if (scene.baseline && !known.includes(bare(scene.baseline))) {
+      failures.push(
+        `Scene ${scene.id} is paired with ${scene.baseline}, which is not in the frame's Baseline images table.`,
+      );
+    }
+  }
+  if (listed.length && !listed.some((scene) => scene.baseline)) {
+    failures.push(
+      'baseline_images is present and no scene in state-matrix.yaml is paired with a baseline image.',
+    );
+  }
+  const changed = packetText(request.slug, 'changed-from-shipped.md');
+  if (changed == null) {
+    failures.push(
+      'changed-from-shipped.md is missing. Build compares its captures with the baseline images and lists what differs.',
+    );
+  } else {
+    for (const row of mdTable(changed)) {
+      if (!bare(row['required by'])) {
+        failures.push(
+          `Changed from shipped: "${bare(row.difference)}" has no source sentence under Required by.`,
+        );
+      }
+    }
+  }
+  if (request.stage_handoff === 'complete') {
+    const name = request.tier === 'tweak' ? 'design-note.md' : 'handoff.md';
+    const artifact = packetText(request.slug, name) || '';
+    if (mdSection(artifact, 'Changed from shipped') == null) {
+      failures.push(`${name} has no ## Changed from shipped section.`);
     }
   }
   return failures;

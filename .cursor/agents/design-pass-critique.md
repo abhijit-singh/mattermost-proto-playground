@@ -1,6 +1,6 @@
 ---
 name: design-pass-critique
-description: Design Pass prototype critic. Scores one fresh sample of the 10-line rubric.
+description: Design Pass prototype critic. Scores one fresh sample of the prototype rubric.
 model: inherit
 ---
 
@@ -30,5 +30,7 @@ Read `../compass-design/skills/compass-toolkit/skills/compass-review/SKILL.md` a
 Write `design/<slug>/rounds/<n>/critique.sample-<k>.md` in the output format in `design/rubric.md`. Quote the anchor nearest the score.
 
 Open every image listed in `design/<slug>/screenshots/capture.json`. Add `## Images` to your sample with one line per image: `- <file>: what it shows, and anything wrong with it`. The merge rejects a sample that leaves an image out. If there is no `capture.json`, say so under `## Images`. Do not describe an image you did not open.
+
+The brief pairs each scene's captures with its baseline image. Open both and compare every region the change does not touch: shell, panels, headers, controls, emphasis, copy. Add `## Differences from shipped` with one line per difference, or `none`, or `no baseline` when the brief says `baseline_images: missing`. A difference listed in `design/baselines/known-compass-gaps.md` is reported as a known Compass gap and is not scored. Line 11 (Shipped parity) is scored only when the brief says `baseline_images: present`; otherwise leave its row out. Do not pass line 2 or line 11 from the code alone when an image pair exists.
 
 The script takes the median. A failing first sample is not confirmed by more samples.

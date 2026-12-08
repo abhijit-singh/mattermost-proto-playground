@@ -1,3 +1,8 @@
+# One row per scene in the prototype. baseline is the shipped image the scene is
+# compared with (a path under design/baselines/), or null when the screen is new.
+scenes:
+  - id: null
+    baseline: null
 states:
   - id: loading
     required: true

@@ -6,11 +6,11 @@ import {
   die,
   isBlank,
   loadRequest,
-  loadRubric,
   minutesSince,
   missingCritical,
   packetDir,
   parseScoreTable,
+  prototypeLines,
   saveRequest,
   scorePasses,
   selectPersonas,
@@ -211,7 +211,7 @@ function critiqueState(slug, request) {
   }
   const first = scorePasses(
     firstScores,
-    loadRubric().prototype.lines,
+    prototypeLines(request),
     request.risk_score || 0,
   );
   if (first.ok && critique.length < 3) {
