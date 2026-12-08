@@ -59,6 +59,46 @@ export function fixture({
   return { root, slug, dir, protoDir };
 }
 
+const FRAME_SECTIONS = {
+  'Baseline images': `| Screen | Image | Source | Date | Role and object |
+| --- | --- | --- | --- | --- |
+| Policy list | \`design/baselines/abac/policy-list.png\` | kickoff | 2026-12-08 | System admin, one policy |
+
+Kinds of object:
+
+| Kind | Image or sample |
+| --- | --- |
+| Policy with a deleted attribute | sample in the prototype data |`,
+  'Shipped behavior to keep': `| Screen | Interaction or string | Where |
+| --- | --- | --- |
+| Policy list | A row click opens the policy | policies.tsx:40 |`,
+};
+
+// A frame.md that passes every frame check; pass a section to replace or null to drop it.
+export function frameMd(overrides = {}) {
+  const sections = { ...FRAME_SECTIONS, ...overrides };
+  const body = Object.entries(sections)
+    .filter(([, text]) => text != null)
+    .map(([heading, text]) => `## ${heading}\n\n${text}\n`)
+    .join('\n');
+  return `# Frame\n\n## Problem\n\nAdmins cannot tell.\n\n${body}`;
+}
+
+// A packet whose frame stage is complete, with the baseline image on disk.
+export function framed({ request = {}, frame = {}, packet = {}, proto } = {}) {
+  const made = fixture({
+    request: {
+      stage_frame: 'complete',
+      baseline_images: 'present',
+      ...request,
+    },
+    packet: { 'frame.md': frameMd(frame), ...packet },
+    proto,
+  });
+  writeFiles(made.root, { 'design/baselines/abac/policy-list.png': 'png' });
+  return made;
+}
+
 export function addToPacket(made, files) {
   writeFiles(made.dir, files);
 }

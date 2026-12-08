@@ -1,10 +1,85 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import {
-  loadCapture,
   isStructured,
+  loadCapture,
+  mdSection,
+  mdTable,
+  packetDir,
   prototypeDir,
   prototypeHash,
+  readText,
+  repoRoot,
+  workRoot,
 } from './lib.mjs';
+
+function packetText(slug, name) {
+  const file = path.join(packetDir(slug), name);
+  return fs.existsSync(file) ? readText(file) : null;
+}
+
+function inCheckout(relative) {
+  return [workRoot, repoRoot].some((root) =>
+    fs.existsSync(path.join(root, relative)),
+  );
+}
+
+function bare(cell) {
+  return String(cell || '')
+    .replace(/`/g, '')
+    .trim();
+}
+
+// The frame tables a run on the current process version must fill.
+export function frameFindings(request) {
+  const failures = [];
+  if (!isStructured(request) || request.stage_frame !== 'complete') {
+    return failures;
+  }
+  const frame = packetText(request.slug, 'frame.md');
+  if (frame == null) {
+    return ['frame.md is missing.'];
+  }
+  failures.push(...baselineFailures(request, frame));
+  return failures;
+}
+
+function baselineFailures(request, frame) {
+  const failures = [];
+  const section = mdSection(frame, 'Baseline images');
+  if (section == null) {
+    return ['frame.md has no ## Baseline images section.'];
+  }
+  if (mdSection(frame, 'Shipped behavior to keep') == null) {
+    failures.push('frame.md has no ## Shipped behavior to keep section.');
+  }
+  if (request.baseline_images !== 'present') {
+    return failures;
+  }
+  const rows = mdTable(section);
+  if (!rows.length) {
+    failures.push(
+      'baseline_images is present and the Baseline images table has no row.',
+    );
+  }
+  for (const row of rows) {
+    const image = bare(row.image);
+    const label = bare(row.screen) || image;
+    if (!image.startsWith('design/baselines/')) {
+      failures.push(
+        `Baseline image for "${label}" is not under design/baselines/. Copy it into the shared set.`,
+      );
+    } else if (!inCheckout(image)) {
+      failures.push(`Baseline image ${image} does not exist.`);
+    }
+    for (const column of ['source', 'date', 'role and object']) {
+      if (!bare(row[column])) {
+        failures.push(`Baseline image for "${label}" has no ${column}.`);
+      }
+    }
+  }
+  return failures;
+}
 
 function reviewStageDone(request) {
   return request.tier === 'explore'

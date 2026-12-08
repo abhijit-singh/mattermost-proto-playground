@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderedFindings } from './packet-checks.mjs';
+import { frameFindings, renderedFindings } from './packet-checks.mjs';
 import { assertSkillsInSync } from './sync-skills.mjs';
 import { wordingHits } from './wording.mjs';
 import {
@@ -228,6 +228,8 @@ export function checkPacket(slug) {
       );
     }
   }
+
+  failures.push(...frameFindings(request));
 
   const rendered = renderedFindings(request);
   failures.push(...rendered.failures);

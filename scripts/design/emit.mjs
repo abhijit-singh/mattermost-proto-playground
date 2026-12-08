@@ -35,10 +35,22 @@ export function emitPacket(slug) {
   const designerText = designer
     ? `${designer.involve ? 'A designer should be involved' : 'A designer is not required'}. ${designer.reason} This is a recommendation, not a gate.`
     : 'No designer recommendation was recorded.';
+  const notices = [];
+  if (request.baseline_images === 'missing') {
+    notices.push(
+      '**Not compared with shipped screens.** No baseline image was found for the screens this change touches, so the Shipped parity rubric line was not scored. Attach screenshots of the shipped screens to compare.',
+    );
+  }
+  if (request.captures === 'unavailable') {
+    notices.push(
+      `**The rendered prototype was not captured.** ${request.captures_reason || ''} Reviewers scored from the code alone.`,
+    );
+  }
+  const top = notices.length ? `${notices.join('\n\n')}\n\n` : '';
   const approval = `Decider: ${request.decider}. The person who started this run is the decider and may assign the pull request to someone else.\n\n${designerText}\n`;
   writeText(
     path.join(dir, 'pr-body.md'),
-    `# ${request.title}\n\nTier: ${request.tier}\nSize: ${request.size}\nCompliance: ${request.compliance}\nChosen option: ${request.chosen_option || 'n/a'}\nChosen by: ${request.chosen_by || 'n/a'}\nRisk: ${request.risk_score} (${request.approval_required})\n\n## Approval\n\n${approval}\n## Needs confirmation\n\n${confirms || 'None.'}\n\nThis draft was not posted.\n`,
+    `# ${request.title}\n\n${top}Tier: ${request.tier}\nSize: ${request.size}\nCompliance: ${request.compliance}\nChosen option: ${request.chosen_option || 'n/a'}\nChosen by: ${request.chosen_by || 'n/a'}\nRisk: ${request.risk_score} (${request.approval_required})\n\n## Approval\n\n${approval}\n## Needs confirmation\n\n${confirms || 'None.'}\n\nThis draft was not posted.\n`,
   );
   writeText(
     path.join(dir, 'source-comment.md'),

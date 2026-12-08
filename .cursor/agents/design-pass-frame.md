@@ -23,10 +23,16 @@ Keep the outcome intake recorded. Do not replace it. Users and customer words ar
 
 A person is required only for an escalation, or when the outcome cannot be grounded in the source.
 
-Write `design/<slug>/frame.md` from `design/templates/frame.md`. Cover the problem, the outcome headline and measure, the users, what ships today with `path:line`, the baseline map, the Compass components in play, the assumptions, the risk flags, and open questions with recommended answers.
+Write `design/<slug>/frame.md` from `design/templates/frame.md`. Keep every heading in the template. Cover the problem, the outcome headline and measure, the users, what ships today with `path:line`, the baseline map, the baseline images, the shipped behavior to keep, the Compass components in play, the assumptions, the risk flags, and open questions with recommended answers.
 
 Keep any outcome, users, customer words, or decider already copied from the source. Do not replace them.
 
-Complete the stage with `--set prototype=scenes` or `--set prototype=none`, and `--set risk_flags=` using only keys from `design/risk.yaml`.
+Baseline images. Fill `## Baseline images` with one row per screen the change touches: the image, where it came from, its date, and the role and object it shows (for example a channel admin on a private channel with a membership policy). The image shows the state the feature is for, not the nearest screen you could find. Look in this order, as `design/baselines/README.md` describes: `design/baselines/<surface>/`, then screenshots attached at kickoff, then a test server login. Copy an image from kickoff or a test server into `design/baselines/<surface>/` and add its row to that folder's `index.md`. In autopilot, use a test server only when the login is already in place. Do not wait for one. List the kinds of object the change behaves differently for (public, private and policy channels, for example), with an image or a sample for each, so no kind goes undrawn.
+
+When none of the three sources has a screen, you may read an existing playground prototype of it or the Compass layout specimen, for structure only. Say so in the table, and complete the stage with `--set baseline_images=missing`. Otherwise complete with `--set baseline_images=present`.
+
+Fill `## Shipped behavior to keep`: the interactions on the touched screens (a row click opens the policy) and the validation and error strings their forms have today, each with `path:line` or its `en.json` key.
+
+Complete the stage with `--set prototype=scenes` or `--set prototype=none`, `--set baseline_images=present` or `--set baseline_images=missing`, and `--set risk_flags=` using only keys from `design/risk.yaml`.
 
 Use the `design-pass-lookup` subagent for read-only questions. This stage does not build.

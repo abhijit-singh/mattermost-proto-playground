@@ -530,10 +530,16 @@ export function mdSection(markdown, heading) {
 
 // Rows of the first Markdown table in the text, keyed by lower-case header.
 export function mdTable(text) {
-  const lines = String(text || '')
+  const all = String(text || '')
     .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line.startsWith('|'));
+    .map((line) => line.trim());
+  const start = all.findIndex((line) => line.startsWith('|'));
+  if (start === -1) {
+    return [];
+  }
+  const rest = all.slice(start);
+  const end = rest.findIndex((line) => !line.startsWith('|'));
+  const lines = end === -1 ? rest : rest.slice(0, end);
   if (lines.length < 2) {
     return [];
   }

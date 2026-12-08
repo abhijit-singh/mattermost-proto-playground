@@ -7,6 +7,7 @@ import {
   appendLog,
   die,
   isDraft,
+  isStructured,
   loadRequest,
   loadYaml,
   packetDir,
@@ -160,6 +161,16 @@ function main() {
     ) {
       die(
         'complete frame requires --set prototype=scenes or --set prototype=none.',
+      );
+    }
+    if (
+      stage === 'frame' &&
+      isStructured(request) &&
+      request.baseline_images !== 'present' &&
+      request.baseline_images !== 'missing'
+    ) {
+      die(
+        'complete frame requires --set baseline_images=present or --set baseline_images=missing.',
       );
     }
     if (stage === 'frame' || stage === 'handoff') {

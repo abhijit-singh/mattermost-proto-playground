@@ -19,7 +19,6 @@ Open items found while building the pass. Each one is something no one has confi
 | R1  | Confluence and Jira search outside Cursor | Figma discovery uses the Atlassian MCP. A CI or GitHub Action run has no MCP. Decide how those runs search, or have them record "not searched". | Eng              |
 | R2  | Figma account for runs                    | A found link may be in a file the runner cannot open; it is recorded as "link only (no access)". Confirm which account runs use.                | Design ops       |
 | R3  | "Last 2–3 releases"                       | Approximated as six months of `git log` on the base screens. Confirm the release cadence, or switch to release tags.                            | Eng              |
-| R4  | Current images for the baseline map       | There is no store of shipped-product screenshots, so "none found" will be common. Pick a source (docs images, a test server capture).           | Design           |
 
 ## Rubric and process
 
@@ -36,6 +35,8 @@ Open items found while building the pass. Each one is something no one has confi
 - After the last explore round, an unused back-edge to research or frame that the critics vote for is taken once, then one more explore round runs (2026-11-05).
 - The after-flow is evidence for options lines 1 and 2, not a scoring rule; `design:check` requires one per option (2026-11-05).
 - Stage skills name the model: Grok 4.7 High for frame, explore, and build; Sonnet 5.5 for research, both critiques, persona, verify, handoff, and lookups. The orchestrator is the cloud agent's selected model. No shell model ids (2026-11-20).
+
+- R4, current images for the baseline map: shipped screenshots live in `design/baselines/<surface>/`. The frame reads that folder first, then screenshots attached at kickoff, then a test server login, and adds what it finds to the folder. With no image, the run records `baseline_images: missing` and the pull request says it was not compared with shipped screens (2026-12-08).
 
 ## Decided, not doing
 
