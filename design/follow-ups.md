@@ -24,10 +24,11 @@ Open items found while building the pass. Each one is something no one has confi
 
 ## Rubric and process
 
-| #   | Item                                                                                                                                                                                                               | Status     |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
-| P2  | Rubric resources to keep learning from (a golden set from old specs, PRs and design review comments)                                                                                                               | To discuss |
-| P3  | Re-score the 9 critique and 3 verify samples from `shared-with-panel` on the mid class and compare with the recorded scores; any line that drifts by more than 1 point needs its anchor fixed or stays on frontier | Later      |
+| #   | Item                                                                                                                                                                                                                                                    | Status     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| P2  | Rubric resources to keep learning from (a golden set from old specs, PRs and design review comments)                                                                                                                                                    | To discuss |
+| P3  | Re-score the 9 critique and 3 verify samples from `shared-with-panel` on the mid class and compare with the recorded scores; any line that drifts by more than 1 point needs its anchor fixed or stays on frontier                                      | Later      |
+| P4  | Past-PR learnings 1 to 3, 6 to 11, 13 to 16, 19 and 20 are in the frame tables, the state matrix and the last table of `standing-rules.md`. Abhijit has not filtered them. Each is its own commit, so one can be dropped. Learnings 22 to 37 are not in | To filter  |
 
 ## Decided
 
