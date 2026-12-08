@@ -1,12 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  arguedExceptions,
-  isUnconfirmed,
-  loadClaims,
-  manifestRows,
-  packetText,
-} from './frame.mjs';
+import { checkpointSections } from './checkpoint.mjs';
+import { manifestRows, packetText } from './frame.mjs';
 import {
   challenges,
   findingsFiles,
@@ -89,40 +84,8 @@ export function emitPacket(slug) {
   const designerText = designer
     ? `${designer.involve ? 'A designer should be involved' : 'A designer is not required'}. ${designer.reason} This is a recommendation, not a gate.`
     : 'No designer recommendation was recorded.';
-  const notices = [];
-  if (request.baseline_images === 'missing') {
-    notices.push(
-      '**Not compared with shipped screens.** No baseline image was found for the screens this change touches, so the Shipped parity rubric line was not scored. Attach screenshots of the shipped screens to compare.',
-    );
-  }
-  if (request.captures === 'unavailable') {
-    notices.push(
-      `**The rendered prototype was not captured.** ${request.captures_reason || ''} Reviewers scored from the code alone.`,
-    );
-  }
+  const notices = checkpointSections(slug, request);
   const manifest = manifestRows(packetText(slug, 'frame.md') || '');
-  const exceptions = arguedExceptions(manifest);
-  if (exceptions.length) {
-    notices.push(
-      `## Beyond the source\n\nThe source does not ask for these. Each is in the prototype on the ground given. Strike any you do not want.\n\n${exceptions
-        .map(
-          (row) =>
-            `- ${row.id} ${row.surface}, ${row.element}: ${row.change}. Ground: ${row.ground.raw}. Cost: ${row.cost}.`,
-        )
-        .join('\n')}`,
-    );
-  }
-  const unconfirmed = loadClaims(slug).filter(isUnconfirmed);
-  if (unconfirmed.length) {
-    notices.push(
-      `## Not confirmed\n\nThe run could not confirm these statements about how the product behaves. Nothing in the design rests on them. Please say whether each is right.\n\n${unconfirmed
-        .map(
-          (claim) =>
-            `- ${claim.id}: ${claim.claim} (${claim.evidence}${claim.where ? `: ${claim.where}` : ''})`,
-        )
-        .join('\n')}`,
-    );
-  }
   const open = openFindings(slug, request);
   if (open.look.length) {
     notices.push(
@@ -159,11 +122,13 @@ export function emitPacket(slug) {
         )
         .join('\n')}\n\n`
     : '';
+  const person = request.assignee || request.decider;
+  const assign = `Assign to: ${person}. If this pull request has no assignee, ${person} takes it.`;
   const top = notices.length ? `${notices.join('\n\n')}\n\n` : '';
   const approval = `Decider: ${request.decider}. The person who started this run is the decider and may assign the pull request to someone else.\n\n${designerText}\n`;
   writeText(
     path.join(dir, 'pr-body.md'),
-    `# ${request.title}\n\n${top}Tier: ${request.tier}\nSize: ${request.size}\nCompliance: ${request.compliance}\nChosen option: ${request.chosen_option || 'n/a'}\nChosen by: ${request.chosen_by || 'n/a'}\nRisk: ${request.risk_score} (${request.approval_required})\n\n${followUps}${challengeText}## Approval\n\n${approval}\n## Needs confirmation\n\n${confirms || 'None.'}\n\nThis draft was not posted.\n`,
+    `# ${request.title}\n\n${assign}\n\n${top}Tier: ${request.tier}\nSize: ${request.size}\nCompliance: ${request.compliance}\nChosen option: ${request.chosen_option || 'n/a'}\nChosen by: ${request.chosen_by || 'n/a'}\nRisk: ${request.risk_score} (${request.approval_required})\n\n${followUps}${challengeText}## Approval\n\n${approval}\n## Needs confirmation\n\n${confirms || 'None.'}\n\nThis draft was not posted.\n`,
   );
   writeText(
     path.join(dir, 'source-comment.md'),

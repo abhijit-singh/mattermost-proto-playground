@@ -90,4 +90,10 @@ Each assumption has a `Test:` line that ends with `(run)` or `(not run)`.
 
 ## Risk
 
+## Missing inputs
+
+Anything the run needed and did not have: a document the source says it is based on, a screenshot, a login. One line each, with what was used in its place. Write `None.` when nothing is missing.
+
 ## Open questions
+
+Each question has the answer you recommend and that the run goes with. A run in autopilot does not wait for the answer.

@@ -89,6 +89,7 @@ test('a packet from the earlier process version is not held to the new frame', (
       'Baseline images': null,
       'Shipped behavior to keep': null,
       Decided: null,
+      'Missing inputs': null,
       Claims: null,
       'Change manifest': null,
       'Proposed controls': null,

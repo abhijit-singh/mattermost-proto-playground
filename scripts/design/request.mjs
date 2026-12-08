@@ -111,6 +111,10 @@ export function buildRequest({ ref, text, flags }) {
     users: null,
     customer_words: null,
     decider: flags.starter || null,
+    assignee: flags.assignee || null,
+    kickoff_baselines: flags.baselines || [],
+    kickoff_keep: flags.keep || [],
+    kickoff_documents: flags.documents || [],
     lighthouse_name: asText(meta.lighthouse_name),
     verified: asText(meta.verified),
     needs_confirmation: [],
@@ -211,7 +215,7 @@ export function buildRequest({ ref, text, flags }) {
 }
 
 function parseFlags(argv) {
-  const flags = { set: [] };
+  const flags = { set: [], baselines: [], keep: [], documents: [] };
   const positionals = [];
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -234,6 +238,14 @@ function parseFlags(argv) {
       flags.sourceFile = argv[++i];
     } else if (arg === '--proposal') {
       flags.proposalPath = argv[++i];
+    } else if (arg === '--baseline') {
+      flags.baselines.push(argv[++i]);
+    } else if (arg === '--keep') {
+      flags.keep.push(argv[++i]);
+    } else if (arg === '--doc') {
+      flags.documents.push(argv[++i]);
+    } else if (arg === '--assign') {
+      flags.assignee = argv[++i];
     } else if (!arg.startsWith('--')) {
       positionals.push(arg);
     } else {
@@ -249,7 +261,7 @@ function main() {
   const ref = positionals[0];
   if (!ref) {
     die(
-      'usage: npm run design:request -- <source> [--gated|--autopilot] [--tier X] [--size X] [--compliance on|off]',
+      'usage: npm run design:request -- <source> [--gated|--autopilot] [--tier X] [--size X] [--compliance on|off] [--baseline <screenshot or folder>]... [--keep "<what must not change>"]... [--doc <path or url>]... [--assign "<person>"]',
     );
   }
   flags.starter = runStarter();

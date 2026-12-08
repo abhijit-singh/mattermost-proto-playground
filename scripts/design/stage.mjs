@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeCheckpoint } from './checkpoint.mjs';
 import {
   CRITICAL_FIELDS,
   DRAFTABLE_FIELDS,
@@ -210,6 +211,9 @@ function main() {
     request[key] = 'complete';
     saveRequest(slug, request);
     appendLog(slug, `${stage} complete`, sets.join('\n') || 'status: complete');
+    if (stage === 'frame' && isStructured(request)) {
+      writeCheckpoint(slug);
+    }
     printResult({ slug, command: 'complete', stage });
     return;
   }

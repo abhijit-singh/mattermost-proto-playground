@@ -32,6 +32,8 @@ A statement about how the product behaves carries one of four tags. `seen`: on a
 
 Read `design/decisions/` and the frame's `## Decided` section. When you find a recorded decision the frame missed, in a Seed, a ticket comment or an earlier pull request, write it under `## Prior decisions` with its link and say the frame's Decided section needs it.
 
+Look for the documents the frame lists under `## Missing inputs`. If you find one, read it and say so under `## Prior decisions`. If you do not, leave the line as it is: the pull request names it at the top.
+
 You do not widen the scope. When you find something the change manifest does not list (a compliance point, a shipped bug, a neighbouring gap), write it under `## Scope notes` as `adjacent`. It becomes a follow-up, not a scene. Say it needs a manifest row only when a control cannot be met on a surface the manifest already has.
 
 You may mark the frame invalid once with `--set frame_invalid=true`. A second invalidation escalates. The script counts it.

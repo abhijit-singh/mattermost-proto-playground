@@ -92,6 +92,7 @@ Kinds of object:
 | --- | --- | --- | --- | --- | --- | --- |
 | M1 | Policy list | Policy row | Warning icon with a tooltip | "Highlight it in the policy" | source | |
 | M2 | Policy editor | Rule row | Notice above the rules | "Highlight it in the policy" | source | |`,
+  'Missing inputs': 'None.',
   'Proposed controls': `| Control | Manifest | Nearest existing | Candidates | Pick | Why |
 | --- | --- | --- | --- | --- | --- |
 | Deleted attribute marker | M1 | Status icons in the list, policies.tsx:88 | icon with a tooltip; tag; row notice | icon with a tooltip | Lightest signal an admin will notice in a list |`,

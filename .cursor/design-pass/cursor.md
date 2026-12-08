@@ -8,6 +8,8 @@ Fetch `origin` before any design step. A clean checkout that is behind `origin/<
 
 The triage agent decides the tier from the whole source and writes `design/<slug>/triage.json`. The script checks that file. It does not decide the tier from keywords. The person who started the run is the decider, is not read from the ticket, and may assign the pull request to someone else. A designer recommendation is not a gate.
 
+A kickoff may give three optional inputs: screenshots of the screens as shipped, anything that must not change, and the documents the source is based on. Pass them to `design:request` with `--baseline`, `--keep` and `--doc`. Do not ask for them. In autopilot, never wait for a person: build the narrowest answer and put the questions at the top of the pull request. When the frame completes, show the person `design/<slug>/checkpoint.md` and continue.
+
 Scripts decide the next step, the median score, the round count, and the checks. You design. A person approves the pull request.
 
 ## Write targets and research clones
@@ -28,6 +30,7 @@ Scripts decide the next step, the median score, the round count, and the checks.
 - Build with `compass-build`. Review the prototype with `compass-review`. That review does not replace the rubric or `design:check`.
 - Do not run `compass-migrate` or `prototype-to-production`.
 - Emit writes drafts in the packet and does not post them. Open one playground pull request only when this tier built a prototype.
+- Use `emit/pr-body.md` as the pull request description, unchanged. It opens with the questions for the person. Assign the pull request to the person its first line names. If your tools cannot set an assignee, leave that line first and say so in your last message.
 - Stop at 90 minutes, or if you cannot finish within 50 USD. Both are escalations.
 - End with exactly one stop line and no text after it:
 

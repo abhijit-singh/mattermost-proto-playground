@@ -49,6 +49,16 @@ export function frameFindings(request) {
   failures.push(...controlFailures(frame));
   failures.push(...claimFailures(request, frame));
   failures.push(...decidedFailures(frame));
+  if (mdSection(frame, 'Missing inputs') == null) {
+    failures.push('frame.md has no ## Missing inputs section.');
+  }
+  for (const kept of request.kickoff_keep || []) {
+    if (!(mdSection(frame, 'Decided') || '').includes(kept)) {
+      failures.push(
+        `The kickoff said this must not change, and the frame's Decided section does not carry it: "${kept}".`,
+      );
+    }
+  }
   return failures;
 }
 

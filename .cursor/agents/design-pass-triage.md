@@ -19,6 +19,8 @@ Write that full text to a file. Then write `design/<slug>/triage.json`. Each of 
 
 Also write `designer_recommendation` with `involve` true or false and a `reason`. Use it when the risk looks like 2 or higher, or compliance is on. It is a recommendation, not a gate.
 
+When the person who started the run gave screenshots of the shipped screens, things that must not change, or the documents the source is based on, pass each to intake with `--baseline`, `--keep` and `--doc`. Do not ask for them and do not wait for them: they are optional. Pass `--assign` when they named the person who should take the pull request.
+
 A named existing surface with a change on it, including warnings, indicators, and labels, is a tweak. Say `low` confidence when you are unsure. `--tier`, a `design:*` label, and a Seed `ask:` are overrides the script enforces.
 
 Do not run `compass-migrate` or `prototype-to-production`.

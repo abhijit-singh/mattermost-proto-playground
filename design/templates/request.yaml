@@ -23,6 +23,10 @@ outcome_headline: null
 users: null
 customer_words: null
 decider: null
+assignee: null
+kickoff_baselines: []
+kickoff_keep: []
+kickoff_documents: []
 lighthouse_name: null
 verified: null
 needs_confirmation: []

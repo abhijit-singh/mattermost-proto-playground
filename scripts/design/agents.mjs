@@ -79,6 +79,10 @@ Baseline images. Fill \`## Baseline images\` with one row per screen the change 
 
 When none of the three sources has a screen, you may read an existing playground prototype of it or the Compass layout specimen, for structure only. Say so in the table, and complete the stage with \`--set baseline_images=missing\`. Otherwise complete with \`--set baseline_images=present\`.
 
+Kickoff inputs. \`request.yaml\` may carry three lists the person gave when they started the run. \`kickoff_baselines\`: screenshots of the screens as shipped; these are the second baseline source below. \`kickoff_keep\`: things that must not change; copy each, word for word, into \`## Decided\` with \`kickoff\` as where it is from. \`kickoff_documents\`: documents the source is based on; read each. Under \`## Missing inputs\`, name every document the source says it is based on that you could not open, and anything else the run needed and did not have, with what you used in its place. Do not guess at the content of a document you could not open.
+
+Open questions. Each question under \`## Open questions\` has the answer you recommend, and the run goes with it. In autopilot the run never waits for an answer: design the narrowest reading and ask. When you complete the stage the script writes \`design/<slug>/checkpoint.md\` from the frame: the questions, what is missing, the change manifest and the proposed controls. The pull request opens with the same text.
+
 Decided. Read the files in \`design/decisions/\` for the product area. Copy each rule that applies into \`## Decided\`, with its id and file. Add decisions the source records and anything the kickoff says must not change. Do not design against a decided rule: if a rule prevents a case, the case is not drawn. If you think a rule is wrong for this change, ask under \`## Open questions\`. Write \`None:\` and why when nothing applies.
 
 Claims. Fill \`## Claims\` with every statement about how the product behaves that the frame relies on. ${claimTags} An unconfirmed claim cannot raise a severity or a treatment, add a surface, a state or a string, or appear in copy as fact. Do not cite one as the reason for a manifest row or a pick; \`design:check\` fails if you do. It goes to the top of the pull request as a question, with what was read and where. Under \`## Assumptions\`, end each \`Test:\` line with \`(run)\` or \`(not run)\`.
@@ -107,6 +111,8 @@ Check the frame's \`## Proposed controls\` against what you find: a shipped prec
 ${claimTags} When you add or correct a statement about product behavior, write it in \`## Claims\` with an \`RC\` id and its tag. If you can confirm one of the frame's unconfirmed claims, say so there with the evidence. Do not restate a \`read\` or \`assumed\` claim as fact.
 
 Read \`design/decisions/\` and the frame's \`## Decided\` section. When you find a recorded decision the frame missed, in a Seed, a ticket comment or an earlier pull request, write it under \`## Prior decisions\` with its link and say the frame's Decided section needs it.
+
+Look for the documents the frame lists under \`## Missing inputs\`. If you find one, read it and say so under \`## Prior decisions\`. If you do not, leave the line as it is: the pull request names it at the top.
 
 You do not widen the scope. When you find something the change manifest does not list (a compliance point, a shipped bug, a neighbouring gap), write it under \`## Scope notes\` as \`adjacent\`. It becomes a follow-up, not a scene. Say it needs a manifest row only when a control cannot be met on a surface the manifest already has.
 
@@ -236,6 +242,8 @@ Read the whole source before you write. A Jira key is read with the Atlassian co
 Write that full text to a file. Then write \`design/<slug>/triage.json\`. Each of tier, size, compliance, and outcome_headline has a value, a confidence (\`high\`, \`medium\`, or \`low\`), and at least one evidence quote copied word for word from the source. users and customer_words use the same shape, and their value is null when the source does not contain them. Do not invent a customer quote. Do not put a decider in this file. The script sets the decider to the person who started the run.
 
 Also write \`designer_recommendation\` with \`involve\` true or false and a \`reason\`. Use it when the risk looks like 2 or higher, or compliance is on. It is a recommendation, not a gate.
+
+When the person who started the run gave screenshots of the shipped screens, things that must not change, or the documents the source is based on, pass each to intake with \`--baseline\`, \`--keep\` and \`--doc\`. Do not ask for them and do not wait for them: they are optional. Pass \`--assign\` when they named the person who should take the pull request.
 
 A named existing surface with a change on it, including warnings, indicators, and labels, is a tweak. Say \`low\` confidence when you are unsure. \`--tier\`, a \`design:*\` label, and a Seed \`ask:\` are overrides the script enforces.
 

@@ -53,6 +53,10 @@ Tier sets the stages. **Size** (`small | large`, `scripts/design/size.rules.json
 
 **Mode.** `autopilot` (issues, PRs, Jira by default): no stage waits for a person before the PR; the frame drafts missing human-only fields as `[AI DRAFT]` and the option gate copies the merged recommendation with `chosen_by: autopilot`; every such field is listed under `needs_confirmation`. `gated` (briefs and Seeds by default): the frame stops on `GAP` fields and the option gate waits for a person. In both modes, when only one option is eligible the gate is skipped (`chosen_by: sole-eligible`, listed under `needs_confirmation`). Flip with `--gated` / `--autopilot`, a `design:gated` label, or `gates.*` in `request.yaml`. The PR approval is always a person.
 
+**Kickoff inputs.** Three optional inputs make the first output better, and none is required: screenshots of the screens as shipped (`--baseline`), anything that must not change (`--keep`), and the documents the source says it is based on (`--doc`). Intake records them in `request.yaml`. The frame uses the screenshots as baseline images, copies each `--keep` line into its Decided section (`design:check` fails if one is dropped), and names any document it could not open under "Missing inputs".
+
+**Checkpoint.** When the frame completes, `stage.mjs` writes `design/<slug>/checkpoint.md`: the questions with the answer the run went with, what is beyond the source, what is not confirmed, what is missing, the change manifest and the proposed controls. In autopilot the run never waits on it. It builds the narrowest answer. In gated mode the run still stops at its gates. The pull request body opens with the same sections, after one line naming the person to assign it to (`--assign`, or the person who started the run). An agent may be the recorded decider. The pull request is still assigned to a person.
+
 **Models.** Every AI stage runs as its own subagent, `design-pass-<stage>`, defined in `.cursor/agents/` and `.claude/agents/`. Those files are generated from `scripts/design/models.json` by `npm run design:sync-skills`, and `design:check` fails when they drift.
 
 | Class    | Stages                                                         | Why                                                                                                                                                |
@@ -71,6 +75,8 @@ Start the agent from this repo's root, so the run loads only this repo's instruc
 ```sh
 npm run design:triage -- <source>                   # preview only. Seed YAML path | github.com/mattermost/mattermost issue or PR URL | JIRA-123 | brief.md
 npm run design:request -- <source> [--gated|--autopilot] [--tier X] [--size X] [--compliance on|off]   # intake: runs triage, writes design/<slug>/{request.yaml,source.json,log.md}
+#   optional kickoff inputs: --baseline <screenshot or folder>  --keep "<what must not change>"  --doc <path or url>  --assign "<person>"   (each may repeat, except --assign)
+node scripts/design/checkpoint.mjs <slug>          # rewrites and prints design/<slug>/checkpoint.md; stage.mjs writes it when the frame completes
 npm run design:next -- <slug>                       # or /design-pass <slug>: the one thing to run next
 /design-pass <slug>                                 # runs the next step: scripts in this chat, AI stages in their design-pass-<stage> subagent
 node scripts/design/loop.mjs <slug> merge-critique-options | merge-critique | merge-persona | merge-verify
