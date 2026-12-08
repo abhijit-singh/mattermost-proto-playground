@@ -363,6 +363,14 @@ function baselineFailures(request, frame) {
   if (mdSection(frame, 'Shipped behavior to keep') == null) {
     failures.push('frame.md has no ## Shipped behavior to keep section.');
   }
+  for (const row of frameTable(frame, 'Shipped behavior to keep')) {
+    const fate = bare(row.fate);
+    if (!/^(kept$|(moved|dropped):\s*\S)/i.test(fate)) {
+      failures.push(
+        `Shipped behavior to keep: "${bare(row['interaction or string'])}" needs a Fate: kept, "moved: <where to>" or "dropped: <why>".`,
+      );
+    }
+  }
   if (request.baseline_images !== 'present') {
     return failures;
   }

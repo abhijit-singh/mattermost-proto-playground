@@ -33,10 +33,12 @@ Kinds of object the change behaves differently for (for example public, private 
 
 ## Shipped behavior to keep
 
-Interactions on the touched screens, and the validation and error strings their forms have today.
+Interactions on the touched screens, and the validation and error strings their forms have today. When the change replaces or restructures a surface, list everything on it: each control, setting, affordance and visual cue that means something, including options a plugin sets.
 
-| Screen | Interaction or string | Where |
-| ------ | --------------------- | ----- |
+| Screen | Interaction or string | Where | Fate |
+| ------ | --------------------- | ----- | ---- |
+
+- **Fate** is `kept`, `moved: <where to>` or `dropped: <why>`. A `dropped` row opens the pull request as a question. Nothing shipped is removed silently.
 
 ## Decided
 
@@ -81,6 +83,7 @@ One row for each control, message or screen that the source, the ticket or this 
 - **Candidates** are two or three, separated by `;`. One of them joins the existing group.
 - **Pick** is the lightest candidate a user will notice at the point of the decision. A heavier one needs a next step the screen can offer in place.
 - **Why** is one line. For a setting, it also says what turning it off does to anything saved under it.
+- When the pick reuses a component or a rule on a new surface or for a wider audience, **Why** also lists what it brings with it and says each still holds here: who it assumes may edit or see, what it locks, what it protects against (for example blocked images), and what its settings mean.
 
 ## Compass components
 

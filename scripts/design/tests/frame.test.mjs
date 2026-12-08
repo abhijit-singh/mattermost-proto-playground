@@ -127,3 +127,32 @@ test('the research skill ships its compliance guide', () => {
   );
   assert.match(guide, /State the requirement, not a widget/);
 });
+
+test('every shipped item has a fate, and a dropped one opens the pull request', () => {
+  const head =
+    '| Screen | Interaction or string | Where | Fate |\n| --- | --- | --- | --- |\n';
+  const silent = framed({
+    frame: {
+      'Shipped behavior to keep': `${head}| Settings | Line numbers toggle | settings.tsx:12 | |\n| Settings | Wrap toggle | settings.tsx:20 | dropped |`,
+    },
+  });
+  const failed = check(silent);
+  assert.equal(failed.status, 1);
+  assert.match(failed.out, /"Line numbers toggle" needs a Fate/);
+  assert.match(failed.out, /"Wrap toggle" needs a Fate/);
+
+  const asked = framed({
+    frame: {
+      'Shipped behavior to keep': `${head}| Settings | Line numbers toggle | settings.tsx:12 | dropped: the new viewer always shows them |\n| Settings | Wrap toggle | settings.tsx:20 | moved: the viewer toolbar |`,
+    },
+  });
+  assert.equal(check(asked).status, 0);
+  run('checkpoint.mjs', [asked.slug], asked.root);
+  const checkpoint = read(asked.dir, 'checkpoint.md');
+  assert.match(checkpoint, /## Removed from the shipped screen/);
+  assert.match(
+    checkpoint,
+    /Settings: Line numbers toggle \(dropped: the new viewer always shows them\)/,
+  );
+  assert.doesNotMatch(checkpoint, /Wrap toggle/);
+});

@@ -79,9 +79,9 @@ Kinds of object:
 | Kind | Image or sample |
 | --- | --- |
 | Policy with a deleted attribute | sample in the prototype data |`,
-  'Shipped behavior to keep': `| Screen | Interaction or string | Where |
-| --- | --- | --- |
-| Policy list | A row click opens the policy | policies.tsx:40 |`,
+  'Shipped behavior to keep': `| Screen | Interaction or string | Where | Fate |
+| --- | --- | --- | --- |
+| Policy list | A row click opens the policy | policies.tsx:40 | kept |`,
   Decided: `| Rule | From |
 | --- | --- |
 | AP3 The delete confirmation stays as shipped | design/decisions/access-policies.md |`,

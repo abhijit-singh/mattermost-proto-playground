@@ -54,6 +54,19 @@ export function checkpointSections(slug, request) {
         .join('\n')}`,
     );
   }
+  const dropped = frameTable(frame, 'Shipped behavior to keep').filter((row) =>
+    /^dropped/i.test(bare(row.fate)),
+  );
+  if (dropped.length) {
+    sections.push(
+      `## Removed from the shipped screen\n\nThe change takes these away. Say if any must stay.\n\n${dropped
+        .map(
+          (row) =>
+            `- ${bare(row.screen)}: ${bare(row['interaction or string'])} (${bare(row.fate)})`,
+        )
+        .join('\n')}`,
+    );
+  }
   const unconfirmed = loadClaims(slug).filter(isUnconfirmed);
   if (unconfirmed.length) {
     sections.push(
