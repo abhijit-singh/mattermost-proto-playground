@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  compassFindings,
   findingsFindings,
   frameFindings,
   parityFindings,
@@ -239,6 +240,9 @@ export function checkPacket(slug) {
   failures.push(...parityFindings(request));
   failures.push(...scopeFindings(request));
   failures.push(...findingsFindings(request).failures);
+  const compass = compassFindings(request);
+  failures.push(...compass.failures);
+  warnings.push(...compass.warnings);
 
   const rendered = renderedFindings(request);
   failures.push(...rendered.failures);

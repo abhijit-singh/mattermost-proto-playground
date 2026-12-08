@@ -79,22 +79,23 @@ Sidebar rows use `ChannelSidebarItem` with `leadingVisual` (`'public'` \| `'priv
 
 ### Common `@mattermost/compass-proto` components
 
-| Use for                          | Export                                                        | Import                      |
-| -------------------------------- | ------------------------------------------------------------- | --------------------------- |
-| Desktop channel layout           | `ChannelShell`                                                | `@mattermost/compass-proto` |
-| Team sidebar                     | `TeamSidebar`                                                 | `@mattermost/compass-proto` |
-| Desktop sidebar                  | `ChannelsSidebar`                                             | `@mattermost/compass-proto` |
-| Global header                    | `GlobalHeader`                                                | `@mattermost/compass-proto` |
-| Admin console sidebar            | `AdminConsoleSidebar`                                         | `@mattermost/compass-proto` |
-| Hardcoded menu recipes           | `PlusMenu`, `HelpMenu`, `ChannelMenu`, `TeamMenu`, …          | `@mattermost/compass-proto` |
-| Default sidebar fixture          | `buildDefaultChannelsSidebarModel`                            | `@mattermost/compass-proto` |
-| Mobile home                      | `MobileHome`                                                  | `@mattermost/compass-proto` |
-| Mobile tab bar                   | `MobileTabBar`                                                | `@mattermost/compass-proto` |
-| Mobile modal                     | `MobileModal`                                                 | `@mattermost/compass-proto` |
-| Mobile message                   | `MobileMessage`                                               | `@mattermost/compass-proto` |
-| Mobile search                    | `MobileSearch`                                                | `@mattermost/compass-proto` |
-| Mobile composer / nav / menu row | `MobileMessageInput`, `MobileNavigationBar`, `MobileMenuItem` | `@mattermost/compass-proto` |
-| Call widget / popout             | `CallWidget`, `CallPopout`                                    | `@mattermost/compass-proto` |
+| Use for                          | Export                                                        | Import                                                    |
+| -------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------- |
+| Desktop channel layout           | `ChannelShell`                                                | `@mattermost/compass-proto`                               |
+| Team sidebar                     | `TeamSidebar`                                                 | `@mattermost/compass-proto`                               |
+| Desktop sidebar                  | `ChannelsSidebar`                                             | `@mattermost/compass-proto`                               |
+| Global header                    | `GlobalHeader`                                                | `@mattermost/compass-proto`                               |
+| Admin console sidebar            | `AdminConsoleSidebar`                                         | `@mattermost/compass-proto`                               |
+| System Console page (whole)      | the `admin-console` layout: compose as its specimen does      | `../compass-design/src/guidelines/layouts/admin-console/` |
+| Hardcoded menu recipes           | `PlusMenu`, `HelpMenu`, `ChannelMenu`, `TeamMenu`, …          | `@mattermost/compass-proto`                               |
+| Default sidebar fixture          | `buildDefaultChannelsSidebarModel`                            | `@mattermost/compass-proto`                               |
+| Mobile home                      | `MobileHome`                                                  | `@mattermost/compass-proto`                               |
+| Mobile tab bar                   | `MobileTabBar`                                                | `@mattermost/compass-proto`                               |
+| Mobile modal                     | `MobileModal`                                                 | `@mattermost/compass-proto`                               |
+| Mobile message                   | `MobileMessage`                                               | `@mattermost/compass-proto`                               |
+| Mobile search                    | `MobileSearch`                                                | `@mattermost/compass-proto`                               |
+| Mobile composer / nav / menu row | `MobileMessageInput`, `MobileNavigationBar`, `MobileMenuItem` | `@mattermost/compass-proto`                               |
+| Call widget / popout             | `CallWidget`, `CallPopout`                                    | `@mattermost/compass-proto`                               |
 
 ```tsx
 import { ChannelShell, MobileModal } from '@mattermost/compass-proto';
@@ -128,6 +129,8 @@ grep -i "MobileModal" node_modules/@mattermost/compass-proto/dist/index.d.ts
    - `../compass-design/src/guidelines/components/<slug>/<slug>.guideline.mdx`
    - `../compass-design/src/guidelines/patterns/<slug>/<slug>.guideline.mdx`
    - Docs: `https://mattermost.github.io/compass-design/`
+
+**Layouts before a frame of your own.** A whole screen (System Console, a channel, a thread, a mobile tab) has a layout specimen under `../compass-design/src/guidelines/layouts/<slug>/`. It shows how the parts in the tables above go together: sidebar groups, header, panels, footer, spacing. Compose the screen the way the specimen does before you write a local `*Frame` or `*Shell`. If no layout fits, the file's `// why no Compass fits` comment lists where you looked, including that folder and `../compass-design/packages/compass-proto`.
 
 Orchestration hooks in this repo live in `src/hooks/` (`useExitAnimation`, `useOutsideClose`). Prefer those over importing the same hooks from `@mattermost/compass-ui/hooks/*`.
 

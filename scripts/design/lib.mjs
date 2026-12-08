@@ -352,6 +352,49 @@ export function minutesSince(iso) {
   return (Date.now() - then) / 60000;
 }
 
+// A sibling clone, read only. The environment variable overrides the default path.
+export function siblingDir(name, variable) {
+  return process.env[variable] || path.join(repoRoot, '..', name);
+}
+
+// The shipped strings by key, or null when the mattermost clone is not present.
+export function shippedStrings() {
+  const file = path.join(
+    siblingDir('mattermost', 'DESIGN_PASS_MATTERMOST'),
+    'webapp',
+    'channels',
+    'src',
+    'i18n',
+    'en.json',
+  );
+  if (!fs.existsSync(file)) {
+    return null;
+  }
+  const strings = new Map();
+  for (const [key, value] of Object.entries(JSON.parse(readText(file)))) {
+    strings.set(key, typeof value === 'string' ? value : value?.defaultMessage);
+  }
+  return strings;
+}
+
+// Layout specimens compass-design ships, or an empty list when the clone is not present.
+export function compassLayouts() {
+  const dir = path.join(
+    siblingDir('compass-design', 'DESIGN_PASS_COMPASS'),
+    'src',
+    'guidelines',
+    'layouts',
+  );
+  if (!fs.existsSync(dir)) {
+    return [];
+  }
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+}
+
 // Minutes the run has worked. Time spent waiting for a person is not counted.
 export function workingMinutes(request) {
   const waiting = request.waiting_since

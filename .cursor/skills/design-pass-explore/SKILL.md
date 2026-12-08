@@ -28,6 +28,8 @@ Set `--set explorer_pick=<option id>` to the option you would take forward.
 
 On an explore-tier run, put sketches in `src/pages/prototypes/<slug>-options/`. Do not build the product prototype.
 
+Sketches keep shipped copy, casing and emphasis on everything the options do not change, and use the Compass layout for the surface (`../compass-design/src/guidelines/layouts/`) before a frame of their own. A `// why no Compass fits` comment lists where you looked, including that folder and `../compass-design/packages/compass-proto`.
+
 Sketch only what the frame's change manifest lists. No scene for UI the frame marks unchanged. A screen two options share is drawn once. Write `design/<slug>/state-matrix.yaml` with one `scenes:` row per sketch scene, naming the manifest row it draws and its baseline image.
 
 Capture with `node scripts/design/screenshots.mjs <slug>`. It opens every scene through the scene switcher, saves the default view and the full page of each to `design/<slug>/screenshots/`, and writes `capture.json`. To capture a state inside a scene, add `click:` or `hover:` (a selector, or the visible text) to that state's row in `state-matrix.yaml`. Open each image yourself and fix what looks wrong. Capture again after every change to the code: `design:check` fails on captures older than the code, on a link or button that cannot be clicked, on a reviewer note inside the product frame, and on an opening scene that covers the scene switcher. Do not place images by hand. If the script exits 2, the environment could not capture; it records `captures: unavailable` and the pull request says so.

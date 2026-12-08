@@ -8,6 +8,7 @@ import './tests/decided.test.mjs';
 import './tests/findings.test.mjs';
 import './tests/kickoff.test.mjs';
 import './tests/time.test.mjs';
+import './tests/shipped.test.mjs';
 
 const failed = await runAll();
 if (failed) {

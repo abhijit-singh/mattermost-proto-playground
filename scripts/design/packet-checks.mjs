@@ -14,7 +14,9 @@ import {
 } from './frame.mjs';
 import { readFindings, readResponses } from './samples.mjs';
 import {
+  compassLayouts,
   isStructured,
+  listFiles,
   loadCapture,
   loadYaml,
   mdSection,
@@ -22,6 +24,7 @@ import {
   packetDir,
   prototypeDir,
   prototypeHash,
+  shippedStrings,
   readText,
   repoRoot,
   sceneIds,
@@ -283,12 +286,72 @@ export function scopeFindings(request) {
   const strings = fs.existsSync(copyFile)
     ? loadYaml(copyFile).strings || []
     : [];
+  const shipped = shippedStrings();
   for (const entry of strings) {
-    if (entry.shipped !== true) {
-      cites(`String ${entry.id}`, entry.manifest);
+    const was = shipped?.get(entry.id);
+    if (entry.shipped === true) {
+      if (shipped && was == null) {
+        failures.push(
+          `String ${entry.id} is marked shipped: true and en.json has no such key.`,
+        );
+      } else if (shipped && was !== entry.defaultMessage) {
+        failures.push(
+          `String ${entry.id} is marked shipped: true and its text differs from en.json ("${was}"). Use the shipped text, or give the change a manifest row.`,
+        );
+      }
+      continue;
     }
+    if (was != null && was !== entry.defaultMessage) {
+      const ids = idList(entry.manifest);
+      if (!ids.length || !entry.why) {
+        failures.push(
+          `String ${entry.id} overrides the shipped text ("${was}"). A shipped string stays as shipped unless a change manifest row and a why say otherwise.`,
+        );
+        continue;
+      }
+    }
+    cites(`String ${entry.id}`, entry.manifest);
   }
   return failures;
+}
+
+const COMPASS_SEARCHED = ['guidelines/layouts', 'compass-proto'];
+
+// A local composition says where it looked before deciding Compass has nothing.
+export function compassFindings(request) {
+  const failures = [];
+  const warnings = [];
+  const dir = prototypeDir(request);
+  if (!isStructured(request) || !fs.existsSync(dir)) {
+    return { failures, warnings };
+  }
+  const files = listFiles(dir, (file) => /\.(tsx|ts)$/.test(file));
+  for (const file of files) {
+    const name = path.relative(dir, file);
+    const text = fs.readFileSync(file, 'utf8');
+    const claim = /why no Compass fits[^\n]*(\n\s*(\/\/|\*)[^\n]*)*/i.exec(
+      text,
+    );
+    if (claim) {
+      const missing = COMPASS_SEARCHED.filter(
+        (place) => !claim[0].includes(place),
+      );
+      if (missing.length) {
+        failures.push(
+          `${name} says "why no Compass fits" and does not list where it looked. Add "Looked in:" with the paths, including ../compass-design/src/guidelines/layouts/ and ../compass-design/packages/compass-proto.`,
+        );
+      }
+    }
+    if (/(Frame|Shell)\.tsx$/.test(name)) {
+      const layouts = compassLayouts();
+      if (layouts.length) {
+        warnings.push(
+          `${name} builds its own frame or shell. compass-design has layouts for: ${layouts.join(', ')}. Use the layout for this surface, as its specimen composes it.`,
+        );
+      }
+    }
+  }
+  return { failures, warnings };
 }
 
 function baselineFailures(request, frame) {

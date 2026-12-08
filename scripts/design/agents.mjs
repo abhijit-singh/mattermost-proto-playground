@@ -129,6 +129,8 @@ Set \`--set explorer_pick=<option id>\` to the option you would take forward.
 
 On an explore-tier run, put sketches in \`src/pages/prototypes/<slug>-options/\`. Do not build the product prototype.
 
+Sketches keep shipped copy, casing and emphasis on everything the options do not change, and use the Compass layout for the surface (\`../compass-design/src/guidelines/layouts/\`) before a frame of their own. A \`// why no Compass fits\` comment lists where you looked, including that folder and \`../compass-design/packages/compass-proto\`.
+
 Sketch only what the frame's change manifest lists. No scene for UI the frame marks unchanged. A screen two options share is drawn once. Write \`design/<slug>/state-matrix.yaml\` with one \`scenes:\` row per sketch scene, naming the manifest row it draws and its baseline image.
 
 ${captureSteps} This applies when the run has sketches.
@@ -165,7 +167,7 @@ Write \`design/<slug>/rounds/<n>/critique.sample-<k>.md\` in the output format i
 
 ${imageLines}
 
-${parityLines} Line 11 (Shipped parity) is scored only when the brief says \`baseline_images: present\`; otherwise leave its row out. Line 12 (Smallest change) is scored only when the brief says \`tier: tweak\` or \`size: small\`: check every scene, state and new string against the change manifest in the brief. The brief lists the run's claims about product behavior with their evidence. Do not treat a \`read\` or \`assumed\` claim as fact, and do not make one yourself: when a fix you suggest depends on how the product behaves, name the claim it depends on, or say \`assumed\`. For line 9, check each new control against the pick in the brief's \`## Proposed controls\` table and against \`design/standing-rules.md\`. Do not pass line 2 or line 11 from the code alone when an image pair exists.
+${parityLines} Line 11 (Shipped parity) is scored only when the brief says \`baseline_images: present\`; otherwise leave its row out. Line 12 (Smallest change) is scored only when the brief says \`tier: tweak\` or \`size: small\`: check every scene, state and new string against the change manifest in the brief. The brief lists the run's claims about product behavior with their evidence. Do not treat a \`read\` or \`assumed\` claim as fact, and do not make one yourself: when a fix you suggest depends on how the product behaves, name the claim it depends on, or say \`assumed\`. Lines 6 (Copy) and 8 (Cognitive load) are scored on what the change adds or alters; shipped copy, casing and emphasis stay as shipped and are not findings. For line 3, open \`../compass-design/src/guidelines/layouts/\` and \`../compass-design/packages/compass-proto\` and confirm every \`why no Compass fits\` comment before the line scores 4; a new control that departs from the Compass default with no precedent in the Proposed controls table scores 3 or less. For line 9, check each new control against the pick in the brief's \`## Proposed controls\` table and against \`design/standing-rules.md\`. Do not pass line 2 or line 11 from the code alone when an image pair exists.
 
 ${decidedLines} Do not give credit for a control that a decided rule rules out.
 
@@ -218,6 +220,8 @@ Write the prototype under \`src/pages/prototypes/<slug>/\` with \`scenes/\`, not
 ${answerFindings}
 
 Use the pick in the frame's \`## Proposed controls\` table for each control, and follow \`design/standing-rules.md\`. If a pick cannot be built, say why in \`changed-from-shipped.md\` and build the next candidate. Do not build a control the table does not have.
+
+Shipped wins on what the change does not touch: copy, casing, emphasis and button order stay as shipped, even where Compass or the copy guidelines would do it differently. Compass wins on what the change adds: a new element is the Compass component with its defaults, unless the Proposed controls table names a precedent on the same screen. Use the Compass layout for the surface (\`../compass-design/src/guidelines/layouts/\`, for example \`admin-console\`), composed as its specimen composes it, before you build a frame or a shell. A \`// why no Compass fits\` comment lists where you looked: \`Looked in: ../compass-design/src/guidelines/layouts/, ../compass-design/packages/compass-proto, …\`. \`design:check\` fails without that list and warns on a local frame or shell.
 
 Build only what the frame's change manifest lists. Make a scene only for a surface in the manifest, and name the manifest row on its \`scenes:\` row in \`state-matrix.yaml\`. No scene for UI the frame marks unchanged. Do not draw an \`adjacent\` row. The four required states (loading, empty, error, success) apply to what the change introduces; for the rest write \`na_reason: "n/a: unchanged from shipped"\`. Every state you do draw says how a user reaches it (\`reach:\`). If a rule in the frame's \`## Decided\` section prevents the case, draw nothing for it. In \`copy.yaml\`, mark a string that is used unchanged from \`en.json\` with \`shipped: true\`, and give every new or changed string its manifest row and a one-line \`why\`. \`design:check\` fails on a scene or a new string with no manifest row.
 

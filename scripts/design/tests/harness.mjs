@@ -156,6 +156,7 @@ export function builtPacket({
   frame,
   packet = {},
   capture,
+  proto = {},
 } = {}) {
   const made = framed({
     request: { stage_build: 'complete', ...request },
@@ -166,7 +167,7 @@ export function builtPacket({
       'changed-from-shipped.md': CHANGED_MD,
       ...packet,
     },
-    proto: { 'fixtureScenes.ts': SCENES_TS },
+    proto: { 'fixtureScenes.ts': SCENES_TS, ...proto },
   });
   if (capture !== null) {
     writeFiles(made.dir, {
@@ -214,13 +215,41 @@ export function addToPacket(made, files) {
   writeFiles(made.dir, files);
 }
 
-export function run(script, args, root) {
+// A stand-in for the sibling clones, so tests do not depend on what is checked out beside the repo.
+export function siblings({ strings = null, layouts = [] } = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'design-pass-siblings-'));
+  roots.push(root);
+  if (strings) {
+    writeFiles(root, {
+      'mattermost/webapp/channels/src/i18n/en.json': Object.fromEntries(
+        Object.entries(strings).map(([key, text]) => [
+          key,
+          { defaultMessage: text, description: '' },
+        ]),
+      ),
+    });
+  }
+  for (const layout of layouts) {
+    fs.mkdirSync(
+      path.join(root, 'compass-design/src/guidelines/layouts', layout),
+      { recursive: true },
+    );
+  }
+  return {
+    DESIGN_PASS_MATTERMOST: path.join(root, 'mattermost'),
+    DESIGN_PASS_COMPASS: path.join(root, 'compass-design'),
+  };
+}
+
+const NO_SIBLINGS = siblings();
+
+export function run(script, args, root, env = NO_SIBLINGS) {
   const result = spawnSync(
     process.execPath,
     [path.join(repoRoot, 'scripts', 'design', script), ...args],
     {
       encoding: 'utf8',
-      env: { ...process.env, DESIGN_PASS_WORK_ROOT: root },
+      env: { ...process.env, ...env, DESIGN_PASS_WORK_ROOT: root },
     },
   );
   return {
