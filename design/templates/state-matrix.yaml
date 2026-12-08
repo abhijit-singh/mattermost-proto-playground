@@ -1,3 +1,27 @@
+# One row per scene in the prototype. manifest is the frame's change manifest row
+# (or rows, "M1, M2") the scene draws. baseline is the shipped image the scene is
+# compared with (a path under design/baselines/), or null when the screen is new.
+scenes:
+  - id: null
+    manifest: null
+    baseline: null
+# Widths the touched surface is used at besides 1440x900, as <width>x<height>: the
+# narrowest column it sits in, the width a bug report gives, below 768px where a
+# Menu becomes a modal. The capture script shoots every scene at each one.
+viewports: []
+# One row per role or license state the route admits: system admin, read-only admin,
+# member, an admin editing another user, unlicensed, locked. Each names the scene
+# that draws what that role sees, or says in na_reason which row it sees the same as.
+roles:
+  - id: null
+    scene: null
+    na_reason: null
+# The four required states apply to what the change introduces. For anything else:
+# na_reason: "n/a: unchanged from shipped". A state with a scene says how a user
+# reaches it (reach:). click: or hover: lets the capture script open it.
+# error: add a row for each way a call the new surface makes can fail (load,
+# validation, save, a save that stops partway, missing data). Each has its own message.
+# volume: many items and long names, with names as the display settings show them.
 states:
   - id: loading
     required: true
@@ -12,6 +36,10 @@ states:
     scene: null
     na_reason: null
   - id: success
+    required: true
+    scene: null
+    na_reason: null
+  - id: volume
     required: true
     scene: null
     na_reason: null

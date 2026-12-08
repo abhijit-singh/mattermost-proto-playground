@@ -1,17 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { groupFindings, parseFindings, renderFindings } from './samples.mjs';
 import {
   appendLog,
+  isStructured,
+  loadCapture,
   loadRequest,
   loadRubric,
   majority,
+  mdSection,
   mean,
   median,
+  missingImageLines,
   packetDir,
   parseOptionsSample,
   parseScoreTable,
   printResult,
+  prototypeLines,
   saveRequest,
   scorePasses,
   die,
@@ -75,14 +81,39 @@ export function decideOptions(input) {
     backEdgeFrame,
     lateBackEdge,
     refinedOption,
+    evidenceMissing,
+    mergeWanted,
+    mergeUsed,
+    mergedOption,
     rubric,
   } = input;
-  const lastExploreRound = lateBackEdge ? 3 : 2;
+  const lastExploreRound = phase === 'merge' ? round : lateBackEdge ? 3 : 2;
   const optionIds = Object.keys(scoresByOption);
   const eligible = optionIds.filter((option) =>
     optionEligible(scoresByOption[option], rubric),
   );
   const preferredEligible = preferred && eligible.includes(preferred);
+
+  // Most critics see a nested set and expect a combined option to serve the frame better.
+  if (mergeWanted && !mergeUsed && phase === 'explore') {
+    return {
+      action: 'merge',
+      eligible,
+      fallback: eligible,
+      reason:
+        'Most critics found one option nested in another and a combined option better than the best single one. Explore writes one combined option and keeps the originals under Compared options.',
+    };
+  }
+
+  if (phase === 'merge' && eligible.length) {
+    const best = highestMean(eligible, scoresByOption, mergedOption);
+    return {
+      action: 'pass',
+      recommend: best,
+      eligible,
+      fallback: eligible.filter((option) => option !== best),
+    };
+  }
 
   if (phase === 'refine') {
     if (eligible.length === 0) {
@@ -125,6 +156,32 @@ export function decideOptions(input) {
   if (eligible.length) {
     const amongEligible = highestMean(eligible, scoresByOption, explorerPick);
     return { action: 'pass', recommend: amongEligible, eligible, fallback: [] };
+  }
+
+  // Grounded and Tests the assumptions need evidence. A new sketch cannot supply it.
+  const evidenceLines = [3, 4];
+  const shortOnEvidence = optionIds.filter((option) => {
+    const scores = scoresByOption[option];
+    const low = rubric.lines
+      .map((line) => line.id)
+      .filter((id) => scores[id] == null || scores[id] < 4);
+    return (
+      low.length > 0 &&
+      low.every((id) => evidenceLines.includes(id) && scores[id] != null)
+    );
+  });
+  if (evidenceMissing && shortOnEvidence.length) {
+    const best =
+      preferred && shortOnEvidence.includes(preferred)
+        ? preferred
+        : highestMean(shortOnEvidence, scoresByOption, explorerPick);
+    return {
+      action: 'escalate',
+      recommend: best,
+      eligible,
+      evidenceOnly: true,
+      reason: `Option ${best} is under 4 only on Grounded and Tests the assumptions, and research recorded that evidence as not found. Another sketch round cannot raise those lines. The run ends with the options, the scores and the missing evidence.`,
+    };
   }
 
   if (round === 1 || round < lastExploreRound) {
@@ -182,6 +239,71 @@ function sampleFiles(dir, prefix) {
     .filter((name) => name.startsWith(prefix) && name.endsWith('.md'))
     .sort()
     .map((name) => path.join(dir, name));
+}
+
+// A reviewer who did not open an image cannot score what it shows.
+function requireImageLines(slug, files) {
+  const capture = loadCapture(slug);
+  for (const file of files) {
+    const missing = missingImageLines(fs.readFileSync(file, 'utf8'), capture);
+    if (missing.length) {
+      die(
+        `${path.basename(file)} has no line under "## Images" for: ${missing.join(', ')}. Every captured image needs one line that says what it shows. Rerun that sample.`,
+      );
+    }
+  }
+}
+
+// With a shipped image to compare with, a sample has to say what it found.
+function requireParityLines(request, files) {
+  if (request.baseline_images !== 'present' || !isStructured(request)) {
+    return;
+  }
+  for (const file of files) {
+    const section = mdSection(
+      fs.readFileSync(file, 'utf8'),
+      'Differences from shipped',
+    );
+    if (!section) {
+      die(
+        `${path.basename(file)} has no "## Differences from shipped". The brief pairs each capture with its baseline image; list what differs, or "none". Rerun that sample.`,
+      );
+    }
+  }
+}
+
+// Each sample lists what it would fix, so the next round and the pull request can act on it.
+function writeOpenFindings(slug, request, folder, prefix, files) {
+  const samples = files.map((file) => ({
+    name: path.basename(file),
+    text: fs.readFileSync(file, 'utf8'),
+  }));
+  if (isStructured(request)) {
+    for (const sample of samples) {
+      if (mdSection(sample.text, 'Findings') == null) {
+        die(
+          `${sample.name} has no "## Findings". List each fix or friction as "- [defect|remove|add] <scene or element>: <what>", or "- none". Rerun that sample.`,
+        );
+      }
+      const { malformed } = parseFindings(sample.text);
+      if (malformed.length) {
+        die(
+          `${sample.name} has a finding that is not "- [defect|remove|add] <scene or element>: <what>": ${malformed[0]}`,
+        );
+      }
+    }
+  }
+  const text = renderFindings(
+    `${slug}, ${folder}`,
+    groupFindings(samples, prefix),
+  );
+  const relative = `rounds/${folder}/open-findings.md`;
+  for (const name of [relative, 'open-findings.md']) {
+    const file = path.join(packetDir(slug), name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+  }
+  request.open_findings = relative;
 }
 
 function mergeLineScores(samples, lineIds) {
@@ -288,17 +410,21 @@ function writeMerged(file, title, body) {
 
 function mergeCritique(slug) {
   const request = loadRequest(slug);
-  const rubric = loadRubric().prototype;
+  const lines = prototypeLines(request);
   const round = request.build_round;
   const samples = readCritiqueSamples(slug, round);
   if (!samples.length) {
     die(`No critique samples for round ${round}.`);
   }
-  const first = scorePasses(
-    samples[0].scores,
-    rubric.lines,
-    request.risk_score || 0,
+  requireImageLines(
+    slug,
+    samples.map((sample) => sample.file),
   );
+  requireParityLines(
+    request,
+    samples.map((sample) => sample.file),
+  );
+  const first = scorePasses(samples[0].scores, lines, request.risk_score || 0);
   if (samples.length < 3 && first.ok) {
     die(
       'merge-critique refuses to pass a round on one sample. Two more fresh samples are required.',
@@ -311,7 +437,7 @@ function mergeCritique(slug) {
   }
   const merged = mergeLineScores(
     samples.map((sample) => sample.scores),
-    rubric.lines.map((line) => line.id),
+    lines.map((line) => line.id),
   );
   const personas = personaBlockerCount(slug, round);
   if (personas.files === 0) {
@@ -326,7 +452,7 @@ function mergeCritique(slug) {
       : null,
     request.previous_blockers,
     personas.blockers + personas.incomplete,
-    rubric.lines,
+    lines,
     request.risk_score || 0,
   );
   const passed =
@@ -342,8 +468,15 @@ function mergeCritique(slug) {
   request.previous_blockers = personas.blockers + personas.incomplete;
   request.last_scores = merged;
   request.last_verdict = verdict;
+  writeOpenFindings(slug, request, String(round), `F${round}`, [
+    ...samples.map((sample) => sample.file),
+    ...sampleFiles(
+      path.join(packetDir(slug), 'rounds', String(round)),
+      'persona.',
+    ),
+  ]);
   saveRequest(slug, request);
-  const rows = rubric.lines
+  const rows = lines
     .map((line) => `| ${line.id} | ${line.name} | ${merged[line.id]} |`)
     .join('\n');
   writeMerged(
@@ -363,6 +496,10 @@ function mergeCritiqueOptions(slug) {
   const files = sampleFiles(dir, 'critique-options.sample-');
   if (files.length < 3) {
     die(`merge-critique-options needs 3 samples, found ${files.length}.`);
+  }
+  requireImageLines(slug, files);
+  if (loadCapture(slug)) {
+    requireParityLines(request, files);
   }
   const parsed = files.map((file) =>
     parseOptionsSample(fs.readFileSync(file, 'utf8')),
@@ -390,6 +527,20 @@ function mergeCritiqueOptions(slug) {
     }
     scoresByOption[option] = perLine;
   }
+  if (request.options_phase === 'merge') {
+    // The originals keep their last scores, so the combined option is judged beside them.
+    for (const [option, scores] of Object.entries(
+      request.last_option_scores || {},
+    )) {
+      if (!scoresByOption[option]) {
+        scoresByOption[option] = scores;
+        optionIds.push(option);
+      }
+    }
+  }
+  const mergeVotes = parsed.filter(
+    (sample) => sample.nested && sample.mergeBetter,
+  ).length;
   const preferred =
     majority(parsed.map((sample) => sample.recommended)) ||
     request.explorer_pick ||
@@ -407,6 +558,10 @@ function mergeCritiqueOptions(slug) {
     backEdgeFrame: Boolean(request.back_edge_frame),
     lateBackEdge: Boolean(request.late_back_edge),
     refinedOption: request.refine_option,
+    evidenceMissing: request.evidence_missing === true,
+    mergeWanted: mergeVotes >= (rubric.merge?.votes ?? 2),
+    mergeUsed: Boolean(request.merge_used),
+    mergedOption: request.merged_option,
     rubric,
   });
   request.last_option_scores = scoresByOption;
@@ -419,6 +574,7 @@ function mergeCritiqueOptions(slug) {
   if (decision.action === 'refine') {
     request.refine_option = decision.option;
   }
+  writeOpenFindings(slug, request, `options-${round}`, `O${round}`, files);
   saveRequest(slug, request);
   const sections = optionIds
     .map((option) => {
@@ -434,7 +590,7 @@ function mergeCritiqueOptions(slug) {
   writeMerged(
     path.join(packetDir(slug), 'critique-options.md'),
     `# Options critique: ${slug}, round ${round}`,
-    `${sections}\npreferred: ${preferred}\ndecision: ${decision.action}\nrecommend: ${decision.recommend || ''}\ntarget: ${decision.target || decision.option || ''}\n`,
+    `${sections}\npreferred: ${preferred}\nmerge_votes: ${mergeVotes} of ${parsed.length}\ndecision: ${decision.action}\nrecommend: ${decision.recommend || ''}\ntarget: ${decision.target || decision.option || ''}\n`,
   );
   appendLog(
     slug,
@@ -481,6 +637,36 @@ function mergePersona(slug) {
   });
 }
 
+// The craft pass is advisory: its findings are recorded and nothing is scored against a bar.
+function mergeCraft(slug) {
+  const request = loadRequest(slug);
+  const dir = path.join(packetDir(slug), 'rounds', 'craft');
+  const critics = sampleFiles(dir, 'critique.sample-');
+  const personas = sampleFiles(dir, 'persona.');
+  if (!critics.length || !personas.length) {
+    die(
+      'merge-craft needs one critique sample and one persona sample in rounds/craft/.',
+    );
+  }
+  requireImageLines(slug, critics);
+  const files = [...critics, ...personas];
+  writeOpenFindings(slug, request, 'craft', 'C1', files);
+  saveRequest(slug, request);
+  const body = files
+    .map(
+      (file) =>
+        `## ${path.basename(file)}\n\n${fs.readFileSync(file, 'utf8').trim()}`,
+    )
+    .join('\n\n');
+  writeMerged(
+    path.join(packetDir(slug), 'craft.md'),
+    `# Craft pass: ${slug}`,
+    `Advisory. One critic on copy, states, load and shipped behavior, and one persona on the control that carries the design, both on option ${request.chosen_option}. Nothing here gates the run or earns a round. The findings are in \`open-findings.md\` and at the top of the pull request draft.\n\n${body}`,
+  );
+  appendLog(slug, 'merge-craft', `samples: ${files.length}`);
+  printResult({ slug, command: 'merge-craft', samples: files.length });
+}
+
 function mergeVerify(slug) {
   const request = loadRequest(slug);
   const attempt = request.verify_round || 1;
@@ -489,7 +675,9 @@ function mergeVerify(slug) {
   if (files.length < 3) {
     die(`merge-verify needs 3 samples, found ${files.length}.`);
   }
-  const rubric = loadRubric().prototype;
+  requireImageLines(slug, files);
+  requireParityLines(request, files);
+  const lines = prototypeLines(request);
   const samples = files.map((file) => {
     const scores = {};
     for (const row of parseScoreTable(fs.readFileSync(file, 'utf8'))) {
@@ -499,16 +687,17 @@ function mergeVerify(slug) {
   });
   const merged = mergeLineScores(
     samples,
-    rubric.lines.map((line) => line.id),
+    lines.map((line) => line.id),
   );
-  const result = scorePasses(merged, rubric.lines, request.risk_score || 0);
+  const result = scorePasses(merged, lines, request.risk_score || 0);
   request.last_verify_scores = merged;
   request.last_verify_pass = result.ok;
   if (!result.ok) {
     request.verify_repairs = (request.verify_repairs || 0) + 1;
   }
+  writeOpenFindings(slug, request, `verify-${attempt}`, `V${attempt}`, files);
   saveRequest(slug, request);
-  const rows = rubric.lines
+  const rows = lines
     .map((line) => `| ${line.id} | ${line.name} | ${merged[line.id]} |`)
     .join('\n');
   writeMerged(
@@ -530,7 +719,7 @@ function main() {
   const [slug, command] = args;
   if (!slug || !command) {
     die(
-      'usage: node scripts/design/loop.mjs <slug> merge-critique-options|merge-critique|merge-persona|merge-verify',
+      'usage: node scripts/design/loop.mjs <slug> merge-critique-options|merge-critique|merge-persona|merge-verify|merge-craft',
     );
   }
   if (command === 'merge-critique-options') {
@@ -541,6 +730,8 @@ function main() {
     mergePersona(slug);
   } else if (command === 'merge-verify') {
     mergeVerify(slug);
+  } else if (command === 'merge-craft') {
+    mergeCraft(slug);
   } else {
     die(`Unknown loop command: ${command}`);
   }

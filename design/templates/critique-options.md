@@ -11,3 +11,13 @@ Merged by `scripts/design/loop.mjs`. One sample is `rounds/options-<n>/critique-
 
 send_back_to:
 recommended:
+nested:
+merge_better:
+
+## Images
+
+## Differences from shipped
+
+## Findings
+
+## Challenges a decision

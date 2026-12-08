@@ -23,6 +23,10 @@ outcome_headline: null
 users: null
 customer_words: null
 decider: null
+assignee: null
+kickoff_baselines: []
+kickoff_keep: []
+kickoff_documents: []
 lighthouse_name: null
 verified: null
 needs_confirmation: []
@@ -45,6 +49,8 @@ options_decision: null
 options_applied: false
 refine_used: false
 refine_option: null
+merge_used: false
+merged_option: null
 back_edge_research: false
 back_edge_frame: false
 late_back_edge: false
@@ -70,3 +76,7 @@ stop_reason: null
 prs: 0
 started_at: null
 budget_minutes: 90
+waited_minutes: 0
+waiting_since: null
+stage_times: []
+evidence_missing: false

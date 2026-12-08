@@ -9,3 +9,7 @@ blocker:
 ## Attempt
 
 ## Friction
+
+## Findings
+
+## Challenges a decision

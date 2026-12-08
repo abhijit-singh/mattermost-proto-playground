@@ -1,0 +1,9 @@
+{
+  "note": "Rules for the rendered checks in screenshots.mjs. Patterns are case-insensitive and are tested against each piece of visible text inside the product frame.",
+  "default_viewport": "1440x900",
+  "reviewer_note_patterns": [
+    "^sketch note$",
+    "^(assumption|assumed|not confirmed|unconfirmed|research says|open question|to confirm|todo|tbd|note to reviewers?|reviewer note|design note)\\s*[:—–-]",
+    "\\b(pm has not confirmed|has not been confirmed|this sketch|this prototype|per the prfaq)\\b"
+  ]
+}

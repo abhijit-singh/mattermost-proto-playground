@@ -5,17 +5,23 @@ import {
   appendLog,
   die,
   isBlank,
+  isStructured,
   loadRequest,
-  loadRubric,
   minutesSince,
   missingCritical,
+  nowIso,
   packetDir,
   parseScoreTable,
+  prototypeDir,
+  prototypeLines,
   saveRequest,
   scorePasses,
   selectPersonas,
+  stageEstimate,
   stageModel,
+  workingMinutes,
 } from './lib.mjs';
+import { emitOptionsSketch } from './emit.mjs';
 import { proveCheckout, stopLine } from './prove.mjs';
 
 function isMain() {
@@ -70,6 +76,36 @@ function samples(dir, prefix) {
 function confirm(request, field, value, addedBy) {
   request.needs_confirmation = request.needs_confirmation || [];
   request.needs_confirmation.push({ field, value, added_by: addedBy });
+}
+
+// The round that follows a review answers that review's findings before it changes anything.
+function answerFindings(request, folder) {
+  if (!request.open_findings) {
+    return;
+  }
+  request.findings_due = [
+    ...(request.findings_due || []),
+    {
+      findings: request.open_findings,
+      response: `${folder}/findings-response.md`,
+    },
+  ];
+  request.open_findings = null;
+}
+
+// A round whose result cannot be scored before the limit is not started.
+function fits(request, stages) {
+  const left = (request.budget_minutes || 90) - workingMinutes(request);
+  const needed = stages.reduce(
+    (sum, stage) => sum + stageEstimate(request, stage),
+    0,
+  );
+  if (left >= needed) {
+    return null;
+  }
+  request.stop = 'escalate';
+  request.stop_reason = `${Math.max(0, Math.round(left))} working minutes are left and ${stages.join(' plus ')} usually takes ${Math.ceil(needed)}. The run stops with the last scored state.`;
+  return stopStep('escalate', request.stop_reason);
 }
 
 function applyResearchInvalidation(request) {
@@ -140,12 +176,38 @@ function applyOptions(request) {
     request.stage_critique_options = 'complete';
     return null;
   }
+  if (
+    decision === 'refine' ||
+    decision === 'merge' ||
+    decision === 'back-edge' ||
+    decision === 'late-back-edge'
+  ) {
+    const short = fits(request, ['explore', 'critique-options']);
+    if (short) {
+      return short;
+    }
+  }
+  if (decision === 'merge') {
+    request.merge_used = true;
+    request.options_phase = 'merge';
+    request.stage_explore = 'pending';
+    request.stage_critique_options = 'pending';
+    request.options_round = (request.options_round || 1) + 1;
+    answerFindings(request, `rounds/options-${request.options_round}`);
+    request.options_decision = null;
+    request.options_applied = false;
+    return agentStep('explore', {
+      reason: request.options_reason,
+      merge: true,
+    });
+  }
   if (decision === 'refine') {
     request.refine_used = true;
     request.options_phase = 'refine';
     request.stage_explore = 'pending';
     request.stage_critique_options = 'pending';
     request.options_round = (request.options_round || 1) + 1;
+    answerFindings(request, `rounds/options-${request.options_round}`);
     request.options_decision = null;
     request.options_applied = false;
     return agentStep('explore', {
@@ -171,6 +233,7 @@ function applyOptions(request) {
     request.stage_critique_options = 'pending';
     request.options_phase = 'explore';
     request.options_round = (request.options_round || 1) + 1;
+    answerFindings(request, `rounds/options-${request.options_round}`);
     request.options_decision = null;
     request.options_applied = false;
     if (target === 'frame') {
@@ -211,7 +274,7 @@ function critiqueState(slug, request) {
   }
   const first = scorePasses(
     firstScores,
-    loadRubric().prototype.lines,
+    prototypeLines(request),
     request.risk_score || 0,
   );
   if (first.ok && critique.length < 3) {
@@ -253,7 +316,12 @@ function startBuild(request) {
     request.stop_reason = `Build round budget is spent (${request.rounds_max}).`;
     return stopStep('escalate', request.stop_reason);
   }
+  const short = fits(request, ['build', 'critique']);
+  if (short) {
+    return short;
+  }
   request.build_round = (request.build_round || 0) + 1;
+  answerFindings(request, `rounds/${request.build_round}`);
   request.verify_repair_open = false;
   request.stage_build = 'active';
   request.stage_critique = 'pending';
@@ -331,6 +399,63 @@ function optionsLoop(slug, request) {
     );
   }
   return applyOptions(request);
+}
+
+// One advisory look at the chosen sketch: a critic on copy, states, load and shipped
+// behavior, and a persona on the control that carries the design. It never gates.
+function craftPass(slug, request) {
+  if (
+    !isStructured(request) ||
+    !request.chosen_option ||
+    request.craft === 'done' ||
+    request.craft === 'skipped'
+  ) {
+    return null;
+  }
+  const skip = (why) => {
+    request.craft = 'skipped';
+    request.craft_reason = why;
+    appendLog(slug, 'craft skipped', why);
+    return null;
+  };
+  if (!fs.existsSync(prototypeDir(request))) {
+    return skip('The run has no sketches to review.');
+  }
+  const dir = path.join(packetDir(slug), 'rounds', 'craft');
+  const critique = samples(dir, 'critique.sample-');
+  const persona = samples(dir, 'persona.');
+  if (!critique.length || !persona.length) {
+    const left = (request.budget_minutes || 90) - workingMinutes(request);
+    const needed = stageEstimate(request, 'critique');
+    if (!critique.length && !persona.length && left < needed) {
+      return skip(
+        `${Math.max(0, Math.round(left))} working minutes are left and the craft pass usually takes ${Math.ceil(needed)}.`,
+      );
+    }
+    const steps = [];
+    if (!critique.length) {
+      steps.push(agentStep('critique', { sample: 1, craft: true }));
+    }
+    if (!persona.length) {
+      const [profile] = selectPersonas(1);
+      steps.push(agentStep('persona', { persona: profile.slug, craft: true }));
+    }
+    return {
+      kind: 'parallel',
+      next: 'craft',
+      parallel: true,
+      steps,
+      note: 'Advisory craft pass on the chosen sketch. It does not gate and does not earn a round.',
+    };
+  }
+  if (!fs.existsSync(path.join(packetDir(slug), 'craft.md'))) {
+    return scriptStep(
+      'merge-craft',
+      `node scripts/design/loop.mjs ${slug} merge-craft`,
+    );
+  }
+  request.craft = 'done';
+  return null;
 }
 
 function afterOptions(slug, request) {
@@ -433,7 +558,81 @@ function finish(slug, request) {
   });
 }
 
+// Stamps when each step was handed out and when the run came back for the next one,
+// and keeps time spent waiting for a person off the clock.
+function recordStep(slug, step) {
+  const request = loadRequest(slug);
+  const now = nowIso();
+  const times = request.stage_times || [];
+  const open = times.find((entry) => !entry.ended);
+  const waits = step.kind === 'wait' || step.stop === 'gap';
+  const name = waits ? 'waiting' : step.stop ? null : step.next;
+  if (open && open.stage !== name) {
+    open.ended = now;
+    open.minutes =
+      Math.round(((Date.parse(now) - Date.parse(open.started)) / 60000) * 10) /
+      10;
+  }
+  if (name && (!open || open.stage !== name)) {
+    times.push({ stage: name, started: now, ended: null, minutes: null });
+  }
+  request.stage_times = times;
+  if (waits && !request.waiting_since) {
+    request.waiting_since = now;
+    request.waiting_by = 'script';
+    appendLog(
+      slug,
+      'waiting',
+      `${step.reason || 'Waiting for a person.'}\nThis time is not counted.`,
+    );
+  } else if (
+    !waits &&
+    request.waiting_since &&
+    request.waiting_by === 'script'
+  ) {
+    const waited = minutesSince(request.waiting_since);
+    request.waited_minutes =
+      Math.round((Number(request.waited_minutes || 0) + waited) * 10) / 10;
+    request.waiting_since = null;
+    request.waiting_by = null;
+    appendLog(
+      slug,
+      'resumed',
+      `waited: ${Math.round(waited * 10) / 10} min, not counted`,
+    );
+  }
+  saveRequest(slug, request);
+}
+
+// An explore run that stops with options written opens a draft pull request for them.
+function sketchDraft(slug, step) {
+  if (step.stop !== 'escalate') {
+    return step;
+  }
+  const request = loadRequest(slug);
+  if (
+    request.tier !== 'explore' ||
+    !fs.existsSync(path.join(packetDir(slug), 'options.md'))
+  ) {
+    return step;
+  }
+  emitOptionsSketch(slug);
+  return {
+    ...step,
+    prs: 1,
+    targets: 'playground',
+    draft: 'options sketch',
+    reason: `${step.reason} Open one draft playground pull request titled "Options sketch (draft)" with emit/pr-body.md.`,
+  };
+}
+
 export function planNext(slug) {
+  const planned = planStep(slug);
+  recordStep(slug, planned);
+  return sketchDraft(slug, planned);
+}
+
+function planStep(slug) {
   const request = loadRequest(slug);
   if (
     request.stop === 'escalate' &&
@@ -466,10 +665,10 @@ export function planNext(slug) {
       targets: request.prs === 1 ? 'playground' : 'none',
     });
   }
-  if (minutesSince(request.started_at) >= (request.budget_minutes || 90)) {
+  const budget = request.budget_minutes || 90;
+  if (workingMinutes(request) >= budget) {
     request.stop = 'escalate';
-    request.stop_reason =
-      '90 minutes have passed since intake. The script cannot see the 50 USD cap.';
+    request.stop_reason = `${budget} working minutes are spent. Time spent waiting for a person is not counted (${Number(request.waited_minutes || 0)} min so far). Cost is not recorded.`;
     saveRequest(slug, request);
     appendLog(slug, 'budget', request.stop_reason);
     return stopStep('escalate', request.stop_reason);
@@ -507,7 +706,10 @@ export function planNext(slug) {
       request.chosen_option == null &&
       request.options_decision !== 'pass'
     ) {
-      step = agentStep('explore');
+      step =
+        (request.stage_explore === 'pending' &&
+          fits(request, ['explore', 'critique-options'])) ||
+        agentStep('explore');
     } else if (request.chosen_option == null) {
       step = optionsLoop(slug, request);
     }
@@ -524,7 +726,7 @@ export function planNext(slug) {
     }
   }
   if (!step && request.tier === 'explore') {
-    step = finish(slug, request);
+    step = craftPass(slug, request) || finish(slug, request);
   }
   if (!step && request.tier === 'prototype') {
     step = afterBuild(slug, request);
@@ -548,8 +750,9 @@ function printStep(slug, step) {
     for (const child of step.steps) {
       const sample = child.sample ? ` sample: ${child.sample}` : '';
       const persona = child.persona ? ` persona: ${child.persona}` : '';
+      const craft = child.craft ? ' craft: true' : '';
       console.log(
-        `agent: ${child.agent} model: ${child.modelName}${sample}${persona}`,
+        `agent: ${child.agent} model: ${child.modelName}${sample}${persona}${craft}`,
       );
     }
   } else if (step.agent) {

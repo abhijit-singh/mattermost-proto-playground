@@ -1,14 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeCheckpoint } from './checkpoint.mjs';
 import {
   CRITICAL_FIELDS,
   DRAFTABLE_FIELDS,
   appendLog,
   die,
   isDraft,
+  isStructured,
   loadRequest,
   loadYaml,
+  minutesSince,
+  nowIso,
   packetDir,
   printResult,
   repoRoot,
@@ -42,6 +46,7 @@ function parseArgs(argv) {
   const positionals = [];
   const sets = [];
   let by = null;
+  let reason = null;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--json') {
@@ -51,13 +56,15 @@ function parseArgs(argv) {
       sets.push(argv[++i]);
     } else if (arg === '--by') {
       by = argv[++i];
+    } else if (arg === '--reason') {
+      reason = argv[++i];
     } else if (!arg.startsWith('--')) {
       positionals.push(arg);
     } else {
       die(`Unknown flag: ${arg}`);
     }
   }
-  return { positionals, sets, by };
+  return { positionals, sets, by, reason };
 }
 
 function assignSet(request, expression, { allowCritical, by }) {
@@ -101,11 +108,11 @@ function assignSet(request, expression, { allowCritical, by }) {
 }
 
 function main() {
-  const { positionals, sets, by } = parseArgs(process.argv.slice(2));
+  const { positionals, sets, by, reason } = parseArgs(process.argv.slice(2));
   const [slug, command, stage] = positionals;
   if (!slug || !command) {
     die(
-      'usage: node scripts/design/stage.mjs <slug> start <stage> | complete <stage> [--set k=v] | fill --set k=v --by <name>',
+      'usage: node scripts/design/stage.mjs <slug> start <stage> | complete <stage> [--set k=v] | fill --set k=v --by <name> | wait --reason "<why>" | resume',
     );
   }
   const request = loadRequest(slug);
@@ -122,6 +129,46 @@ function main() {
     saveRequest(slug, request);
     appendLog(slug, `fill by ${by}`, fields.join(', '));
     printResult({ slug, command: 'fill', fields: fields.join(', '), by });
+    return;
+  }
+  if (command === 'wait') {
+    if (request.mode === 'autopilot') {
+      die(
+        'A run in autopilot does not wait for a person. Build the narrowest answer and put the question at the top of the pull request.',
+      );
+    }
+    if (!reason) {
+      die('wait requires --reason "<what the run is waiting for>".');
+    }
+    if (!request.waiting_since) {
+      request.waiting_since = nowIso();
+      request.waiting_by = 'person';
+      saveRequest(slug, request);
+      appendLog(slug, 'waiting', `${reason}\nThis time is not counted.`);
+    }
+    printResult({ slug, command: 'wait', since: request.waiting_since });
+    return;
+  }
+  if (command === 'resume') {
+    if (!request.waiting_since) {
+      die('The run is not waiting.');
+    }
+    const waited = minutesSince(request.waiting_since);
+    request.waited_minutes =
+      Math.round((Number(request.waited_minutes || 0) + waited) * 10) / 10;
+    request.waiting_since = null;
+    request.waiting_by = null;
+    saveRequest(slug, request);
+    appendLog(
+      slug,
+      'resumed',
+      `waited: ${Math.round(waited * 10) / 10} min, not counted`,
+    );
+    printResult({
+      slug,
+      command: 'resume',
+      waited_minutes: request.waited_minutes,
+    });
     return;
   }
   if (!STAGES.includes(stage)) {
@@ -162,6 +209,16 @@ function main() {
         'complete frame requires --set prototype=scenes or --set prototype=none.',
       );
     }
+    if (
+      stage === 'frame' &&
+      isStructured(request) &&
+      request.baseline_images !== 'present' &&
+      request.baseline_images !== 'missing'
+    ) {
+      die(
+        'complete frame requires --set baseline_images=present or --set baseline_images=missing.',
+      );
+    }
     if (stage === 'frame' || stage === 'handoff') {
       const risk = loadYaml(path.join(repoRoot, 'design', 'risk.yaml'));
       let score = 0;
@@ -199,6 +256,9 @@ function main() {
     request[key] = 'complete';
     saveRequest(slug, request);
     appendLog(slug, `${stage} complete`, sets.join('\n') || 'status: complete');
+    if (stage === 'frame' && isStructured(request)) {
+      writeCheckpoint(slug);
+    }
     printResult({ slug, command: 'complete', stage });
     return;
   }

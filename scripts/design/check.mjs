@@ -1,6 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  compassFindings,
+  findingsFindings,
+  frameFindings,
+  optionsFindings,
+  parityFindings,
+  renderedFindings,
+  coverageFindings,
+  roleFindings,
+  scopeFindings,
+  staleFindings,
+} from './packet-checks.mjs';
 import { assertSkillsInSync } from './sync-skills.mjs';
 import { wordingHits } from './wording.mjs';
 import {
@@ -15,6 +27,7 @@ import {
   loadYaml,
   packetDir,
   parseYaml,
+  prototypeDir,
   repoRoot,
   saveRequest,
   writeText,
@@ -71,12 +84,9 @@ function controlRows(markdown) {
   });
 }
 
-function prototypeDir(slug) {
-  return path.join(repoRoot, 'src', 'pages', 'prototypes', slug);
-}
-
 export function checkPacket(slug) {
   const failures = [];
+  const warnings = [];
   const request = loadRequest(slug);
   const dir = packetDir(slug);
   try {
@@ -191,7 +201,7 @@ export function checkPacket(slug) {
         failures.push(`${name} is missing.`);
       }
     }
-    const proto = prototypeDir(request.slug);
+    const proto = prototypeDir(request);
     if (fs.existsSync(proto)) {
       for (const file of listFiles(proto, (item) =>
         /\.(tsx|ts|jsx|js)$/.test(item),
@@ -216,7 +226,7 @@ export function checkPacket(slug) {
   }
 
   if (request.tier === 'prototype' && request.stage_handoff === 'complete') {
-    const proto = prototypeDir(request.slug);
+    const proto = prototypeDir(request);
     const hasWalkthrough =
       fs.existsSync(proto) &&
       listFiles(proto, (item) => /\.(tsx|ts|jsx|js|md)$/.test(item)).some(
@@ -230,7 +240,23 @@ export function checkPacket(slug) {
     }
   }
 
-  return { failures, score, approval, request };
+  failures.push(...frameFindings(request));
+  failures.push(...parityFindings(request));
+  failures.push(...scopeFindings(request));
+  failures.push(...findingsFindings(request).failures);
+  failures.push(...optionsFindings(request));
+  failures.push(...staleFindings(request));
+  failures.push(...roleFindings(request));
+  failures.push(...coverageFindings(request));
+  const compass = compassFindings(request);
+  failures.push(...compass.failures);
+  warnings.push(...compass.warnings);
+
+  const rendered = renderedFindings(request);
+  failures.push(...rendered.failures);
+  warnings.push(...rendered.warnings);
+
+  return { failures, warnings, score, approval, request };
 }
 
 function main() {
@@ -240,13 +266,16 @@ function main() {
   if (!slug) {
     die('usage: npm run design:check -- <slug> [--final]');
   }
-  const { failures, score, approval, request } = checkPacket(slug);
+  const { failures, warnings, score, approval, request } = checkPacket(slug);
   const body = failures.length
     ? failures.map((item) => `- ${item}`).join('\n')
     : 'pass';
+  const notes = warnings.length
+    ? `\n\n## Warnings\n\n${warnings.map((item) => `- ${item}`).join('\n')}`
+    : '';
   writeText(
     path.join(packetDir(slug), 'check.md'),
-    `# Check\n\nscore: ${score}\napproval_required: ${approval}\n\n${body}\n`,
+    `# Check\n\nscore: ${score}\napproval_required: ${approval}\n\n${body}${notes}\n`,
   );
   if (finalCheck) {
     request.risk_score = score;
@@ -255,6 +284,9 @@ function main() {
     request.check_ok = failures.length === 0;
     saveRequest(slug, request);
     appendLog(slug, 'check', failures.length ? failures.join('\n') : 'pass');
+  }
+  for (const item of warnings) {
+    console.error(`warning: ${item}`);
   }
   if (failures.length) {
     console.error(body);

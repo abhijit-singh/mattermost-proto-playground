@@ -1,0 +1,18 @@
+{
+  "note": "The Mattermost server the Design Pass environment runs for itself. Keep these equal to the defaults in .cursor/scripts/mattermost-server.sh and to .cursor/design-pass/cursor.md; design:test checks that. These are sample accounts on a throwaway local server, not secrets.",
+  "url": "http://localhost:8065",
+  "start": ".cursor/scripts/mattermost-server.sh",
+  "team": "design-pass",
+  "users": {
+    "admin": {
+      "username": "admin",
+      "password": "Password123",
+      "role": "system admin"
+    },
+    "member": {
+      "username": "member",
+      "password": "Password123",
+      "role": "member"
+    }
+  }
+}

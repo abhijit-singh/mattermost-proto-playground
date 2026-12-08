@@ -16,6 +16,10 @@
     {
       "name": "Prototype playground (Vite preview)",
       "port": 4173
+    },
+    {
+      "name": "Mattermost server (shipped screens)",
+      "port": 8065
     }
   ]
 }
