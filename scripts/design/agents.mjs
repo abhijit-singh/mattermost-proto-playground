@@ -75,6 +75,8 @@ Write \`design/<slug>/frame.md\` from \`design/templates/frame.md\`. Keep every 
 
 Keep any outcome, users, customer words, or decider already copied from the source. Do not replace them.
 
+When the source poses a choice between plans ("A or B"), say under \`## Users\` who each plan is for and what each of them would lose under the other plan. Do not assume the answer is one plan or the other.
+
 Baseline images. Fill \`## Baseline images\` with one row per screen the change touches: the image, where it came from, its date, and the role and object it shows (for example a channel admin on a private channel with a membership policy). The image shows the state the feature is for, not the nearest screen you could find. Look in this order, as \`design/baselines/README.md\` describes: \`design/baselines/<surface>/\`, then screenshots attached at kickoff, then a test server login. Copy an image from kickoff or a test server into \`design/baselines/<surface>/\` and add its row to that folder's \`index.md\`. In autopilot, use a test server only when the login is already in place. Do not wait for one. List the kinds of object the change behaves differently for (public, private and policy channels, for example), with an image or a sample for each, so no kind goes undrawn.
 
 When none of the three sources has a screen, you may read an existing playground prototype of it or the Compass layout specimen, for structure only. Say so in the table, and complete the stage with \`--set baseline_images=missing\`. Otherwise complete with \`--set baseline_images=present\`.
@@ -123,7 +125,7 @@ You may mark the frame invalid once with \`--set frame_invalid=true\`. A second 
 Use \`design-pass-lookup\` for read-only questions. If a sibling repo is missing, say it was not searched. This stage does not build.`,
   explore: `${common('explore')}
 
-Write \`design/<slug>/options.md\` from \`design/templates/options.md\`. Two or three options, differing in interaction model, not in styling. Each option's controls start from the frame's \`## Proposed controls\` table and \`design/standing-rules.md\`; when an option departs from a pick, it says why. Each option has an \`After-flow\`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
+Write \`design/<slug>/options.md\` from \`design/templates/options.md\`. Two or three options, differing in interaction model, not in styling. One of them may combine two others, for example one setting whose off state is the other plan. Fill \`Merge considered:\` with whether you considered a combined option and, in one line, why you did or did not write one. Each option's controls start from the frame's \`## Proposed controls\` table and \`design/standing-rules.md\`; when an option departs from a pick, it says why. Each option has an \`After-flow\`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
 
 Set \`--set explorer_pick=<option id>\` to the option you would take forward.
 
@@ -138,6 +140,8 @@ ${captureSteps} This applies when the run has sketches.
 ${answerFindings} In \`options.md\`, fill \`## Research findings\` with one line for each finding in \`research.md\` and each request from the last options critique: \`changes the design: <how>\` or \`does not change the design: <why>\`.
 
 On a refine, change only the option \`next.mjs\` named. Keep its interaction model. Copy the other options under \`## Compared options\`.
+
+When \`next.mjs\` says \`merge\`, the critics found one option nested in another and expect a combined option to serve the frame better. Write one combined option: name the setting, permission or default that turns one plan into the other, what it defaults to, and who may change it. Move the originals, unchanged, under \`## Compared options\`. Complete the stage with \`--set merged_option=<id>\` and \`--set explorer_pick=<id>\`. A merge is the only case in which an option's interaction model may change after the first round.
 
 Use \`design-pass-lookup\` for read-only questions.`,
   'critique-options': `${common('critique-options')}
@@ -156,7 +160,9 @@ ${decidedLines} An option that contradicts a decided rule scores 2 on line 6 (Di
 
 ${findingLines} Name the option in the target, for example \`Option B / reviewer picker\`.
 
-You do not merge and you do not pick the option the run will build. The script takes the median.`,
+Under \`## Set verdict\`, answer two questions about the set as a whole. \`nested: yes|no\`: is one option a subset of another, or would one setting, permission or default turn one option into the other's off state? \`merge_better: yes|no\`: would one combined option serve the frame better than the best single option? Say why in a few words after each. Answer \`no\` to the second when combining would only add a setting nobody needs. Do not lower line 2 (Distinct) because a set is nested. In a merge round, score the combined option against the originals under \`## Compared options\`.
+
+You do not write the combined option and you do not pick the option the run will build. The script takes the median.`,
   critique: `${common('critique')}
 
 You are one fresh sample. Read \`node scripts/design/brief.mjs <slug> critique\`, \`design/rubric.md\`, the prototype, the captured images, and \`state-matrix.yaml\`. Do not read the other options, \`persona.md\`, or an earlier critique.

@@ -547,3 +547,30 @@ export function findingsFindings(request) {
   });
   return { failures, warnings: [] };
 }
+
+// What explore records about the option set as a whole.
+export function optionsFindings(request) {
+  const failures = [];
+  const options = packetText(request.slug, 'options.md');
+  if (
+    !isStructured(request) ||
+    !options ||
+    request.stage_explore !== 'complete'
+  ) {
+    return failures;
+  }
+  const line = (label) =>
+    new RegExp(`^${label}:[ \\t]*(\\S.*)$`, 'im').exec(options)?.[1] || '';
+  const merge = line('Merge considered');
+  if (!merge || merge.startsWith('<')) {
+    failures.push(
+      'options.md has no "Merge considered:" line. Say whether a combined option was considered and why it was or was not written.',
+    );
+  }
+  if (request.options_phase === 'merge' && !request.merged_option) {
+    failures.push(
+      'This is a merge round and merged_option is not set. Complete explore with --set merged_option=<id>.',
+    );
+  }
+  return failures;
+}

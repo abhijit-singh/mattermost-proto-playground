@@ -2,6 +2,8 @@
 
 explorer_pick:
 
+Merge considered: <yes or no, and in one line why you did or did not write a combined option>
+
 ## Option A
 
 Interaction model:

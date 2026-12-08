@@ -5,6 +5,7 @@ import {
   compassFindings,
   findingsFindings,
   frameFindings,
+  optionsFindings,
   parityFindings,
   renderedFindings,
   scopeFindings,
@@ -240,6 +241,7 @@ export function checkPacket(slug) {
   failures.push(...parityFindings(request));
   failures.push(...scopeFindings(request));
   failures.push(...findingsFindings(request).failures);
+  failures.push(...optionsFindings(request));
   const compass = compassFindings(request);
   failures.push(...compass.failures);
   warnings.push(...compass.warnings);

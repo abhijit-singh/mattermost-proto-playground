@@ -10,6 +10,7 @@ import './tests/kickoff.test.mjs';
 import './tests/time.test.mjs';
 import './tests/shipped.test.mjs';
 import './tests/sketch.test.mjs';
+import './tests/merge.test.mjs';
 
 const failed = await runAll();
 if (failed) {

@@ -137,6 +137,8 @@ export function buildRequest({ ref, text, flags }) {
     options_applied: false,
     refine_used: false,
     refine_option: null,
+    merge_used: false,
+    merged_option: null,
     back_edge_research: false,
     back_edge_frame: false,
     late_back_edge: false,

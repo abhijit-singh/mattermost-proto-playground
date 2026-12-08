@@ -36,6 +36,8 @@ Always median of 3 fresh samples (`scripts/design/loop.mjs merge-critique-option
 | Refine             | The refined option, plus any fallback |                                                                                                         | Pass. The refined option is recommended if it is eligible; otherwise the fallback is used. |
 | Refine             | None                                  |                                                                                                         | Escalate                                                                                   |
 
+**Merge.** Each critic answers two questions about the set: is one option nested in another (a subset of it, or its off state behind one setting, permission or default), and would a combined option serve the frame better than the best single one. When two of three critics answer yes to both, the outcome of an explore round is `merge`, whatever is eligible. Explore writes one combined option, keeps the originals under **Compared options** and records its id in `merged_option`. Three fresh critics score the combined option, and the originals keep their last scores. The eligible option with the highest mean is recommended; a tie goes to the combined option. If nothing is eligible, the rows for the last explore round apply. A merge happens once per run and takes the place of a send-back. A nested set with no gain from combining (`nested: yes`, `merge_better: no`) continues as before, and line 2 (Distinct) is not capped for it.
+
 **Evidence stop.** When no option is eligible, an option is under 4 only on line 3 (Grounded) or line 4 (Tests the assumptions), and research recorded `evidence_missing: true`, the run does not go back to explore. A new sketch cannot raise those lines. It ends with the options, the scores and the evidence that is missing, and the stop opens the draft options pull request. This rule is checked before the rows above for a round with no eligible option.
 
 The last explore round is round 2, or round 3 after a late back-edge.
@@ -71,6 +73,8 @@ Write `design/<slug>/rounds/options-<n>/critique-options.sample-<k>.md`:
 ## Set verdict
 send_back_to: null | explore | research | frame
 recommended: <option id the critic would take forward on its merits, eligible or not, with one sentence why>
+nested: yes | no, <is one option a subset of another, or would one setting, permission or default turn one option into the other's off state?>
+merge_better: yes | no, <would one combined option serve the frame better than the best single option?>
 
 ## Images
 - <file from screenshots/capture.json>: what it shows, and anything wrong with it

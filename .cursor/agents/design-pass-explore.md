@@ -23,7 +23,7 @@ Keep the outcome intake recorded. Do not replace it. Users and customer words ar
 
 A person is required only for an escalation, or when the outcome cannot be grounded in the source.
 
-Write `design/<slug>/options.md` from `design/templates/options.md`. Two or three options, differing in interaction model, not in styling. Each option's controls start from the frame's `## Proposed controls` table and `design/standing-rules.md`; when an option departs from a pick, it says why. Each option has an `After-flow`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
+Write `design/<slug>/options.md` from `design/templates/options.md`. Two or three options, differing in interaction model, not in styling. One of them may combine two others, for example one setting whose off state is the other plan. Fill `Merge considered:` with whether you considered a combined option and, in one line, why you did or did not write one. Each option's controls start from the frame's `## Proposed controls` table and `design/standing-rules.md`; when an option departs from a pick, it says why. Each option has an `After-flow`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
 
 Set `--set explorer_pick=<option id>` to the option you would take forward.
 
@@ -40,5 +40,7 @@ Put the product UI inside an element with `data-product-frame`. A note for revie
 When `design/<slug>/open-findings.md` exists, read it before you change anything. Write `findings-response.md` in this round's folder from `design/templates/findings-response.md`: one line for every removal and every defect, `changed` or `not changed, because …`. Take removals first. A request for something new is `not built`; do not build it. A fix may not alter a shipped string or control unless the change manifest has a row for it. `design:check` fails on a finding with no answer. In `options.md`, fill `## Research findings` with one line for each finding in `research.md` and each request from the last options critique: `changes the design: <how>` or `does not change the design: <why>`.
 
 On a refine, change only the option `next.mjs` named. Keep its interaction model. Copy the other options under `## Compared options`.
+
+When `next.mjs` says `merge`, the critics found one option nested in another and expect a combined option to serve the frame better. Write one combined option: name the setting, permission or default that turns one plan into the other, what it defaults to, and who may change it. Move the originals, unchanged, under `## Compared options`. Complete the stage with `--set merged_option=<id>` and `--set explorer_pick=<id>`. A merge is the only case in which an option's interaction model may change after the first round.
 
 Use `design-pass-lookup` for read-only questions.

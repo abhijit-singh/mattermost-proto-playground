@@ -176,6 +176,7 @@ function applyOptions(request) {
   }
   if (
     decision === 'refine' ||
+    decision === 'merge' ||
     decision === 'back-edge' ||
     decision === 'late-back-edge'
   ) {
@@ -183,6 +184,20 @@ function applyOptions(request) {
     if (short) {
       return short;
     }
+  }
+  if (decision === 'merge') {
+    request.merge_used = true;
+    request.options_phase = 'merge';
+    request.stage_explore = 'pending';
+    request.stage_critique_options = 'pending';
+    request.options_round = (request.options_round || 1) + 1;
+    answerFindings(request, `rounds/options-${request.options_round}`);
+    request.options_decision = null;
+    request.options_applied = false;
+    return agentStep('explore', {
+      reason: request.options_reason,
+      merge: true,
+    });
   }
   if (decision === 'refine') {
     request.refine_used = true;

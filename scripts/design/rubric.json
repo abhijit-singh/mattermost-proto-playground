@@ -73,6 +73,9 @@
   },
   "options": {
     "source": "design/rubric-options.md",
+    "merge": {
+      "votes": 2
+    },
     "eligible": {
       "minLine": 3,
       "mustPass": [1, 6],

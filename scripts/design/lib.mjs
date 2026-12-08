@@ -542,6 +542,8 @@ export function parseOptionsSample(markdown) {
   const options = {};
   let sendBack = null;
   let recommended = null;
+  let nested = false;
+  let mergeBetter = false;
   for (const section of sections) {
     const [titleLine, ...rest] = section.split(/\r?\n/);
     const title = titleLine.trim();
@@ -555,6 +557,8 @@ export function parseOptionsSample(markdown) {
           : back[1].toLowerCase()
         : null;
       recommended = rec ? rec[1] : null;
+      nested = /^nested:\s*yes\b/im.test(body);
+      mergeBetter = /^merge_better:\s*yes\b/im.test(body);
       continue;
     }
     const option = title.replace(/^Option\s+/i, '').trim();
@@ -566,7 +570,7 @@ export function parseOptionsSample(markdown) {
       options[option] = scores;
     }
   }
-  return { options, sendBack, recommended };
+  return { options, sendBack, recommended, nested, mergeBetter };
 }
 
 export function majority(values) {

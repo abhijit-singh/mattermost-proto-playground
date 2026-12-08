@@ -82,14 +82,38 @@ export function decideOptions(input) {
     lateBackEdge,
     refinedOption,
     evidenceMissing,
+    mergeWanted,
+    mergeUsed,
+    mergedOption,
     rubric,
   } = input;
-  const lastExploreRound = lateBackEdge ? 3 : 2;
+  const lastExploreRound = phase === 'merge' ? round : lateBackEdge ? 3 : 2;
   const optionIds = Object.keys(scoresByOption);
   const eligible = optionIds.filter((option) =>
     optionEligible(scoresByOption[option], rubric),
   );
   const preferredEligible = preferred && eligible.includes(preferred);
+
+  // Most critics see a nested set and expect a combined option to serve the frame better.
+  if (mergeWanted && !mergeUsed && phase === 'explore') {
+    return {
+      action: 'merge',
+      eligible,
+      fallback: eligible,
+      reason:
+        'Most critics found one option nested in another and a combined option better than the best single one. Explore writes one combined option and keeps the originals under Compared options.',
+    };
+  }
+
+  if (phase === 'merge' && eligible.length) {
+    const best = highestMean(eligible, scoresByOption, mergedOption);
+    return {
+      action: 'pass',
+      recommend: best,
+      eligible,
+      fallback: eligible.filter((option) => option !== best),
+    };
+  }
 
   if (phase === 'refine') {
     if (eligible.length === 0) {
@@ -503,6 +527,20 @@ function mergeCritiqueOptions(slug) {
     }
     scoresByOption[option] = perLine;
   }
+  if (request.options_phase === 'merge') {
+    // The originals keep their last scores, so the combined option is judged beside them.
+    for (const [option, scores] of Object.entries(
+      request.last_option_scores || {},
+    )) {
+      if (!scoresByOption[option]) {
+        scoresByOption[option] = scores;
+        optionIds.push(option);
+      }
+    }
+  }
+  const mergeVotes = parsed.filter(
+    (sample) => sample.nested && sample.mergeBetter,
+  ).length;
   const preferred =
     majority(parsed.map((sample) => sample.recommended)) ||
     request.explorer_pick ||
@@ -521,6 +559,9 @@ function mergeCritiqueOptions(slug) {
     lateBackEdge: Boolean(request.late_back_edge),
     refinedOption: request.refine_option,
     evidenceMissing: request.evidence_missing === true,
+    mergeWanted: mergeVotes >= (rubric.merge?.votes ?? 2),
+    mergeUsed: Boolean(request.merge_used),
+    mergedOption: request.merged_option,
     rubric,
   });
   request.last_option_scores = scoresByOption;
@@ -549,7 +590,7 @@ function mergeCritiqueOptions(slug) {
   writeMerged(
     path.join(packetDir(slug), 'critique-options.md'),
     `# Options critique: ${slug}, round ${round}`,
-    `${sections}\npreferred: ${preferred}\ndecision: ${decision.action}\nrecommend: ${decision.recommend || ''}\ntarget: ${decision.target || decision.option || ''}\n`,
+    `${sections}\npreferred: ${preferred}\nmerge_votes: ${mergeVotes} of ${parsed.length}\ndecision: ${decision.action}\nrecommend: ${decision.recommend || ''}\ntarget: ${decision.target || decision.option || ''}\n`,
   );
   appendLog(
     slug,
