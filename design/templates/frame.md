@@ -8,6 +8,8 @@ approval_required: null
 
 ## Problem
 
+One line: who, in what situation, and why today fails. When the source has no problem statement, read the parent epic, write the line yourself, start it with `[AI DRAFT]` and ask about it under Open questions.
+
 ## Outcome
 
 outcome_headline:

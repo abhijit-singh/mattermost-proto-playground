@@ -26,6 +26,8 @@ Write `design/<slug>/frame.md` from `design/templates/frame.md`. Keep every head
 
 Keep any outcome, users, customer words, or decider already copied from the source. Do not replace them.
 
+Under `## Problem`, write one line: who, in what situation, and why today fails. When the source has no problem statement, read the parent epic, write the line yourself, start it with `[AI DRAFT]` and ask about the problem under `## Open questions`, so a person confirms it at the top of the pull request.
+
 Under `## Users`, name each role and license state the touched route admits, from the route's permission check. Build draws or accounts for each one.
 
 When the source poses a choice between plans ("A or B"), say under `## Users` who each plan is for and what each of them would lose under the other plan. Do not assume the answer is one plan or the other.

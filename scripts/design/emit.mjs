@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkpointSections } from './checkpoint.mjs';
 import { manifestRows, packetText } from './frame.mjs';
+import { coverageRows } from './packet-checks.mjs';
 import {
   challenges,
   findingsFiles,
@@ -103,6 +104,16 @@ export function emitPacket(slug) {
   if (open.asked.length) {
     notices.push(
       `## Asked for, not built\n\nReviewers asked for these. The source does not, so none was built. Say if you want one.\n\n${open.asked.join('\n')}`,
+    );
+  }
+  const uncovered = coverageRows(request).filter(
+    (row) => row.status !== 'built',
+  );
+  if (uncovered.length) {
+    notices.push(
+      `## In the source, not built as asked\n\n${uncovered
+        .map((row) => `- ${row.item}: ${row.status}. ${row.note}`)
+        .join('\n')}`,
     );
   }
   const later = manifest.filter((row) => row.ground.kind === 'later');

@@ -8,6 +8,7 @@ import {
   optionsFindings,
   parityFindings,
   renderedFindings,
+  coverageFindings,
   roleFindings,
   scopeFindings,
   staleFindings,
@@ -246,6 +247,7 @@ export function checkPacket(slug) {
   failures.push(...optionsFindings(request));
   failures.push(...staleFindings(request));
   failures.push(...roleFindings(request));
+  failures.push(...coverageFindings(request));
   const compass = compassFindings(request);
   failures.push(...compass.failures);
   warnings.push(...compass.warnings);

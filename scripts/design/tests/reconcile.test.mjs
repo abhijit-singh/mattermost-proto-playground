@@ -18,6 +18,12 @@ The prototype has these scenes: ${scenes}.
 | --- | --- | --- |
 | Policy list | Warning icon on the row | "Highlight it in the policy" |
 
+## Source coverage
+
+| Source item | Status | Note |
+| --- | --- | --- |
+| Highlight the policy that uses a deleted attribute | built | |
+
 ## Follow-ups, not drawn
 `;
 

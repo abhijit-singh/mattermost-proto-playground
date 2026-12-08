@@ -459,7 +459,7 @@ export function parityFindings(request) {
     }
   }
   if (request.stage_handoff === 'complete') {
-    const name = request.tier === 'tweak' ? 'design-note.md' : 'handoff.md';
+    const name = handoffName(request);
     const artifact = packetText(request.slug, name) || '';
     if (mdSection(artifact, 'Changed from shipped') == null) {
       failures.push(`${name} has no ## Changed from shipped section.`);
@@ -704,6 +704,61 @@ export function roleFindings(request) {
   for (const value of states.viewports || []) {
     if (!/^\d{3,4}x\d{3,4}$/.test(String(value).trim())) {
       failures.push(`Viewport "${value}" is not <width>x<height>.`);
+    }
+  }
+  return failures;
+}
+
+const COVERAGE = ['built', 'changed', 'deferred', 'not done'];
+
+export function handoffName(request) {
+  return request.tier === 'tweak' ? 'design-note.md' : 'handoff.md';
+}
+
+export function coverageRows(request) {
+  const artifact = packetText(request.slug, handoffName(request)) || '';
+  return mdTable(mdSection(artifact, 'Source coverage')).map((row) => ({
+    item: bare(row['source item']),
+    status: bare(row.status).toLowerCase(),
+    note: bare(row.note),
+  }));
+}
+
+// Every source item is built, or says what became of it.
+export function coverageFindings(request) {
+  const failures = [];
+  if (!isStructured(request)) {
+    return failures;
+  }
+  const frame = packetText(request.slug, 'frame.md') || '';
+  if (
+    request.stage_frame === 'complete' &&
+    /\[AI DRAFT\]/.test(mdSection(frame, 'Problem') || '') &&
+    !/problem/i.test(mdSection(frame, 'Open questions') || '')
+  ) {
+    failures.push(
+      'The frame wrote the problem statement itself ([AI DRAFT]) and does not ask about it under ## Open questions.',
+    );
+  }
+  if (!isBuilt(request) || request.stage_handoff !== 'complete') {
+    return failures;
+  }
+  const name = handoffName(request);
+  const rows = coverageRows(request);
+  if (!rows.length) {
+    failures.push(
+      `${name} has no row under ## Source coverage. List each thing the source asks for and what became of it.`,
+    );
+  }
+  for (const row of rows) {
+    if (!COVERAGE.includes(row.status)) {
+      failures.push(
+        `Source coverage: "${row.item}" has status "${row.status}". Use built, changed, deferred or not done.`,
+      );
+    } else if (row.status !== 'built' && !row.note) {
+      failures.push(
+        `Source coverage: "${row.item}" is ${row.status} and has no note saying why or where it went.`,
+      );
     }
   }
   return failures;

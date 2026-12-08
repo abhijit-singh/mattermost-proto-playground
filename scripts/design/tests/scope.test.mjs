@@ -199,3 +199,59 @@ test('each role the route admits is drawn or accounted for', () => {
   });
   assert.equal(run('check.mjs', [good.slug], good.root).status, 0);
 });
+
+const NOTE_HEAD = `# Design note
+
+## What changed
+
+## Changed from shipped
+
+| Screen | Difference | Required by |
+| --- | --- | --- |
+
+## Source coverage
+
+| Source item | Status | Note |
+| --- | --- | --- |
+`;
+
+test('the handoff says what became of each thing the source asked for', () => {
+  const done = (rows, frame) =>
+    builtPacket({
+      request: { stage_handoff: 'complete' },
+      frame,
+      packet: { 'design-note.md': `${NOTE_HEAD}${rows}\n` },
+    });
+  const empty = done('');
+  assert.match(
+    run('check.mjs', [empty.slug], empty.root).out,
+    /design-note\.md has no row under ## Source coverage/,
+  );
+
+  const silent = done(
+    '| Flag the policy in the list | built | |\n| Block the delete | not done | |\n| Email the owner | skipped | later |',
+  );
+  const out = run('check.mjs', [silent.slug], silent.root).out;
+  assert.match(out, /"Block the delete" is not done and has no note/);
+  assert.match(out, /"Email the owner" has status "skipped"/);
+  assert.doesNotMatch(out, /Flag the policy in the list/);
+
+  const drafted = done('| Flag the policy in the list | built | |', {
+    Problem: '[AI DRAFT] A system admin cannot tell which policy is broken.',
+  });
+  assert.match(
+    run('check.mjs', [drafted.slug], drafted.root).out,
+    /wrote the problem statement itself/,
+  );
+
+  const good = done(
+    '| Flag the policy in the list | built | |\n| Block the delete | not done | The ticket keeps the delete allowed |',
+  );
+  const checked = run('check.mjs', [good.slug, '--final'], good.root);
+  assert.equal(checked.status, 0, checked.out);
+  run('emit.mjs', [good.slug], good.root);
+  assert.match(
+    read(good.dir, 'emit/pr-body.md'),
+    /## In the source, not built as asked\n\n- Block the delete: not done\. The ticket keeps the delete allowed/,
+  );
+});

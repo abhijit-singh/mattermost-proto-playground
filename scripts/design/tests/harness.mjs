@@ -100,12 +100,15 @@ Kinds of object:
 
 // A frame.md that passes every frame check; pass a section to replace or null to drop it.
 export function frameMd(overrides = {}) {
-  const sections = { ...FRAME_SECTIONS, ...overrides };
+  const { Problem = 'Admins cannot tell.', ...sections } = {
+    ...FRAME_SECTIONS,
+    ...overrides,
+  };
   const body = Object.entries(sections)
     .filter(([, text]) => text != null)
     .map(([heading, text]) => `## ${heading}\n\n${text}\n`)
     .join('\n');
-  return `# Frame\n\n## Problem\n\nAdmins cannot tell.\n\n${body}`;
+  return `# Frame\n\n## Problem\n\n${Problem}\n\n${body}`;
 }
 
 // A packet whose frame stage is complete, with the baseline image on disk.
