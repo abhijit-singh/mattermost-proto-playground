@@ -21,7 +21,7 @@ No line below 3, every must-pass line at 4 or more, mean at or above 4.
 
 ## Scoring protocol
 
-- **Fresh context.** The critic and verify see the same evidence: the brief from `scripts/design/brief.mjs` (the `frame.md` sections the lines score, the `research.md` sections for lines 2, 9 and 10, the chosen option's section of `options.md` with its after-flow and roadmap doors on tier prototype, the risk score and the advisory list), this rubric, the prototype source, the screenshots and `state-matrix.yaml`. Verify also sees the `design:check` output. Neither sees the other options, the explorer's recommendation, chat history, `persona.md`, or an earlier critique.
+- **Fresh context.** The critic and verify see the same evidence: the brief from `scripts/design/brief.mjs` (the `frame.md` sections the lines score, the `research.md` sections for lines 2, 9 and 10, the chosen option's section of `options.md` with its after-flow and roadmap doors on tier prototype, the risk score and the advisory list), this rubric, the prototype source, the images the capture script took (`design/<slug>/screenshots/`) and `state-matrix.yaml`. Verify also sees the `design:check` output. Neither sees the other options, the explorer's recommendation, chat history, `persona.md`, or an earlier critique.
 - **Median of 3.** When the first sample meets the threshold, two more samples run in two more fresh contexts and the median per line is the score (`scripts/design/loop.mjs merge-critique` refuses to pass a round on one sample). A round that fails on the first sample uses that sample; a failure needs no confirmation.
 - **Regression.** A build round that turns a passing line into a failing line is reverted to the previous round's prototype and the fix is re-issued with the regression named. The round still counts.
 - **Plateau.** Two consecutive rounds with no rubric line improving and no fewer persona blockers escalate to a human.
@@ -42,6 +42,12 @@ risk_suspected: true|false
 
 ## Compass misuse
 - <restyled cousin / invented chrome / root barrel>, with file:line; or "none found"
+
+## Images
+- <file from screenshots/capture.json>: what it shows, and anything wrong with it
+… one line per captured image …
 ```
 
-The score cell holds a single digit 1–5. The anchor cell quotes the anchor nearest the score. Evidence names a scene id or `file:line`. Fix is one concrete change.
+The score cell holds a single digit 1–5. The anchor cell quotes the anchor nearest the score. Evidence names a scene id, an image, or `file:line`. Fix is one concrete change.
+
+`## Images` has one line for every image in `design/<slug>/screenshots/capture.json`. `loop.mjs` rejects a sample that leaves one out, so a score cannot rest on a view nobody opened.

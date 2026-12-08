@@ -1,0 +1,9 @@
+import { runAll } from './tests/harness.mjs';
+import './tests/rendered.test.mjs';
+
+const failed = await runAll();
+if (failed) {
+  console.error(`design:test ${failed} failed`);
+  process.exit(1);
+}
+console.log('design:test pass');

@@ -47,7 +47,8 @@ RUN ARCH="$(dpkg --print-architecture)" && \
 
 
 # Design Pass image only. The shared playground Dockerfile does not install these.
-# Libraries for screenshots. This does not download a browser build and does not change the shared image.
+# Libraries for screenshots. The browser build itself is downloaded by install.sh, pinned by package.json.
+# Keep this version equal to the playwright devDependency. This does not change the shared image.
 RUN npx --yes playwright@1.64.1 install-deps chromium
 
 # The playground's Vite dev server plus a compass-proto `vite build --watch` in compass-design

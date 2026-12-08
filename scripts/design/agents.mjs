@@ -52,6 +52,12 @@ Keep the outcome intake recorded. Do not replace it. Users and customer words ar
 A person is required only for an escalation, or when the outcome cannot be grounded in the source.`;
 }
 
+const imageLines = `Open every image listed in \`design/<slug>/screenshots/capture.json\`. Add \`## Images\` to your sample with one line per image: \`- <file>: what it shows, and anything wrong with it\`. The merge rejects a sample that leaves an image out. If there is no \`capture.json\`, say so under \`## Images\`. Do not describe an image you did not open.`;
+
+const captureSteps = `Capture with \`node scripts/design/screenshots.mjs <slug>\`. It opens every scene through the scene switcher, saves the default view and the full page of each to \`design/<slug>/screenshots/\`, and writes \`capture.json\`. To capture a state inside a scene, add \`click:\` or \`hover:\` (a selector, or the visible text) to that state's row in \`state-matrix.yaml\`. Open each image yourself and fix what looks wrong. Capture again after every change to the code: \`design:check\` fails on captures older than the code, on a link or button that cannot be clicked, on a reviewer note inside the product frame, and on an opening scene that covers the scene switcher. Do not place images by hand. If the script exits 2, the environment could not capture; it records \`captures: unavailable\` and the pull request says so.
+
+Put the product UI inside an element with \`data-product-frame\`. A note for reviewers goes in the packet, or in an element with \`data-design-note\` outside that frame. The product frame shows only what a user of the product would see.`;
+
 const bodies = {
   frame: `${common('frame')}
 
@@ -79,6 +85,8 @@ Set \`--set explorer_pick=<option id>\` to the option you would take forward.
 
 On an explore-tier run, put sketches in \`src/pages/prototypes/<slug>-options/\`. Do not build the product prototype.
 
+${captureSteps} This applies when the run has sketches.
+
 On a refine, change only the option \`next.mjs\` named. Keep its interaction model. Copy the other options under \`## Compared options\`.
 
 Use \`design-pass-lookup\` for read-only questions.`,
@@ -88,14 +96,18 @@ You are one fresh sample. Do not read another sample, the explorer's recommendat
 
 Read \`design/rubric-options.md\` and score every option. Write \`design/<slug>/rounds/options-<n>/critique-options.sample-<k>.md\` in the output format in that rubric, including \`send_back_to\` and \`recommended\`.
 
+${imageLines}
+
 You do not merge and you do not pick the option the run will build. The script takes the median.`,
   critique: `${common('critique')}
 
-You are one fresh sample. Read \`node scripts/design/brief.mjs <slug> critique\`, \`design/rubric.md\`, the prototype, the screenshots, and \`state-matrix.yaml\`. Do not read the other options, \`persona.md\`, or an earlier critique.
+You are one fresh sample. Read \`node scripts/design/brief.mjs <slug> critique\`, \`design/rubric.md\`, the prototype, the captured images, and \`state-matrix.yaml\`. Do not read the other options, \`persona.md\`, or an earlier critique.
 
 Read \`${compassReview}\` and audit the prototype with it. That audit does not replace the rubric or \`design:check\`.
 
-Write \`design/<slug>/rounds/<n>/critique.sample-<k>.md\` in the output format in \`design/rubric.md\`. Quote the anchor nearest the score. If screenshots are missing, say so in the evidence. Do not invent a screenshot.
+Write \`design/<slug>/rounds/<n>/critique.sample-<k>.md\` in the output format in \`design/rubric.md\`. Quote the anchor nearest the score.
+
+${imageLines}
 
 The script takes the median. A failing first sample is not confirmed by more samples.`,
   persona: `${common('persona')}
@@ -106,6 +118,8 @@ This finding is synthetic. Do not present it as customer evidence. Do not read a
   verify: `${common('verify')}
 
 You are one fresh judge. Read \`node scripts/design/brief.mjs <slug> verify\`, \`design/rubric.md\`, the final prototype, and the \`design:check\` output. Read \`${compassReview}\`. That audit does not replace the rubric or \`design:check\`.
+
+${imageLines}
 
 Write \`design/<slug>/rounds/verify-<a>/verify.sample-<k>.md\` in the critique output format. The script merges three samples. One repair is allowed. You do not start a second repair.`,
   handoff: `${common('handoff')}
@@ -118,6 +132,8 @@ Copy \`risk_flags\` into the artifact frontmatter. Do not open a pull request. D
 Read \`${compassBuild}\` before writing UI. Build on the real app shell, Compass only. Import \`@mattermost/compass-ui\` by subpath, never the root barrel. Do not build a design-system component in the playground.
 
 Write the prototype under \`src/pages/prototypes/<slug>/\` with \`scenes/\`, not \`views/\`. Copy \`design/templates/state-matrix.yaml\` and \`design/templates/copy.yaml\` into the packet. Every required state is present or \`n/a\` with a reason. Reuse \`en.json\` keys when they exist.
+
+${captureSteps}
 
 Run \`npm run design:check -- <slug>\` before you complete the stage. Do not pass \`--final\`. Fix what it fails.
 

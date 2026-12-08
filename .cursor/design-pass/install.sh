@@ -42,5 +42,13 @@ clone_research() {
 clone_research mattermost https://github.com/mattermost/mattermost.git --filter=blob:none
 clone_research internal-product-knowledge https://github.com/mattermost/internal-product-knowledge.git
 
+# The capture script needs a browser. The image has the libraries; this adds the
+# Chromium build that matches the playwright version in package.json.
+if npx --no-install playwright install chromium; then
+  log "Chromium for scripted capture is installed"
+else
+  log "Gaps: Chromium was not installed. screenshots.mjs will record captures: unavailable."
+fi
+
 log "Allowlist: design/cloud/allowlist.json"
 log "Install complete"

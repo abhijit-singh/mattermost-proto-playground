@@ -3,11 +3,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   appendLog,
+  loadCapture,
   loadRequest,
   loadRubric,
   majority,
   mean,
   median,
+  missingImageLines,
   packetDir,
   parseOptionsSample,
   parseScoreTable,
@@ -184,6 +186,19 @@ function sampleFiles(dir, prefix) {
     .map((name) => path.join(dir, name));
 }
 
+// A reviewer who did not open an image cannot score what it shows.
+function requireImageLines(slug, files) {
+  const capture = loadCapture(slug);
+  for (const file of files) {
+    const missing = missingImageLines(fs.readFileSync(file, 'utf8'), capture);
+    if (missing.length) {
+      die(
+        `${path.basename(file)} has no line under "## Images" for: ${missing.join(', ')}. Every captured image needs one line that says what it shows. Rerun that sample.`,
+      );
+    }
+  }
+}
+
 function mergeLineScores(samples, lineIds) {
   const merged = {};
   for (const id of lineIds) {
@@ -294,6 +309,10 @@ function mergeCritique(slug) {
   if (!samples.length) {
     die(`No critique samples for round ${round}.`);
   }
+  requireImageLines(
+    slug,
+    samples.map((sample) => sample.file),
+  );
   const first = scorePasses(
     samples[0].scores,
     rubric.lines,
@@ -364,6 +383,7 @@ function mergeCritiqueOptions(slug) {
   if (files.length < 3) {
     die(`merge-critique-options needs 3 samples, found ${files.length}.`);
   }
+  requireImageLines(slug, files);
   const parsed = files.map((file) =>
     parseOptionsSample(fs.readFileSync(file, 'utf8')),
   );
@@ -489,6 +509,7 @@ function mergeVerify(slug) {
   if (files.length < 3) {
     die(`merge-verify needs 3 samples, found ${files.length}.`);
   }
+  requireImageLines(slug, files);
   const rubric = loadRubric().prototype;
   const samples = files.map((file) => {
     const scores = {};

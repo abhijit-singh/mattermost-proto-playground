@@ -8,3 +8,5 @@ Merged by `scripts/design/loop.mjs`. One sample is `rounds/<n>/critique.sample-<
 risk_suspected:
 
 ## Compass misuse
+
+## Images

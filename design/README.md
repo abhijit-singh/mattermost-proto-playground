@@ -75,7 +75,9 @@ npm run design:next -- <slug>                       # or /design-pass <slug>: th
 /design-pass <slug>                                 # runs the next step: scripts in this chat, AI stages in their design-pass-<stage> subagent
 node scripts/design/loop.mjs <slug> merge-critique-options | merge-critique | merge-persona | merge-verify
 node scripts/design/brief.mjs <slug> critique | verify | persona <persona>   # what one judge reads: request values and the frame, research and option sections it scores
+npm run design:capture -- <slug> [--url=<base>]     # opens every scene in a browser, writes design/<slug>/screenshots/ and capture.json
 npm run design:check -- <slug>                      # guardrails; exit non-zero on failure
+npm run design:test                                 # regression cases for the scripts (no browser needed, except one case that skips without it)
 npm run design:emit -- <slug>                       # PR body, source comment, Seed log draft, design-complete.json under design/<slug>/emit/
 ```
 
@@ -89,7 +91,7 @@ npm run design:emit -- <slug>                       # PR body, source comment, S
 | research         | frame, Seeds and T3s, Figma found through links in Confluence, Jira, PRs and Seeds (read only), the last 2–3 releases on the surface, prototypes, Compass patterns, issues, external precedent, and control sources when compliance is on | `research.md`, `stages.research`                                                             | no                              |
 | explore          | frame, research, `rubric-options.md`                                                                                                                                                                                                      | `options.md` with an after-flow per option (+ sketches for `explore`), `stages.explore`      | no                              |
 | critique-options | frame, research, `rubric-options.md`, options                                                                                                                                                                                             | `rounds/options-<n>/critique-options.sample-<k>.md` → merged `critique-options.md`           | **yes, ×3**                     |
-| build            | chosen option, previous `critique.md` fixes + `persona.md` blockers/frictions                                                                                                                                                             | prototype, `state-matrix.yaml`, `copy.yaml`, screenshots, `stages.build`                     | no                              |
+| build            | chosen option, previous `critique.md` fixes + `persona.md` blockers/frictions                                                                                                                                                             | prototype, `state-matrix.yaml`, `copy.yaml`, captures, `stages.build`                        | no                              |
 | critique         | the brief (`brief.mjs <slug> critique`: scored frame and research sections, the chosen option's section of `options.md`), `rubric.md`, prototype, screenshots, state matrix                                                               | `rounds/<n>/critique.sample-<k>.md` → merged `critique.md`                                   | **yes; ×3 on a passing sample** |
 | persona          | the brief (`brief.mjs <slug> persona <persona>`: frame problem, outcome, users, assumptions), one profile, screenshots, state matrix, copy; source by lookup only                                                                         | `rounds/<n>/persona.<slug>.md` → merged `persona.md`                                         | **yes, one per persona**        |
 | verify           | the brief (`brief.mjs <slug> verify`), `rubric.md`, final prototype, `design:check` output                                                                                                                                                | `rounds/verify-<a>/verify.sample-<k>.md` → merged `verify.md`                                | **yes, ×3**                     |
@@ -98,6 +100,8 @@ npm run design:emit -- <slug>                       # PR body, source comment, S
 **Loop rules** (`scripts/design/loop.mjs`, deterministic): a round passes when no rubric line is below 3, must-pass lines (1, 9, and 10 at risk ≥ 2) are 4 or more, the mean is 4 or more, no persona `blocker` is open and every persona completes the task. Otherwise iterate, up to `rounds_max`. Two consecutive rounds with no line improving and no fewer blockers is a plateau → escalate. A round that turns a passing line failing is a regression → revert, re-issue the fix, count the round. Verify gets one repair, then escalates. Counters never reset.
 
 **Options rules** (`loop.mjs merge-critique-options`): an option is eligible when no line is below 3, lines 1 and 6 are 4 or more, and the mean is 4 or more. The set passes when one or more options are eligible; the rest are recorded as considered. The critics' majority pick is the preferred option. If it is eligible, it is recommended. If it is not eligible but passes lines 1 and 6, it gets one refine round, and the eligible options are kept as the fallback. When none is eligible: after round 1, the critics' `send_back_to` (one back-edge to research, one shared back-edge to frame). After the last explore round (round 2, or 3 after a late back-edge), an unused back-edge the critics vote for is taken once, because a refine cannot fix a research gap or a wrong problem; otherwise a refine round on the best option that passes lines 1 and 6, else escalate. The after-flow is evidence for lines 1 and 2, not a scoring rule; `design:check` requires one per option. A refine round runs once per run and is always the last options round; if it fails with no fallback, the run escalates.
+
+**Captures** (`scripts/design/screenshots.mjs`): the build stage, and explore when it has sketches, runs the capture script instead of placing images by hand. It starts the playground (or uses `--url` / `DESIGN_PASS_URL`), opens each scene through the scene switcher, and saves the default view, the full page, and each state in `state-matrix.yaml` that has a `click:` or `hover:`. `viewports:` in `state-matrix.yaml` adds widths. `capture.json` lists the images and three rendered checks, which `design:check` fails on: a link or button in the product frame that cannot be clicked, reviewer-note text in the product frame (patterns in `scripts/design/rendered.rules.json`), and an opening scene that covers the scene switcher. It also fails when the captures are older than the prototype code. Critics, options critics and verify write one line per image, and the merge rejects a sample that leaves one out. The browser is the Playwright Chromium build, then an installed Chrome, or `DESIGN_PASS_BROWSER`. When none starts, the script exits 2 and records `captures: unavailable`; the check warns and the pull request says the rendered prototype was not captured.
 
 **Risk and approval** (`risk.yaml`): flags sum to a score; 2 or more needs a designer, otherwise PM or engineer may self-approve. `design:check` recomputes it from `handoff.md`.
 
@@ -112,7 +116,7 @@ design/risk.yaml            risk flags → score → approver
 design/personas/            FY26 persona catalog and profiles, verbatim
 design/templates/           request.yaml, frame.md, research.md, options.md, critique-options.md, critique.md, persona.md, verify.md, state-matrix.yaml, copy.yaml, handoff.md, design-note.md
 design/<slug>/              one packet per effort: request.yaml, source.json, log.md, stage artifacts, rounds/, emit/
-scripts/design/             lib, triage(+rules), size.rules, models, agents, request, stage, next, loop, check, emit, screenshots, sync-skills
+scripts/design/             lib, triage(+rules), size.rules, models, agents, request, stage, next, loop, check, packet-checks, emit, screenshots (+rendered.rules), sync-skills, tests/
 .cursor/skills/design-pass*/  stage skills; .claude/skills/ holds identical copies (npm run design:sync-skills)
 .cursor/agents/design-pass-*  stage subagents (model: inherit; the parent passes the model); .claude/agents/ sets the Claude Code alias. Both generated from models.json
 ```
@@ -131,6 +135,8 @@ scripts/design/             lib, triage(+rules), size.rules, models, agents, req
 - Continue past `rounds_max` or past a plateau.
 - Merge or approve a PR in autopilot. The PR approval is always a person.
 - Store process state anywhere but `design/<slug>/`.
+- Put a note for reviewers inside the product frame. The frame shows what a user would see; notes go in the packet or in a `data-design-note` element outside it.
+- Place a screenshot by hand, or score a view from the code alone when a capture exists.
 
 ## Later: the pipeline
 

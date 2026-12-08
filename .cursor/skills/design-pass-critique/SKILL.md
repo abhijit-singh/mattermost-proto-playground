@@ -22,10 +22,12 @@ Keep the outcome intake recorded. Do not replace it. Users and customer words ar
 
 A person is required only for an escalation, or when the outcome cannot be grounded in the source.
 
-You are one fresh sample. Read `node scripts/design/brief.mjs <slug> critique`, `design/rubric.md`, the prototype, the screenshots, and `state-matrix.yaml`. Do not read the other options, `persona.md`, or an earlier critique.
+You are one fresh sample. Read `node scripts/design/brief.mjs <slug> critique`, `design/rubric.md`, the prototype, the captured images, and `state-matrix.yaml`. Do not read the other options, `persona.md`, or an earlier critique.
 
 Read `../compass-design/skills/compass-toolkit/skills/compass-review/SKILL.md` and audit the prototype with it. That audit does not replace the rubric or `design:check`.
 
-Write `design/<slug>/rounds/<n>/critique.sample-<k>.md` in the output format in `design/rubric.md`. Quote the anchor nearest the score. If screenshots are missing, say so in the evidence. Do not invent a screenshot.
+Write `design/<slug>/rounds/<n>/critique.sample-<k>.md` in the output format in `design/rubric.md`. Quote the anchor nearest the score.
+
+Open every image listed in `design/<slug>/screenshots/capture.json`. Add `## Images` to your sample with one line per image: `- <file>: what it shows, and anything wrong with it`. The merge rejects a sample that leaves an image out. If there is no `capture.json`, say so under `## Images`. Do not describe an image you did not open.
 
 The script takes the median. A failing first sample is not confirmed by more samples.

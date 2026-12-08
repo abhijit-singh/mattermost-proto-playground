@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,7 +6,14 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 export const repoRoot = path.resolve(here, '../..');
-export const designRoot = path.join(repoRoot, 'design');
+
+// Tests point this at a temporary folder so they never write a packet or a
+// prototype into the checkout. A run never sets it.
+export const workRoot = process.env.DESIGN_PASS_WORK_ROOT
+  ? path.resolve(process.env.DESIGN_PASS_WORK_ROOT)
+  : repoRoot;
+export const designRoot = path.join(workRoot, 'design');
+export const prototypesRoot = path.join(workRoot, 'src', 'pages', 'prototypes');
 
 export const CRITICAL_FIELDS = ['outcome_headline', 'decider'];
 
@@ -25,9 +33,9 @@ const OUTSIDE_REPO =
 export function assertInsideRepo(target) {
   const resolved = path.resolve(target);
   const real = fs.existsSync(resolved) ? fs.realpathSync(resolved) : resolved;
-  const rootReal = fs.realpathSync(repoRoot);
+  const roots = [repoRoot, workRoot].map((root) => fs.realpathSync(root));
   const inside = (value) =>
-    value === rootReal || value.startsWith(rootReal + path.sep);
+    roots.some((root) => value === root || value.startsWith(root + path.sep));
   if (!inside(resolved) || !inside(real)) {
     throw new Error(`${OUTSIDE_REPO} (${target})`);
   }
@@ -363,7 +371,7 @@ export function listFiles(dir, predicate) {
 const PERSONA_INDEX = new Set(['readme.md', 'persona-catalog.md']);
 
 export function personaProfiles() {
-  const dir = path.join(designRoot, 'personas');
+  const dir = path.join(repoRoot, 'design', 'personas');
   return listFiles(
     dir,
     (file) =>
@@ -378,7 +386,12 @@ export function selectPersonas(limit = 2) {
     profiles.map((file) => [path.basename(file, path.extname(file)), file]),
   );
   const chosen = [];
-  const catalog = path.join(designRoot, 'personas', 'persona-catalog.md');
+  const catalog = path.join(
+    repoRoot,
+    'design',
+    'personas',
+    'persona-catalog.md',
+  );
   if (fs.existsSync(catalog)) {
     const text = readText(catalog);
     const panel = text.match(/\*\*missionops\*\*[^\n]*/);
@@ -500,6 +513,148 @@ export function majority(values) {
     return null;
   }
   return best;
+}
+
+export function mdSection(markdown, heading) {
+  const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = new RegExp(`^(#{2,3}) ${escaped}\\s*$`, 'im').exec(
+    String(markdown),
+  );
+  if (!match) {
+    return null;
+  }
+  const rest = String(markdown).slice(match.index + match[0].length);
+  const next = rest.search(new RegExp(`^#{2,${match[1].length}} `, 'm'));
+  return (next === -1 ? rest : rest.slice(0, next)).trim();
+}
+
+// Rows of the first Markdown table in the text, keyed by lower-case header.
+export function mdTable(text) {
+  const lines = String(text || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith('|'));
+  if (lines.length < 2) {
+    return [];
+  }
+  const cells = (line) =>
+    line
+      .replace(/^\|/, '')
+      .replace(/\|$/, '')
+      .split(/(?<!\\)\|/)
+      .map((cell) => cell.trim().replace(/\\\|/g, '|'));
+  const header = cells(lines[0]).map((cell) => cell.toLowerCase());
+  return lines
+    .slice(1)
+    .filter((line) => !/^\|[\s:|-]+\|?$/.test(line))
+    .map((line) => {
+      const values = cells(line);
+      const row = {};
+      header.forEach((name, index) => {
+        row[name] = values[index] ?? '';
+      });
+      return row;
+    })
+    .filter((row) => Object.values(row).some((value) => value !== ''));
+}
+
+// Packets started before this version predate the frame tables and captures,
+// so the checks that read them only apply from here on.
+export const STRUCTURED_SINCE = '2026-12-08.1';
+
+export function isStructured(request) {
+  return versionAtLeast(request.design_pass_version, STRUCTURED_SINCE);
+}
+
+function versionParts(version) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})\.(\d+)$/.exec(String(version || ''));
+  return match ? match.slice(1).map(Number) : null;
+}
+
+// True when the packet was started on this process version or a later one.
+export function versionAtLeast(version, minimum) {
+  const have = versionParts(version);
+  const want = versionParts(minimum);
+  if (!have || !want) {
+    return false;
+  }
+  for (let index = 0; index < want.length; index += 1) {
+    if (have[index] !== want[index]) {
+      return have[index] > want[index];
+    }
+  }
+  return true;
+}
+
+export function prototypeSlug(request) {
+  return request.tier === 'explore' ? `${request.slug}-options` : request.slug;
+}
+
+export function prototypeDir(request) {
+  return path.join(prototypesRoot, prototypeSlug(request));
+}
+
+// Scenes a prototype registers for its scene switcher: `{ id: '…', label: '…' }`.
+export function sceneList(dir) {
+  const scenes = [];
+  for (const file of listFiles(dir, (item) => /\.(tsx?|jsx?)$/.test(item))) {
+    const text = readText(file);
+    for (const match of text.matchAll(
+      /\{\s*id:\s*['"]([a-z0-9-]+)['"],\s*label:\s*(['"`])(.*?)\2/g,
+    )) {
+      if (!scenes.some((scene) => scene.id === match[1])) {
+        scenes.push({ id: match[1], label: match[3] });
+      }
+    }
+  }
+  return scenes;
+}
+
+export function sceneIds(dir) {
+  return sceneList(dir).map((scene) => scene.id);
+}
+
+// Changes whenever the prototype's code changes, so a capture can be told stale.
+export function prototypeHash(dir) {
+  const hash = crypto.createHash('sha256');
+  const files = listFiles(dir, (item) =>
+    /\.(tsx?|jsx?|s?css|json|svg)$/.test(item),
+  ).sort();
+  for (const file of files) {
+    hash.update(path.relative(dir, file));
+    hash.update(fs.readFileSync(file));
+  }
+  return hash.digest('hex').slice(0, 16);
+}
+
+export function capturePath(slug) {
+  return path.join(packetDir(slug), 'screenshots', 'capture.json');
+}
+
+export function loadCapture(slug) {
+  const file = capturePath(slug);
+  return fs.existsSync(file) ? JSON.parse(readText(file)) : null;
+}
+
+// Captured images a review sample has no line for under "## Images".
+export function missingImageLines(markdown, capture) {
+  const files = (capture?.images || []).map((image) => image.file);
+  if (!files.length) {
+    return [];
+  }
+  const lines = (mdSection(markdown, 'Images') || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => /^[-*] /.test(line));
+  return files.filter((file) => {
+    const escaped = file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const named = new RegExp(`(^|[\\s\`(])${escaped}([\\s\`:)]|$)`);
+    return !lines.some(
+      (line) =>
+        named.test(line) &&
+        line.replace(file, '').replace(/[^A-Za-z]/g, '').length >= 3,
+    );
+  });
 }
 
 export function loadRubric() {

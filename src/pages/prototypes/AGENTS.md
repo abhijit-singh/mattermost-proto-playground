@@ -218,6 +218,11 @@ For multi-scene prototypes, put scene/entry controls in the **center slot**:
 3. Re-run when `activeScene` (or equivalent) changes.
 4. Prefer `SceneSwitcher`; clear `ariaLabel`; omit `label` unless needed.
 5. **Do not** `position: fixed` the scene control to the viewport — it won’t align with the prototype header.
+6. The scene control stays usable in every scene. A scene that opens on a modal or a full-page overlay keeps that overlay below the prototype header, so a reviewer can still switch scenes.
+
+### Product frame and reviewer notes
+
+Put the product UI inside an element with `data-product-frame`. That frame shows only what a user of the product would see. A note for the reviewer (an assumption, an open question, what a sketch leaves out) goes in the prototype's `docs/` or the Design Pass packet. If it has to be on screen, put it in an element with `data-design-note` outside the frame. The Design Pass capture script (`scripts/design/screenshots.mjs`) reads these two attributes; without `data-product-frame` it treats everything below the prototype header as product UI.
 
 ## Mobile Home → Channel navigation
 

@@ -28,6 +28,10 @@ Set `--set explorer_pick=<option id>` to the option you would take forward.
 
 On an explore-tier run, put sketches in `src/pages/prototypes/<slug>-options/`. Do not build the product prototype.
 
+Capture with `node scripts/design/screenshots.mjs <slug>`. It opens every scene through the scene switcher, saves the default view and the full page of each to `design/<slug>/screenshots/`, and writes `capture.json`. To capture a state inside a scene, add `click:` or `hover:` (a selector, or the visible text) to that state's row in `state-matrix.yaml`. Open each image yourself and fix what looks wrong. Capture again after every change to the code: `design:check` fails on captures older than the code, on a link or button that cannot be clicked, on a reviewer note inside the product frame, and on an opening scene that covers the scene switcher. Do not place images by hand. If the script exits 2, the environment could not capture; it records `captures: unavailable` and the pull request says so.
+
+Put the product UI inside an element with `data-product-frame`. A note for reviewers goes in the packet, or in an element with `data-design-note` outside that frame. The product frame shows only what a user of the product would see. This applies when the run has sketches.
+
 On a refine, change only the option `next.mjs` named. Keep its interaction model. Copy the other options under `## Compared options`.
 
 Use `design-pass-lookup` for read-only questions.

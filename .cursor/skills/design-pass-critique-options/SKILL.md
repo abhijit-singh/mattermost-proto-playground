@@ -26,4 +26,6 @@ You are one fresh sample. Do not read another sample, the explorer's recommendat
 
 Read `design/rubric-options.md` and score every option. Write `design/<slug>/rounds/options-<n>/critique-options.sample-<k>.md` in the output format in that rubric, including `send_back_to` and `recommended`.
 
+Open every image listed in `design/<slug>/screenshots/capture.json`. Add `## Images` to your sample with one line per image: `- <file>: what it shows, and anything wrong with it`. The merge rejects a sample that leaves an image out. If there is no `capture.json`, say so under `## Images`. Do not describe an image you did not open.
+
 You do not merge and you do not pick the option the run will build. The script takes the median.

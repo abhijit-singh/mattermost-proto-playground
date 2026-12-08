@@ -11,3 +11,5 @@ Merged by `scripts/design/loop.mjs`. One sample is `rounds/options-<n>/critique-
 
 send_back_to:
 recommended:
+
+## Images

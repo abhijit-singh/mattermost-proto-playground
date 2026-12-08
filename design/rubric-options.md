@@ -69,4 +69,8 @@ Write `design/<slug>/rounds/options-<n>/critique-options.sample-<k>.md`:
 ## Set verdict
 send_back_to: null | explore | research | frame
 recommended: <option id the critic would take forward on its merits, eligible or not, with one sentence why>
+
+## Images
+- <file from screenshots/capture.json>: what it shows, and anything wrong with it
+… one line per captured image; "no capture.json" when the run has no sketches …
 ```
