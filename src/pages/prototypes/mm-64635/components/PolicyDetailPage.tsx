@@ -2,6 +2,7 @@
 // assigned-channels table mirror shipped Edit Membership Policy
 // (access_control/editors/table_editor) and wait on a compass-design data table.
 import { useState } from 'react';
+import AlertOutlineIcon from '@mattermost/compass-icons/components/alert-outline';
 import ChevronDownIcon from '@mattermost/compass-icons/components/chevron-down';
 import ChevronLeftIcon from '@mattermost/compass-icons/components/chevron-left';
 import ChevronRightIcon from '@mattermost/compass-icons/components/chevron-right';
@@ -83,6 +84,7 @@ export default function PolicyDetailPage({ onBack }: Props) {
           {deletedRule ? (
             <SectionNotice
               type="warning"
+              icon={<Icon glyph={<AlertOutlineIcon />} />}
               title="This policy uses a deleted attribute"
               description={`The marked rule uses ${deletedRule.attribute}, which was deleted. Choose another attribute or remove the rule.`}
             />
