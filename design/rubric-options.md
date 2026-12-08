@@ -77,4 +77,14 @@ recommended: <option id the critic would take forward on its merits, eligible or
 ## Differences from shipped
 - <sketch scene>: <what differs from its baseline image in a region the option does not change>
 … or "none"; "no baseline" when baseline_images is missing. Reported, not scored …
+
+## Findings
+- [defect] <Option id / element>: <what is wrong>
+- [remove] <Option id / element>: <what to take out>
+- [add] <Option id / element>: <what is missing>
+… or "- none" …
+
+## Challenges a decision
+- <rule id from the brief's Decided section>: <why it is wrong here>
+… or "- none" …
 ```

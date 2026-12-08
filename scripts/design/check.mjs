@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  findingsFindings,
   frameFindings,
   parityFindings,
   renderedFindings,
@@ -237,6 +238,7 @@ export function checkPacket(slug) {
   failures.push(...frameFindings(request));
   failures.push(...parityFindings(request));
   failures.push(...scopeFindings(request));
+  failures.push(...findingsFindings(request).failures);
 
   const rendered = renderedFindings(request);
   failures.push(...rendered.failures);

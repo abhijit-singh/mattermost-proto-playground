@@ -11,4 +11,6 @@ pass:
 
 ## Differences from shipped
 
+## Findings
+
 ## Challenges a decision

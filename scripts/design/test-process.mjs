@@ -5,6 +5,7 @@ import './tests/parity.test.mjs';
 import './tests/scope.test.mjs';
 import './tests/claims.test.mjs';
 import './tests/decided.test.mjs';
+import './tests/findings.test.mjs';
 
 const failed = await runAll();
 if (failed) {

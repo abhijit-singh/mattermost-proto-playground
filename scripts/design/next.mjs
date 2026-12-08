@@ -72,6 +72,21 @@ function confirm(request, field, value, addedBy) {
   request.needs_confirmation.push({ field, value, added_by: addedBy });
 }
 
+// The round that follows a review answers that review's findings before it changes anything.
+function answerFindings(request, folder) {
+  if (!request.open_findings) {
+    return;
+  }
+  request.findings_due = [
+    ...(request.findings_due || []),
+    {
+      findings: request.open_findings,
+      response: `${folder}/findings-response.md`,
+    },
+  ];
+  request.open_findings = null;
+}
+
 function applyResearchInvalidation(request) {
   if (
     !request.research_invalidates_frame ||
@@ -146,6 +161,7 @@ function applyOptions(request) {
     request.stage_explore = 'pending';
     request.stage_critique_options = 'pending';
     request.options_round = (request.options_round || 1) + 1;
+    answerFindings(request, `rounds/options-${request.options_round}`);
     request.options_decision = null;
     request.options_applied = false;
     return agentStep('explore', {
@@ -171,6 +187,7 @@ function applyOptions(request) {
     request.stage_critique_options = 'pending';
     request.options_phase = 'explore';
     request.options_round = (request.options_round || 1) + 1;
+    answerFindings(request, `rounds/options-${request.options_round}`);
     request.options_decision = null;
     request.options_applied = false;
     if (target === 'frame') {
@@ -254,6 +271,7 @@ function startBuild(request) {
     return stopStep('escalate', request.stop_reason);
   }
   request.build_round = (request.build_round || 0) + 1;
+  answerFindings(request, `rounds/${request.build_round}`);
   request.verify_repair_open = false;
   request.stage_build = 'active';
   request.stage_critique = 'pending';

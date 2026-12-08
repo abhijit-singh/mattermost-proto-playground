@@ -64,6 +64,10 @@ const claimTags = `A statement about how the product behaves carries one of four
 
 const decidedLines = `The brief has a \`## Decided\` section: rules a person has already decided. Do not ask for one to be undone as a fix or a friction. If you think one is wrong, write it under \`## Challenges a decision\` with your reason. It is shown in the pull request. It does not lower a score and does not earn another round.`;
 
+const findingLines = `Add \`## Findings\` to your sample. One line for each thing you would change: \`- [defect] <scene id / element>: <what is wrong>\`, \`- [remove] <scene id / element>: <what to take out>\`, or \`- [add] <scene id / element>: <what is missing>\`. A defect is a fault in what was built. A removal is something built that the source does not need. An add asks for something new: it is never built in this run and goes to the pull request as a scope question, so do not rank it first. Name the element as the UI labels it, so two reviewers who see the same thing write the same target. A finding that depends on an unconfirmed claim ends with \`(depends on <claim id>)\`. Write \`- none\` when you have none. The merge rejects a sample without this section.`;
+
+const answerFindings = `When \`design/<slug>/open-findings.md\` exists, read it before you change anything. Write \`findings-response.md\` in this round's folder from \`design/templates/findings-response.md\`: one line for every removal and every defect, \`changed\` or \`not changed, because …\`. Take removals first. A request for something new is \`not built\`; do not build it. A fix may not alter a shipped string or control unless the change manifest has a row for it. \`design:check\` fails on a finding with no answer.`;
+
 const bodies = {
   frame: `${common('frame')}
 
@@ -121,6 +125,8 @@ Sketch only what the frame's change manifest lists. No scene for UI the frame ma
 
 ${captureSteps} This applies when the run has sketches.
 
+${answerFindings} In \`options.md\`, fill \`## Research findings\` with one line for each finding in \`research.md\` and each request from the last options critique: \`changes the design: <how>\` or \`does not change the design: <why>\`.
+
 On a refine, change only the option \`next.mjs\` named. Keep its interaction model. Copy the other options under \`## Compared options\`.
 
 Use \`design-pass-lookup\` for read-only questions.`,
@@ -138,6 +144,8 @@ ${parityLines} In an options critique these differences are reported for the nex
 
 ${decidedLines} An option that contradicts a decided rule scores 2 or less on line 5 (Strategic fit).
 
+${findingLines} Name the option in the target, for example \`Option B / reviewer picker\`.
+
 You do not merge and you do not pick the option the run will build. The script takes the median.`,
   critique: `${common('critique')}
 
@@ -153,6 +161,8 @@ ${parityLines} Line 11 (Shipped parity) is scored only when the brief says \`bas
 
 ${decidedLines} Do not give credit for a control that a decided rule rules out.
 
+${findingLines} Every \`Fix\` cell you fill has a line here, including on a line you scored 4.
+
 The script takes the median. A failing first sample is not confirmed by more samples.`,
   persona: `${common('persona')}
 
@@ -161,6 +171,8 @@ Read \`node scripts/design/brief.mjs <slug> persona <persona>\` and that one pro
 The brief lists the run's claims about product behavior with their evidence. A friction that depends on a \`read\` or \`assumed\` claim says so.
 
 ${decidedLines} Set \`blocker: true\` only for something that stops the task and is not ruled out by a decided rule.
+
+${findingLines} Every friction has a line here.
 
 This finding is synthetic. Do not present it as customer evidence. Do not read a critique sample. The critique step picks that profile from the FY26 catalog. Do not invent a persona.`,
   verify: `${common('verify')}
@@ -172,6 +184,8 @@ ${imageLines}
 A treatment, scene or string that rests on a \`read\` or \`assumed\` claim in the brief fails line 9. Say which claim.
 
 ${decidedLines} A prototype that contradicts a decided rule fails line 9.
+
+${findingLines}
 
 ${parityLines} Score line 11 only when the brief says \`baseline_images: present\`, and line 12 only when it says \`tier: tweak\` or \`size: small\`.
 
@@ -192,6 +206,8 @@ Copy \`risk_flags\` into the artifact frontmatter. Do not open a pull request. D
 Read \`${compassBuild}\` before writing UI. Build on the real app shell, Compass only. Import \`@mattermost/compass-ui\` by subpath, never the root barrel. Do not build a design-system component in the playground.
 
 Write the prototype under \`src/pages/prototypes/<slug>/\` with \`scenes/\`, not \`views/\`. Copy \`design/templates/state-matrix.yaml\` and \`design/templates/copy.yaml\` into the packet. Reuse \`en.json\` keys when they exist.
+
+${answerFindings}
 
 Use the pick in the frame's \`## Proposed controls\` table for each control, and follow \`design/standing-rules.md\`. If a pick cannot be built, say why in \`changed-from-shipped.md\` and build the next candidate. Do not build a control the table does not have.
 

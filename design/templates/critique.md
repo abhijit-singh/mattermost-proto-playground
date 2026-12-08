@@ -13,4 +13,6 @@ risk_suspected:
 
 ## Differences from shipped
 
+## Findings
+
 ## Challenges a decision

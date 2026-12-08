@@ -2,8 +2,10 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
   STRUCTURED_SINCE,
+  parseYaml,
   prototypeHash,
   repoRoot,
   stringifyYaml,
@@ -197,9 +199,12 @@ export function samples(made, folder, prefix, lines, tail, scores = {}) {
     .map((id) => `| ${id} | line | ${scores[id] ?? 4} | seen |`)
     .join('\n');
   const files = {};
+  const findings = /^## Findings/m.test(tail)
+    ? ''
+    : '\n## Findings\n\n- none\n';
   for (const sample of [1, 2, 3]) {
     files[`rounds/${folder}/${prefix}${sample}.md`] =
-      `# Sample ${sample}\n\n| # | Line | Score | Evidence |\n|---|---|---|---|\n${rows}\n\n${tail}\n`;
+      `# Sample ${sample}\n\n| # | Line | Score | Evidence |\n|---|---|---|---|\n${rows}\n\n${tail}\n${findings}`;
   }
   writeFiles(made.dir, files);
 }
@@ -220,6 +225,28 @@ export function run(script, args, root) {
   return {
     status: result.status,
     out: `${result.stdout}${result.stderr}`,
+  };
+}
+
+// The next step the state machine would take, and the request it leaves behind.
+export function plan(made) {
+  const script = `import { planNext } from ${JSON.stringify(
+    pathToFileURL(path.join(repoRoot, 'scripts', 'design', 'next.mjs')).href,
+  )}; console.log(JSON.stringify(planNext(${JSON.stringify(made.slug)})));`;
+  const result = spawnSync(
+    process.execPath,
+    ['--input-type=module', '-e', script],
+    {
+      encoding: 'utf8',
+      env: { ...process.env, DESIGN_PASS_WORK_ROOT: made.root },
+    },
+  );
+  if (result.status !== 0) {
+    throw new Error(result.stderr || result.stdout);
+  }
+  return {
+    step: JSON.parse(result.stdout.trim().split('\n').pop()),
+    request: parseYaml(read(made.dir, 'request.yaml')),
   };
 }
 

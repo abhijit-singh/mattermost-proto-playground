@@ -158,7 +158,7 @@ function verifySamples(made, images) {
   const files = {};
   for (const sample of [1, 2, 3]) {
     files[`rounds/verify-1/verify.sample-${sample}.md`] =
-      `# Verify\n\n${VERIFY_SCORES}\n## Images\n\n${images}\n`;
+      `# Verify\n\n${VERIFY_SCORES}\n## Images\n\n${images}\n\n## Findings\n\n- none\n`;
   }
   addToPacket(made, files);
 }

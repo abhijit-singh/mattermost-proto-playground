@@ -10,4 +10,6 @@ blocker:
 
 ## Friction
 
+## Findings
+
 ## Challenges a decision

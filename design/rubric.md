@@ -52,9 +52,21 @@ risk_suspected: true|false
 ## Differences from shipped
 - <scene or image>: <what differs from the baseline image> (listed in changed-from-shipped.md | not listed | known Compass gap)
 … or "none"; "no baseline" when baseline_images is missing …
+
+## Findings
+- [defect] <scene id / element>: <what is wrong>
+- [remove] <scene id / element>: <what to take out>
+- [add] <scene id / element>: <what is missing>
+… one line per Fix cell you filled, on any score; or "- none" …
+
+## Challenges a decision
+- <rule id from the brief's Decided section>: <why it is wrong here>
+… or "- none" …
 ```
 
 The score cell holds a single digit 1–5. The anchor cell quotes the anchor nearest the score. Evidence names a scene id, an image, or `file:line`. Fix is one concrete change.
+
+**Findings.** A score of 4 passes a line, but a fix on that line is still read. The merge collects every `## Findings` line into `design/<slug>/open-findings.md`, grouped by kind and by how many reviewers raised it. The next build answers each defect and removal; what is left open goes to the top of the pull request. `add` asks for something new and is never built in the run. A finding that asks to undo a rule in the brief's Decided section goes under `## Challenges a decision` and nowhere else.
 
 **Line 11.** The brief pairs each scene's captures with its baseline image. Open both. Compare every region the change does not touch and list each difference under `## Differences from shipped`. A difference in `design/baselines/known-compass-gaps.md` is listed as a known Compass gap and does not lower the score. A difference the build listed in `changed-from-shipped.md` with a source sentence does not lower it either. Any other difference in an untouched region does. `loop.mjs` rejects a sample with no `## Differences from shipped` section when a baseline exists.
 

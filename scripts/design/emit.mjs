@@ -7,7 +7,12 @@ import {
   manifestRows,
   packetText,
 } from './frame.mjs';
-import { challenges } from './samples.mjs';
+import {
+  challenges,
+  findingsFiles,
+  readFindings,
+  readResponses,
+} from './samples.mjs';
 import {
   appendLog,
   die,
@@ -23,6 +28,47 @@ function isMain() {
     process.argv[1] &&
     fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
   );
+}
+
+// What reviewers raised that the run did not act on, most reviewers first.
+function openFindings(slug, request) {
+  const dir = packetDir(slug);
+  const due = request.findings_due || [];
+  const answeredFiles = new Set(due.map((entry) => entry.findings));
+  const look = new Map();
+  const asked = new Map();
+  const add = (map, finding, note) => {
+    const key = `${finding.kind}|${finding.target.toLowerCase()}`;
+    const reviewers = `${finding.count} ${finding.count === 1 ? 'reviewer' : 'reviewers'}`;
+    map.set(key, {
+      count: finding.count,
+      line: `- ${finding.target}: ${finding.text} (${finding.kind}, ${reviewers})${note ? ` ${note}` : ''}`,
+    });
+  };
+  for (const entry of due) {
+    const responses = readResponses(path.join(dir, entry.response));
+    for (const finding of readFindings(path.join(dir, entry.findings))) {
+      const response = responses.get(finding.id);
+      if (finding.kind === 'add') {
+        add(asked, finding);
+      } else if (response && !response.changed) {
+        add(look, finding, `Build answered: ${response.answer}.`);
+      }
+    }
+  }
+  for (const file of findingsFiles(slug)) {
+    if (answeredFiles.has(file)) {
+      continue;
+    }
+    for (const finding of readFindings(path.join(dir, file))) {
+      add(finding.kind === 'add' ? asked : look, finding);
+    }
+  }
+  const lines = (map) =>
+    [...map.values()]
+      .sort((a, b) => b.count - a.count)
+      .map((item) => item.line);
+  return { look: lines(look), asked: lines(asked) };
 }
 
 export function emitPacket(slug) {
@@ -75,6 +121,17 @@ export function emitPacket(slug) {
             `- ${claim.id}: ${claim.claim} (${claim.evidence}${claim.where ? `: ${claim.where}` : ''})`,
         )
         .join('\n')}`,
+    );
+  }
+  const open = openFindings(slug, request);
+  if (open.look.length) {
+    notices.push(
+      `## Reviewer should look at\n\nReviewers raised these and they are still in the prototype.\n\n${open.look.join('\n')}`,
+    );
+  }
+  if (open.asked.length) {
+    notices.push(
+      `## Asked for, not built\n\nReviewers asked for these. The source does not, so none was built. Say if you want one.\n\n${open.asked.join('\n')}`,
     );
   }
   const later = manifest.filter((row) => row.ground.kind === 'later');

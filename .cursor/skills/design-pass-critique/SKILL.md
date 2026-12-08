@@ -34,4 +34,6 @@ The brief pairs each scene's captures with its baseline image. Open both and com
 
 The brief has a `## Decided` section: rules a person has already decided. Do not ask for one to be undone as a fix or a friction. If you think one is wrong, write it under `## Challenges a decision` with your reason. It is shown in the pull request. It does not lower a score and does not earn another round. Do not give credit for a control that a decided rule rules out.
 
+Add `## Findings` to your sample. One line for each thing you would change: `- [defect] <scene id / element>: <what is wrong>`, `- [remove] <scene id / element>: <what to take out>`, or `- [add] <scene id / element>: <what is missing>`. A defect is a fault in what was built. A removal is something built that the source does not need. An add asks for something new: it is never built in this run and goes to the pull request as a scope question, so do not rank it first. Name the element as the UI labels it, so two reviewers who see the same thing write the same target. A finding that depends on an unconfirmed claim ends with `(depends on <claim id>)`. Write `- none` when you have none. The merge rejects a sample without this section. Every `Fix` cell you fill has a line here, including on a line you scored 4.
+
 The script takes the median. A failing first sample is not confirmed by more samples.

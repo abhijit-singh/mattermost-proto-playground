@@ -16,4 +16,6 @@ recommended:
 
 ## Differences from shipped
 
+## Findings
+
 ## Challenges a decision

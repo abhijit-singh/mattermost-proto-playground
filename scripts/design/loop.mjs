@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { groupFindings, parseFindings, renderFindings } from './samples.mjs';
 import {
   appendLog,
   isStructured,
@@ -220,6 +221,40 @@ function requireParityLines(request, files) {
   }
 }
 
+// Each sample lists what it would fix, so the next round and the pull request can act on it.
+function writeOpenFindings(slug, request, folder, prefix, files) {
+  const samples = files.map((file) => ({
+    name: path.basename(file),
+    text: fs.readFileSync(file, 'utf8'),
+  }));
+  if (isStructured(request)) {
+    for (const sample of samples) {
+      if (mdSection(sample.text, 'Findings') == null) {
+        die(
+          `${sample.name} has no "## Findings". List each fix or friction as "- [defect|remove|add] <scene or element>: <what>", or "- none". Rerun that sample.`,
+        );
+      }
+      const { malformed } = parseFindings(sample.text);
+      if (malformed.length) {
+        die(
+          `${sample.name} has a finding that is not "- [defect|remove|add] <scene or element>: <what>": ${malformed[0]}`,
+        );
+      }
+    }
+  }
+  const text = renderFindings(
+    `${slug}, ${folder}`,
+    groupFindings(samples, prefix),
+  );
+  const relative = `rounds/${folder}/open-findings.md`;
+  for (const name of [relative, 'open-findings.md']) {
+    const file = path.join(packetDir(slug), name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+  }
+  request.open_findings = relative;
+}
+
 function mergeLineScores(samples, lineIds) {
   const merged = {};
   for (const id of lineIds) {
@@ -382,6 +417,13 @@ function mergeCritique(slug) {
   request.previous_blockers = personas.blockers + personas.incomplete;
   request.last_scores = merged;
   request.last_verdict = verdict;
+  writeOpenFindings(slug, request, String(round), `F${round}`, [
+    ...samples.map((sample) => sample.file),
+    ...sampleFiles(
+      path.join(packetDir(slug), 'rounds', String(round)),
+      'persona.',
+    ),
+  ]);
   saveRequest(slug, request);
   const rows = lines
     .map((line) => `| ${line.id} | ${line.name} | ${merged[line.id]} |`)
@@ -463,6 +505,7 @@ function mergeCritiqueOptions(slug) {
   if (decision.action === 'refine') {
     request.refine_option = decision.option;
   }
+  writeOpenFindings(slug, request, `options-${round}`, `O${round}`, files);
   saveRequest(slug, request);
   const sections = optionIds
     .map((option) => {
@@ -553,6 +596,7 @@ function mergeVerify(slug) {
   if (!result.ok) {
     request.verify_repairs = (request.verify_repairs || 0) + 1;
   }
+  writeOpenFindings(slug, request, `verify-${attempt}`, `V${attempt}`, files);
   saveRequest(slug, request);
   const rows = lines
     .map((line) => `| ${line.id} | ${line.name} | ${merged[line.id]} |`)

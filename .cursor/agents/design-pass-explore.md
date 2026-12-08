@@ -35,6 +35,8 @@ Capture with `node scripts/design/screenshots.mjs <slug>`. It opens every scene 
 
 Put the product UI inside an element with `data-product-frame`. A note for reviewers goes in the packet, or in an element with `data-design-note` outside that frame. The product frame shows only what a user of the product would see. This applies when the run has sketches.
 
+When `design/<slug>/open-findings.md` exists, read it before you change anything. Write `findings-response.md` in this round's folder from `design/templates/findings-response.md`: one line for every removal and every defect, `changed` or `not changed, because …`. Take removals first. A request for something new is `not built`; do not build it. A fix may not alter a shipped string or control unless the change manifest has a row for it. `design:check` fails on a finding with no answer. In `options.md`, fill `## Research findings` with one line for each finding in `research.md` and each request from the last options critique: `changes the design: <how>` or `does not change the design: <why>`.
+
 On a refine, change only the option `next.mjs` named. Keep its interaction model. Copy the other options under `## Compared options`.
 
 Use `design-pass-lookup` for read-only questions.

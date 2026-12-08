@@ -26,4 +26,8 @@ Compass component map:
 
 Roadmap doors:
 
+## Research findings
+
+One line for each finding in `research.md` and each request in the last options critique: `changes the design: <how>` or `does not change the design: <why>`.
+
 ## Compared options

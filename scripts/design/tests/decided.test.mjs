@@ -68,7 +68,7 @@ test('a challenge to a decision reaches the pull request once, and is not a bloc
     `## Images\n\n${IMAGE_LINES}\n\n## Differences from shipped\n\n- none\n\n## Challenges a decision\n\n${challenge}\n`,
   );
   addToPacket(made, {
-    'rounds/1/persona.sam-mitchell.md': `persona: sam-mitchell\ncompleted: true\nblocker: false\n\n## Friction\n\n- none\n\n## Challenges a decision\n\n${challenge}\n`,
+    'rounds/1/persona.sam-mitchell.md': `persona: sam-mitchell\ncompleted: true\nblocker: false\n\n## Friction\n\n- none\n\n## Findings\n\n- none\n\n## Challenges a decision\n\n${challenge}\n`,
   });
   const merged = run('loop.mjs', [made.slug, 'merge-critique'], made.root);
   assert.match(merged.out, /verdict: pass/, merged.out);

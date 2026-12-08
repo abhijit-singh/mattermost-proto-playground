@@ -12,6 +12,7 @@ import {
   manifestRows,
   packetText,
 } from './frame.mjs';
+import { readFindings, readResponses } from './samples.mjs';
 import {
   isStructured,
   loadCapture,
@@ -439,4 +440,37 @@ export function renderedFindings(request) {
     }
   }
   return { failures, warnings };
+}
+
+// A round that follows a review says what it did with each finding.
+export function findingsFindings(request) {
+  const failures = [];
+  if (!isStructured(request)) {
+    return { failures, warnings: [] };
+  }
+  const dir = packetDir(request.slug);
+  const due = request.findings_due || [];
+  due.forEach((entry) => {
+    const findings = readFindings(path.join(dir, entry.findings));
+    const responses = readResponses(path.join(dir, entry.response));
+    for (const finding of findings) {
+      const response = responses.get(finding.id);
+      if (finding.kind === 'add') {
+        if (response?.changed) {
+          failures.push(
+            `${entry.response} says ${finding.id} was changed. ${finding.id} asks for something new, which is not built. It is a scope question for the pull request.`,
+          );
+        }
+      } else if (!response) {
+        failures.push(
+          `${entry.response} does not answer ${finding.id} (${finding.kind}, ${finding.target}). Write "- ${finding.id}: changed" or "- ${finding.id}: not changed, because …".`,
+        );
+      } else if (!response.changed && !/^not changed/i.test(response.answer)) {
+        failures.push(
+          `${entry.response} answers ${finding.id} with "${response.answer}". A ${finding.kind} is "changed" or "not changed, because …".`,
+        );
+      }
+    }
+  });
+  return { failures, warnings: [] };
 }
