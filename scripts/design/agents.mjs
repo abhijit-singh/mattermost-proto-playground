@@ -148,7 +148,7 @@ ${imageLines}
 
 ${parityLines} In an options critique these differences are reported for the next stage. They do not change a score.
 
-${decidedLines} An option that contradicts a decided rule scores 2 or less on line 5 (Strategic fit).
+${decidedLines} An option that contradicts a decided rule scores 2 on line 6 (Direction).
 
 ${findingLines} Name the option in the target, for example \`Option B / reviewer picker\`.
 
