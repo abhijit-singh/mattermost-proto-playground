@@ -15,3 +15,5 @@ recommended:
 ## Images
 
 ## Differences from shipped
+
+## Challenges a decision

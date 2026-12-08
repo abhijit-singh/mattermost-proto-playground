@@ -28,6 +28,8 @@ Open every image listed in `design/<slug>/screenshots/capture.json`. Add `## Ima
 
 A treatment, scene or string that rests on a `read` or `assumed` claim in the brief fails line 9. Say which claim.
 
+The brief has a `## Decided` section: rules a person has already decided. Do not ask for one to be undone as a fix or a friction. If you think one is wrong, write it under `## Challenges a decision` with your reason. It is shown in the pull request. It does not lower a score and does not earn another round. A prototype that contradicts a decided rule fails line 9.
+
 The brief pairs each scene's captures with its baseline image. Open both and compare every region the change does not touch: shell, panels, headers, controls, emphasis, copy. Add `## Differences from shipped` with one line per difference, or `none`, or `no baseline` when the brief says `baseline_images: missing`. A difference listed in `design/baselines/known-compass-gaps.md` is reported as a known Compass gap and is not scored. Score line 11 only when the brief says `baseline_images: present`, and line 12 only when it says `tier: tweak` or `size: small`.
 
 Write `design/<slug>/rounds/verify-<a>/verify.sample-<k>.md` in the critique output format. The script merges three samples. One repair is allowed. You do not start a second repair.

@@ -12,3 +12,5 @@ risk_suspected:
 ## Images
 
 ## Differences from shipped
+
+## Challenges a decision

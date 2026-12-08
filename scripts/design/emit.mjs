@@ -7,6 +7,7 @@ import {
   manifestRows,
   packetText,
 } from './frame.mjs';
+import { challenges } from './samples.mjs';
 import {
   appendLog,
   die,
@@ -92,11 +93,20 @@ export function emitPacket(slug) {
         .map((row) => `- ${row.surface}, ${row.element}: ${row.change}.`)
         .join('\n')}\n\n`
     : '';
+  const challenged = challenges(slug);
+  const challengeText = challenged.length
+    ? `## Challenges a decision\n\nReviewers asked to undo a recorded decision. Nothing was built for these. They are listed because a decision can be wrong.\n\n${challenged
+        .map(
+          (item) =>
+            `- ${item.text} (${item.from.length} of the reviewers: ${item.from.join(', ')})`,
+        )
+        .join('\n')}\n\n`
+    : '';
   const top = notices.length ? `${notices.join('\n\n')}\n\n` : '';
   const approval = `Decider: ${request.decider}. The person who started this run is the decider and may assign the pull request to someone else.\n\n${designerText}\n`;
   writeText(
     path.join(dir, 'pr-body.md'),
-    `# ${request.title}\n\n${top}Tier: ${request.tier}\nSize: ${request.size}\nCompliance: ${request.compliance}\nChosen option: ${request.chosen_option || 'n/a'}\nChosen by: ${request.chosen_by || 'n/a'}\nRisk: ${request.risk_score} (${request.approval_required})\n\n${followUps}## Approval\n\n${approval}\n## Needs confirmation\n\n${confirms || 'None.'}\n\nThis draft was not posted.\n`,
+    `# ${request.title}\n\n${top}Tier: ${request.tier}\nSize: ${request.size}\nCompliance: ${request.compliance}\nChosen option: ${request.chosen_option || 'n/a'}\nChosen by: ${request.chosen_by || 'n/a'}\nRisk: ${request.risk_score} (${request.approval_required})\n\n${followUps}${challengeText}## Approval\n\n${approval}\n## Needs confirmation\n\n${confirms || 'None.'}\n\nThis draft was not posted.\n`,
   );
   writeText(
     path.join(dir, 'source-comment.md'),

@@ -32,4 +32,6 @@ Open every image listed in `design/<slug>/screenshots/capture.json`. Add `## Ima
 
 The brief pairs each scene's captures with its baseline image. Open both and compare every region the change does not touch: shell, panels, headers, controls, emphasis, copy. Add `## Differences from shipped` with one line per difference, or `none`, or `no baseline` when the brief says `baseline_images: missing`. A difference listed in `design/baselines/known-compass-gaps.md` is reported as a known Compass gap and is not scored. In an options critique these differences are reported for the next stage. They do not change a score.
 
+The brief has a `## Decided` section: rules a person has already decided. Do not ask for one to be undone as a fix or a friction. If you think one is wrong, write it under `## Challenges a decision` with your reason. It is shown in the pull request. It does not lower a score and does not earn another round. An option that contradicts a decided rule scores 2 or less on line 5 (Strategic fit).
+
 You do not merge and you do not pick the option the run will build. The script takes the median.

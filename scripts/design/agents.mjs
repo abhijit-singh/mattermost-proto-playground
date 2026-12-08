@@ -62,6 +62,8 @@ const parityLines = `The brief pairs each scene's captures with its baseline ima
 
 const claimTags = `A statement about how the product behaves carries one of four tags. \`seen\`: on a running server or in a baseline image, with the date. \`read\`: in code, with the repo, the commit and the commit date. \`stated\`: in the source, the ticket or a recorded decision. \`assumed\`: anything else. A claim about a repo this run cannot read is always \`assumed\`. A claim that is only \`read\` or \`assumed\` is unconfirmed. Code read at one commit may not be what runs today.`;
 
+const decidedLines = `The brief has a \`## Decided\` section: rules a person has already decided. Do not ask for one to be undone as a fix or a friction. If you think one is wrong, write it under \`## Challenges a decision\` with your reason. It is shown in the pull request. It does not lower a score and does not earn another round.`;
+
 const bodies = {
   frame: `${common('frame')}
 
@@ -72,6 +74,8 @@ Keep any outcome, users, customer words, or decider already copied from the sour
 Baseline images. Fill \`## Baseline images\` with one row per screen the change touches: the image, where it came from, its date, and the role and object it shows (for example a channel admin on a private channel with a membership policy). The image shows the state the feature is for, not the nearest screen you could find. Look in this order, as \`design/baselines/README.md\` describes: \`design/baselines/<surface>/\`, then screenshots attached at kickoff, then a test server login. Copy an image from kickoff or a test server into \`design/baselines/<surface>/\` and add its row to that folder's \`index.md\`. In autopilot, use a test server only when the login is already in place. Do not wait for one. List the kinds of object the change behaves differently for (public, private and policy channels, for example), with an image or a sample for each, so no kind goes undrawn.
 
 When none of the three sources has a screen, you may read an existing playground prototype of it or the Compass layout specimen, for structure only. Say so in the table, and complete the stage with \`--set baseline_images=missing\`. Otherwise complete with \`--set baseline_images=present\`.
+
+Decided. Read the files in \`design/decisions/\` for the product area. Copy each rule that applies into \`## Decided\`, with its id and file. Add decisions the source records and anything the kickoff says must not change. Do not design against a decided rule: if a rule prevents a case, the case is not drawn. If you think a rule is wrong for this change, ask under \`## Open questions\`. Write \`None:\` and why when nothing applies.
 
 Claims. Fill \`## Claims\` with every statement about how the product behaves that the frame relies on. ${claimTags} An unconfirmed claim cannot raise a severity or a treatment, add a surface, a state or a string, or appear in copy as fact. Do not cite one as the reason for a manifest row or a pick; \`design:check\` fails if you do. It goes to the top of the pull request as a question, with what was read and where. Under \`## Assumptions\`, end each \`Test:\` line with \`(run)\` or \`(not run)\`.
 
@@ -97,6 +101,8 @@ When \`request.yaml\` has \`compliance: true\`, read \`.cursor/skills/design-pas
 Check the frame's \`## Proposed controls\` against what you find: a shipped precedent the frame missed, a prior decision on the same control, a term \`en.json\` already has. Write each under \`## Prior decisions\` with the row it affects.
 
 ${claimTags} When you add or correct a statement about product behavior, write it in \`## Claims\` with an \`RC\` id and its tag. If you can confirm one of the frame's unconfirmed claims, say so there with the evidence. Do not restate a \`read\` or \`assumed\` claim as fact.
+
+Read \`design/decisions/\` and the frame's \`## Decided\` section. When you find a recorded decision the frame missed, in a Seed, a ticket comment or an earlier pull request, write it under \`## Prior decisions\` with its link and say the frame's Decided section needs it.
 
 You do not widen the scope. When you find something the change manifest does not list (a compliance point, a shipped bug, a neighbouring gap), write it under \`## Scope notes\` as \`adjacent\`. It becomes a follow-up, not a scene. Say it needs a manifest row only when a control cannot be met on a surface the manifest already has.
 
@@ -130,6 +136,8 @@ ${imageLines}
 
 ${parityLines} In an options critique these differences are reported for the next stage. They do not change a score.
 
+${decidedLines} An option that contradicts a decided rule scores 2 or less on line 5 (Strategic fit).
+
 You do not merge and you do not pick the option the run will build. The script takes the median.`,
   critique: `${common('critique')}
 
@@ -143,12 +151,16 @@ ${imageLines}
 
 ${parityLines} Line 11 (Shipped parity) is scored only when the brief says \`baseline_images: present\`; otherwise leave its row out. Line 12 (Smallest change) is scored only when the brief says \`tier: tweak\` or \`size: small\`: check every scene, state and new string against the change manifest in the brief. The brief lists the run's claims about product behavior with their evidence. Do not treat a \`read\` or \`assumed\` claim as fact, and do not make one yourself: when a fix you suggest depends on how the product behaves, name the claim it depends on, or say \`assumed\`. For line 9, check each new control against the pick in the brief's \`## Proposed controls\` table and against \`design/standing-rules.md\`. Do not pass line 2 or line 11 from the code alone when an image pair exists.
 
+${decidedLines} Do not give credit for a control that a decided rule rules out.
+
 The script takes the median. A failing first sample is not confirmed by more samples.`,
   persona: `${common('persona')}
 
 Read \`node scripts/design/brief.mjs <slug> persona <persona>\` and that one profile under \`design/personas/\`. Attempt the primary task. Write \`design/<slug>/rounds/<n>/persona.<persona>.md\` with \`completed: true\` or \`completed: false\`, and \`blocker: true\` or \`blocker: false\`.
 
 The brief lists the run's claims about product behavior with their evidence. A friction that depends on a \`read\` or \`assumed\` claim says so.
+
+${decidedLines} Set \`blocker: true\` only for something that stops the task and is not ruled out by a decided rule.
 
 This finding is synthetic. Do not present it as customer evidence. Do not read a critique sample. The critique step picks that profile from the FY26 catalog. Do not invent a persona.`,
   verify: `${common('verify')}
@@ -158,6 +170,8 @@ You are one fresh judge. Read \`node scripts/design/brief.mjs <slug> verify\`, \
 ${imageLines}
 
 A treatment, scene or string that rests on a \`read\` or \`assumed\` claim in the brief fails line 9. Say which claim.
+
+${decidedLines} A prototype that contradicts a decided rule fails line 9.
 
 ${parityLines} Score line 11 only when the brief says \`baseline_images: present\`, and line 12 only when it says \`tier: tweak\` or \`size: small\`.
 
@@ -170,6 +184,8 @@ Copy \`design/<slug>/changed-from-shipped.md\` into the artifact under \`## Chan
 
 A tweak writes \`design/<slug>/design-note.md\` from \`design/templates/design-note.md\`. Every other tier that reaches handoff writes \`design/<slug>/handoff.md\` from \`design/templates/handoff.md\` and a guided walkthrough inside the prototype (\`useRegisterWalkthrough\`). Focus targets are sub-regions, not the whole view.
 
+When the packet records an answer a person gave to one of the run's questions, add it to the area's file in \`design/decisions/\` with the person, the date and the link, as \`design/decisions/README.md\` describes. Do not record anything a person did not say.
+
 Copy \`risk_flags\` into the artifact frontmatter. Do not open a pull request. Do not run \`prototype-to-production\`.`,
   build: `${common('build')}
 
@@ -179,7 +195,7 @@ Write the prototype under \`src/pages/prototypes/<slug>/\` with \`scenes/\`, not
 
 Use the pick in the frame's \`## Proposed controls\` table for each control, and follow \`design/standing-rules.md\`. If a pick cannot be built, say why in \`changed-from-shipped.md\` and build the next candidate. Do not build a control the table does not have.
 
-Build only what the frame's change manifest lists. Make a scene only for a surface in the manifest, and name the manifest row on its \`scenes:\` row in \`state-matrix.yaml\`. No scene for UI the frame marks unchanged. Do not draw an \`adjacent\` row. The four required states (loading, empty, error, success) apply to what the change introduces; for the rest write \`na_reason: "n/a: unchanged from shipped"\`. Every state you do draw says how a user reaches it (\`reach:\`). If a rule under the frame's decisions prevents the case, draw nothing for it. In \`copy.yaml\`, mark a string that is used unchanged from \`en.json\` with \`shipped: true\`, and give every new or changed string its manifest row and a one-line \`why\`. \`design:check\` fails on a scene or a new string with no manifest row.
+Build only what the frame's change manifest lists. Make a scene only for a surface in the manifest, and name the manifest row on its \`scenes:\` row in \`state-matrix.yaml\`. No scene for UI the frame marks unchanged. Do not draw an \`adjacent\` row. The four required states (loading, empty, error, success) apply to what the change introduces; for the rest write \`na_reason: "n/a: unchanged from shipped"\`. Every state you do draw says how a user reaches it (\`reach:\`). If a rule in the frame's \`## Decided\` section prevents the case, draw nothing for it. In \`copy.yaml\`, mark a string that is used unchanged from \`en.json\` with \`shipped: true\`, and give every new or changed string its manifest row and a one-line \`why\`. \`design:check\` fails on a scene or a new string with no manifest row.
 
 ${captureSteps}
 

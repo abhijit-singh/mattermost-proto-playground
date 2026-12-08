@@ -105,7 +105,9 @@ export function buildBrief(slug, kind, persona) {
       section(frame, 'Problem'),
       section(frame, 'Outcome'),
       section(frame, 'Users'),
+      section(frame, 'Decided'),
       section(frame, 'Claims'),
+      section(research, 'Claims'),
       section(frame, 'Assumptions'),
       persona ? `persona: ${persona}` : '',
     ]
@@ -119,6 +121,7 @@ export function buildBrief(slug, kind, persona) {
     section(frame, 'Baseline map'),
     section(frame, 'Baseline images'),
     section(frame, 'Shipped behavior to keep'),
+    section(frame, 'Decided'),
     section(frame, 'Claims'),
     section(research, 'Claims'),
     section(frame, 'Change manifest'),

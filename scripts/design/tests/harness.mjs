@@ -80,6 +80,9 @@ Kinds of object:
   'Shipped behavior to keep': `| Screen | Interaction or string | Where |
 | --- | --- | --- |
 | Policy list | A row click opens the policy | policies.tsx:40 |`,
+  Decided: `| Rule | From |
+| --- | --- |
+| AP3 The delete confirmation stays as shipped | design/decisions/access-policies.md |`,
   Claims: `| ID | Claim | Evidence | Where and when |
 | --- | --- | --- | --- |
 | C1 | A deleted attribute stays in the policy's rules | seen | baseline policy-editor.png, 2026-12-08 |`,

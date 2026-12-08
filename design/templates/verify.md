@@ -10,3 +10,5 @@ pass:
 ## Images
 
 ## Differences from shipped
+
+## Challenges a decision

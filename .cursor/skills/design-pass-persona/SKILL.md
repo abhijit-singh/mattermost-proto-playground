@@ -26,4 +26,6 @@ Read `node scripts/design/brief.mjs <slug> persona <persona>` and that one profi
 
 The brief lists the run's claims about product behavior with their evidence. A friction that depends on a `read` or `assumed` claim says so.
 
+The brief has a `## Decided` section: rules a person has already decided. Do not ask for one to be undone as a fix or a friction. If you think one is wrong, write it under `## Challenges a decision` with your reason. It is shown in the pull request. It does not lower a score and does not earn another round. Set `blocker: true` only for something that stops the task and is not ruled out by a decided rule.
+
 This finding is synthetic. Do not present it as customer evidence. Do not read a critique sample. The critique step picks that profile from the FY26 catalog. Do not invent a persona.

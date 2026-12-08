@@ -47,6 +47,32 @@ export function frameFindings(request) {
   failures.push(...manifestFailures(frame));
   failures.push(...controlFailures(frame));
   failures.push(...claimFailures(request, frame));
+  failures.push(...decidedFailures(frame));
+  return failures;
+}
+
+function decidedFailures(frame) {
+  const section = mdSection(frame, 'Decided');
+  if (section == null) {
+    return ['frame.md has no ## Decided section.'];
+  }
+  const failures = [];
+  const rows = frameTable(frame, 'Decided');
+  if (!rows.length && !/^none\b/im.test(section)) {
+    failures.push(
+      'Decided has no row. Copy the rules that apply from design/decisions/, or write "None: <why>".',
+    );
+  }
+  for (const row of rows) {
+    if (!bare(row.rule) || !bare(row.from)) {
+      failures.push('A Decided row needs both the rule and where it is from.');
+    }
+  }
+  for (const [file] of section.matchAll(/design\/decisions\/[\w./-]+\.md/g)) {
+    if (!fs.existsSync(path.join(repoRoot, file))) {
+      failures.push(`Decided cites ${file}, which does not exist.`);
+    }
+  }
   return failures;
 }
 

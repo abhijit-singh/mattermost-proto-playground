@@ -38,6 +38,13 @@ Interactions on the touched screens, and the validation and error strings their 
 | Screen | Interaction or string | Where |
 | ------ | --------------------- | ----- |
 
+## Decided
+
+Rules a person has already decided that apply to this change: the rows that apply from `design/decisions/`, decisions the source records, and anything the kickoff says must not change. Reviewers are given this section. Write `None: <why>` when nothing applies.
+
+| Rule | From |
+| ---- | ---- |
+
 ## Claims
 
 Every statement about how the product behaves that this frame relies on. A claim that is only `read` or `assumed` is unconfirmed: it cannot be the reason for a manifest row, a treatment or a string, and it goes to the top of the pull request as a question.
