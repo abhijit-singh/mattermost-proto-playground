@@ -15,14 +15,6 @@ states:
     required: true
     scene: policy-detail-deleted-attribute
     na_reason: null
-  - id: attributes-delete-confirm
-    required: true
-    scene: attributes-delete-confirm
-    na_reason: null
-  - id: attributes-after-delete
-    required: true
-    scene: attributes-after-delete
-    na_reason: null
   - id: policy-list-deleted-attribute
     required: true
     scene: policy-list-deleted-attribute

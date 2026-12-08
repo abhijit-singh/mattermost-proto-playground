@@ -25,7 +25,6 @@ type Props = {
 export default function PolicyListPage({ onOpenPolicy }: Props) {
   return (
     <SystemConsoleFrame
-      section="policies"
       header={<AdminConsoleHeader title="Membership Policies" />}
       footer={<AdminConsoleFooter saveDisabled />}
     >

@@ -44,7 +44,6 @@ export default function PolicyDetailPage({ onBack }: Props) {
 
   return (
     <SystemConsoleFrame
-      section="policies"
       header={
         <AdminConsoleHeader
           title="Edit Membership Policy"

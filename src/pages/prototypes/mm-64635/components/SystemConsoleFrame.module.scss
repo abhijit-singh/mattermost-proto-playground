@@ -30,24 +30,6 @@
 
   &__header {
     flex-shrink: 0;
-
-    &--with-subtitle {
-      border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
-
-      // The subtitle sits inside the same white stripe as the title row.
-      > :first-child {
-        border-bottom: none;
-      }
-    }
-  }
-
-  &__subtitle {
-    margin: calc(var(--spacing-s) * -1) 0 0;
-    padding: 0 var(--spacing-xl) var(--spacing-l);
-    font-family: var(--font-family-body);
-    font-size: var(--font-size-100);
-    line-height: var(--line-height-100);
-    color: rgba(var(--center-channel-color-rgb), 0.72);
   }
 
   &__scroll {

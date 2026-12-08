@@ -1,87 +1,10 @@
-// Stand-in rows for the prototype. Clearance is the attribute the Mission
-// rooms membership policy still names after it is deleted from Attribute
-// Management.
+// Stand-in rows for the prototype. Clearance was deleted from Attribute
+// Management, and the Mission rooms membership policy still names it.
 
 export type AttributeType = 'text' | 'select' | 'multiselect' | 'ranked';
 
-export type AttributeRow = {
-  id: string;
-  name: string;
-  type: AttributeType;
-  appliesTo: 'Users' | 'Channels';
-  source: string;
-  options: string;
-  readOnly?: boolean;
-};
-
 export const CLEARANCE_ATTRIBUTE = 'Clearance';
 export const AFFECTED_POLICY = 'Mission rooms';
-
-export const ATTRIBUTE_TYPE_LABEL: Record<AttributeType, string> = {
-  text: 'Text',
-  select: 'Select',
-  multiselect: 'Multiselect',
-  ranked: 'Ranked',
-};
-
-export const ATTRIBUTES: AttributeRow[] = [
-  {
-    id: 'classification',
-    name: 'Classification',
-    type: 'ranked',
-    appliesTo: 'Channels',
-    source: 'Classification Markings',
-    options: '6 options',
-    readOnly: true,
-  },
-  {
-    id: 'clearance',
-    name: CLEARANCE_ATTRIBUTE,
-    type: 'ranked',
-    appliesTo: 'Users',
-    source: 'Managed here',
-    options: '4 options',
-  },
-  {
-    id: 'department',
-    name: 'Department',
-    type: 'select',
-    appliesTo: 'Users',
-    source: 'Managed here',
-    options: '4 options',
-  },
-  {
-    id: 'device-type',
-    name: 'Device_Type',
-    type: 'multiselect',
-    appliesTo: 'Users',
-    source: 'Managed here',
-    options: '5 options',
-  },
-  {
-    id: 'duty-station',
-    name: 'Duty station',
-    type: 'text',
-    appliesTo: 'Users',
-    source: 'Managed here',
-    options: 'Free Text',
-  },
-  {
-    id: 'nationality',
-    name: 'Nationality',
-    type: 'select',
-    appliesTo: 'Users',
-    source: 'Managed here',
-    options: '4 options',
-  },
-];
-
-export function attributesForScene(includeClearance: boolean): AttributeRow[] {
-  if (includeClearance) {
-    return ATTRIBUTES;
-  }
-  return ATTRIBUTES.filter((row) => row.id !== 'clearance');
-}
 
 export type PolicyRow = {
   id: string;

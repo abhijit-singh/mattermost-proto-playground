@@ -1,25 +1,19 @@
 // System Console page built from the compass-design admin-console layout
 // specimen (src/guidelines/layouts/admin-console): AdminConsoleSidebar,
 // AdminConsoleHeader, a Scrollbar workspace of AdminPanels, AdminConsoleFooter.
-// why no Compass fits: AdminConsoleHeader has no subtitle slot. Attribute
-// Management ships one, so `subtitle` renders a line under the header stripe.
 import type { ReactNode } from 'react';
 import { AdminConsoleSidebar } from '@mattermost/compass-proto';
 import type { AdminConsoleSidebarGroupModel } from '@mattermost/compass-proto';
 import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
 import styles from './SystemConsoleFrame.module.scss';
 
-type ConsoleSection = 'attributes' | 'policies';
-
 type Props = {
-  section: ConsoleSection;
   header: ReactNode;
-  subtitle?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
 };
 
-function sidebarGroups(section: ConsoleSection): AdminConsoleSidebarGroupModel[] {
+function sidebarGroups(): AdminConsoleSidebarGroupModel[] {
   return [
     {
       key: 'about',
@@ -57,10 +51,10 @@ function sidebarGroups(section: ConsoleSection): AdminConsoleSidebarGroupModel[]
       categoryLabel: 'System Attributes',
       categoryIconKey: 'compliance',
       items: [
-        { name: 'Attribute Management', active: section === 'attributes' },
+        { name: 'Attribute Management' },
         { name: 'Session Attributes' },
         { name: 'Attribute-Based Access' },
-        { name: 'Membership Policies', active: section === 'policies' },
+        { name: 'Membership Policies', active: true },
         { name: 'Permission Policies' },
       ],
     },
@@ -84,9 +78,7 @@ function sidebarGroups(section: ConsoleSection): AdminConsoleSidebarGroupModel[]
 }
 
 export default function SystemConsoleFrame({
-  section,
   header,
-  subtitle,
   footer,
   children,
 }: Props) {
@@ -97,20 +89,11 @@ export default function SystemConsoleFrame({
           consoleTitle="System Console"
           userHandle="@admin"
           userDisplayName="Admin"
-          groups={sidebarGroups(section)}
+          groups={sidebarGroups()}
         />
       </div>
       <div className={styles['system-console__main']}>
-        <div
-          className={`${styles['system-console__header']} ${
-            subtitle ? styles['system-console__header--with-subtitle'] : ''
-          }`}
-        >
-          {header}
-          {subtitle ? (
-            <p className={styles['system-console__subtitle']}>{subtitle}</p>
-          ) : null}
-        </div>
+        <div className={styles['system-console__header']}>{header}</div>
         <div className={styles['system-console__scroll']}>
           <Scrollbar>
             <div className={styles['system-console__panels']}>{children}</div>

@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react';
 import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
 import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
-import AttributesAfterDelete from './scenes/AttributesAfterDelete';
-import AttributesDeleteConfirm from './scenes/AttributesDeleteConfirm';
 import PolicyDetailDeletedAttribute from './scenes/PolicyDetailDeletedAttribute';
 import PolicyListDeletedAttribute from './scenes/PolicyListDeletedAttribute';
 import { isSceneId, SCENES, type SceneId } from './mm64635Scenes';
 
 export default function Mm64635() {
   const { setCenterSlot } = usePrototypeChrome();
-  const [scene, setScene] = useState<SceneId>('attributes-delete-confirm');
+  const [scene, setScene] = useState<SceneId>('policy-list-deleted-attribute');
 
   useEffect(() => {
     setCenterSlot(
@@ -32,14 +30,6 @@ export default function Mm64635() {
 
 function renderScene(scene: SceneId, setScene: (next: SceneId) => void) {
   switch (scene) {
-    case 'attributes-delete-confirm':
-      return (
-        <AttributesDeleteConfirm
-          onDeleted={() => setScene('attributes-after-delete')}
-        />
-      );
-    case 'attributes-after-delete':
-      return <AttributesAfterDelete />;
     case 'policy-list-deleted-attribute':
       return (
         <PolicyListDeletedAttribute
