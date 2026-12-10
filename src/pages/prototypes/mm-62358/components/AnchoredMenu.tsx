@@ -1,0 +1,156 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import { createPortal } from 'react-dom';
+import { PopoverMenu } from '@mattermost/compass-ui/components/popover-menu';
+import styles from './AnchoredMenu.module.scss';
+
+export type MenuPlacement = 'below' | 'end';
+
+type Point = { left: number; top: number; origin: string };
+
+type AnchoredMenuProps = {
+  anchorRef: RefObject<HTMLElement | null>;
+  label: string;
+  onClose: () => void;
+  placement?: MenuPlacement;
+  /** Portal root, so a sibling menu can ignore presses on this one. */
+  rootRef?: RefObject<HTMLDivElement | null>;
+  /** Other open menus that should not count as an outside press. */
+  ignoreRefs?: Array<RefObject<HTMLElement | null>>;
+  children: ReactNode;
+};
+
+function spacingPx(name: string): number {
+  const raw = getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
+  const value = Number.parseFloat(raw);
+  return Number.isFinite(value) ? value : 0;
+}
+
+/**
+ * Host for a Compass menu: portal, fixed position, outside press, and Escape.
+ * PopoverMenu is the visual chrome only.
+ */
+export function AnchoredMenu({
+  anchorRef,
+  label,
+  onClose,
+  placement = 'below',
+  rootRef: rootRefProp,
+  ignoreRefs = [],
+  children,
+}: AnchoredMenuProps) {
+  const innerRef = useRef<HTMLDivElement>(null);
+  const rootRef = rootRefProp ?? innerRef;
+  const [open, setOpen] = useState(true);
+  const [point, setPoint] = useState<Point | null>(null);
+
+  const close = useCallback(() => setOpen(false), []);
+
+  const place = useCallback(() => {
+    const anchor = anchorRef.current;
+    const el = rootRef.current;
+    if (!anchor || !el) return;
+    const rect = anchor.getBoundingClientRect();
+    const pad = spacingPx('--spacing-xs');
+    const width = el.offsetWidth;
+    const height = el.offsetHeight;
+    const viewWidth = document.documentElement.clientWidth;
+    const viewHeight = document.documentElement.clientHeight;
+
+    let left = rect.left;
+    let top = rect.bottom;
+    let origin = 'top left';
+
+    if (placement === 'end') {
+      const overlap = spacingPx('--spacing-xs');
+      left = rect.right - overlap;
+      top = rect.top - overlap;
+      origin = 'top left';
+      if (left + width > viewWidth - pad) {
+        left = rect.left - width + overlap;
+        origin = 'top right';
+      }
+    } else {
+      left = rect.right - width;
+      origin = 'top right';
+      if (left < pad) {
+        left = rect.left;
+        origin = 'top left';
+      }
+      top = rect.bottom;
+      if (top + height > viewHeight - pad) {
+        top = rect.top - height;
+        origin = origin === 'top right' ? 'bottom right' : 'bottom left';
+      }
+    }
+
+    left = Math.max(pad, Math.min(left, viewWidth - width - pad));
+    top = Math.max(pad, Math.min(top, viewHeight - height - pad));
+    setPoint({ left, top, origin });
+  }, [anchorRef, placement, rootRef]);
+
+  useLayoutEffect(() => {
+    place();
+  }, [place]);
+
+  useEffect(() => {
+    const inside = (
+      target: EventTarget | null,
+      ref: RefObject<HTMLElement | null>,
+    ) => target instanceof Node && !!ref.current?.contains(target);
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (inside(event.target, rootRef)) return;
+      if (inside(event.target, anchorRef)) return;
+      if (ignoreRefs.some((ref) => inside(event.target, ref))) return;
+      close();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      anchorRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('resize', place);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('resize', place);
+    };
+  }, [anchorRef, close, ignoreRefs, place, rootRef]);
+
+  return createPortal(
+    <div
+      ref={rootRef}
+      className={styles.menu}
+      style={{
+        left: point?.left ?? -9999,
+        top: point?.top ?? 0,
+        visibility: point ? 'visible' : 'hidden',
+        ['--popover-transform-origin' as string]: point?.origin ?? 'top left',
+      }}
+    >
+      <PopoverMenu
+        open={open}
+        onExited={onClose}
+        role="menu"
+        aria-label={label}
+      >
+        {children}
+      </PopoverMenu>
+    </div>,
+    document.body,
+  );
+}

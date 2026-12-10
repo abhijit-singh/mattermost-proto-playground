@@ -1,0 +1,203 @@
+# Reused strings keep their en.json key. New strings are the managed-category workflow.
+strings:
+  - key: sidebar.types.channels
+    text: CHANNELS
+    status: reuse
+  - key: sidebar.types.direct_messages
+    text: DIRECT MESSAGES
+    status: reuse
+  - key: sidebar.types.favorites
+    text: FAVORITES
+    status: reuse
+  - key: sidebar_left.sidebar_category_menu.createCategory
+    text: Create New Category
+    status: reuse
+  - key: sidebar_left.sidebar_category_menu.deleteCategory
+    text: Delete Category
+    status: reuse
+  - key: sidebar_left.sidebar_category_menu.muteCategory
+    text: Mute Category
+    status: reuse
+  - key: sidebar_left.sidebar_category_menu.unmuteCategory
+    text: Unmute Category
+    status: reuse
+  - key: sidebar_left.sidebar_category_menu.renameCategory
+    text: Rename Category
+    status: reuse
+  - key: sidebar_left.sidebar_category_menu.viewCategory
+    text: Mark category as read
+    status: reuse
+  - key: sidebar_left.sidebar_category_menu.editCategory
+    text: '{name} category options'
+    status: reuse
+  - key: sidebar.sort
+    text: Sort
+    status: reuse
+  - key: sidebar.sortedManually
+    text: Manually
+    status: reuse
+  - key: user.settings.sidebar.sortAlpha
+    text: Alphabetically
+    status: reuse
+  - key: sidebar.sortedByRecencyLabel
+    text: Recent activity
+    status: reuse
+  - key: create_category_modal.create
+    text: Create
+    status: reuse
+  - key: generic_modal.cancel
+    text: Cancel
+    status: reuse
+  - key: delete_category_modal.delete
+    text: Delete
+    status: reuse
+  - key: delete_category_modal.deleteCategory
+    text: Delete this category?
+    status: reuse
+  - key: delete_category_modal.helpText
+    text: Channels in {category_name} will move back to the Channels and Direct messages categories. You're not removed from any channels.
+    status: reuse
+  - key: edit_category_modal.placeholder
+    text: Name your category
+    status: reuse
+  - key: edit_category_modal.helpText
+    text: Drag channels into this category to organize your sidebar.
+    status: reuse
+  - key: default_category.placeholder_focused
+    text: Select category or type a new one
+    status: reuse
+  - key: default_category.create_new_prefix
+    text: 'Create new category: '
+    status: reuse
+  - key: sidebar_left.sidebar_channel_menu.moveTo
+    text: Move to...
+    status: reuse
+  - key: sidebar_left.sidebar_channel_menu.moveTo.disabled
+    text: Channels in managed categories can't be moved from here. Edit the Channel Settings to change its category.
+    status: reuse
+  - key: sidebar_left.sidebar_channel_menu.favoriteChannel
+    text: Favorite
+    status: reuse
+  - key: channelHeader.removeFromFavorites
+    text: Remove from Favorites
+    status: reuse
+  - key: channelHeader.managedCategoryFavoriteDisabled
+    text: Channels in managed categories cannot be favorited.
+    status: reuse
+  - key: sidebar_left.sidebar_channel_menu.muteChannel
+    text: Mute Channel
+    status: reuse
+  - key: sidebar_left.sidebar_channel_menu.markAsRead
+    text: Mark as Read
+    status: reuse
+  - key: sidebar_left.sidebar_channel_menu.leaveChannel
+    text: Leave Channel
+    status: reuse
+  - key: sidebar_left.sidebar_channel_menu.leaveConversation
+    text: Close Conversation
+    status: reuse
+  - key: sidebar_left.sidebar_channel_menu.moveToNewCategory
+    text: New Category
+    status: reuse
+  - key: channel_modal.modalTitle
+    text: Create a new channel
+    status: reuse
+  - key: channel_modal.createNew
+    text: Create channel
+    status: reuse
+  - key: channel_modal.name.label
+    text: Channel name
+    status: reuse
+  - key: channel_modal.name.placeholder
+    text: Enter a name for your new channel
+    status: reuse
+  - key: managed_category.label
+    text: Managed category (optional)
+    status: reuse
+  - key: managed_category.placeholder
+    text: Choose a managed category (optional)
+    status: reuse
+  - key: channel_settings.modal.title
+    text: Channel Settings
+    status: reuse
+  - key: channel_settings.tab.info
+    text: Info
+    status: reuse
+  - key: saveChangesPanel.message
+    text: You have unsaved changes
+    status: reuse
+  - key: saveChangesPanel.save
+    text: Save
+    status: reuse
+  - key: saveChangesPanel.cancel
+    text: Undo
+    status: reuse
+  - key: managed_category.create
+    text: Create Managed Category
+    status: new
+  - key: managed_category.promote
+    text: Promote to Managed Category
+    status: new
+  - key: managed_category.promote_button
+    text: Promote
+    status: new
+  - key: managed_category.add
+    text: Add Channels
+    status: new
+  - key: managed_category.add_button
+    text: Add
+    status: new
+  - key: managed_category.remove
+    text: Remove Channels
+    status: new
+  - key: managed_category.remove_button
+    text: Remove
+    status: new
+  - key: managed_category.rename_button
+    text: Rename
+    status: new
+  - key: managed_category.name_label
+    text: Category name
+    status: new
+  - key: managed_category.channels_label
+    text: Channels
+    status: new
+  - key: managed_category.choose_channels
+    text: Choose channels
+    status: new
+  - key: managed_category.create_body
+    text: Everyone in the channels you add will see those channels in this category. They can't drag them out. To change it later, edit Managed category in Channel Settings.
+    status: new
+  - key: managed_category.promote_body
+    text: Everyone in the channels below will see them in this category. They can't drag them out. Anything listed as staying remains in {category}. A name already used by a managed category adds these channels to that category. To change it later, edit Managed category in Channel Settings.
+    status: new
+  - key: managed_category.rename_body
+    text: This renames the category on the channels you can see. A channel you have not joined keeps its current category name. A member who is in both a channel you rename and a channel you have not joined will see two categories.
+    status: new
+  - key: managed_category.remove_body
+    text: Everyone in a channel you remove will see it leave {name} and return to their own sidebar. You're not removing anyone from a channel. If you remove every channel you can see, {name} leaves your sidebar. To put a channel back, set Managed category in Channel Settings.
+    status: new
+  - key: managed_category.unchanged
+    text: '{channel} is unchanged. Choose Create to try again.'
+    status: new
+  - key: managed_category.staying
+    text: Staying in {category}
+    status: new
+  - key: managed_category.moving
+    text: Moving
+    status: new
+  - key: managed_category.visible_channels
+    text: Channels you can see
+    status: new
+  - key: managed_category.direct_message
+    text: Direct message
+    status: new
+  - key: managed_category.group_message
+    text: Group message
+    status: new
+  - key: managed_category.access_denied
+    text: An access policy denies changing this channel
+    status: new
+  - key: managed_category.no_channels
+    text: No channels
+    status: new
