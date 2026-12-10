@@ -39,9 +39,9 @@ Repeat until a step ends the run:
 
 1. Run `npm run design:next -- <slug> --json` once for this step. It saves `request.yaml` while it plans, so never run it again to re-read output.
 2. Read the output:
-   - A non-zero exit (2) means the checkout is dirty, has diverged, or could not fast-forward. There is no JSON. Print the `STOP` line from stderr and end the run.
+   - A non-zero exit (2) means the checkout is dirty, has diverged, or could not fast-forward. There is no JSON. Print the `STOP` line from stderr. If its reason says the checkout is dirty, commit as in "Commit", then end the run. The next `/design-pass` starts clean. If it diverged or the fast-forward failed, end the run without a commit.
    - Otherwise stdout starts with `commit:` and `design_pass_version:` lines. A checkout that was behind prints them again after it fast-forwards. Use the last JSON object in stdout. A stop step also prints a `STOP` line after the JSON.
-3. If this step is the same as the step just run (same `kind` and `next`, and the same `sample`, `persona`, or `steps`), that step did not finish. Commit, print the changed files, and end the run with `STOP escalate | prs=0 | targets=none | sha=<last commit: line> | reason=<next> returned without completing.`
+3. Compare this step's JSON object with the previous step's, every field: `kind`, `next`, `agent`, `sample`, `persona`, `round`, `attempt`, `reason`, and any other field. Compare `steps` entry by entry the same way. A field missing from both counts as equal. If the two objects are identical, the previous step did not finish. Commit, print the changed files, and end the run with `STOP escalate | prs=0 | targets=none | sha=<last commit: line> | reason=<next> returned without completing.` A step that moved on differs in at least one field, such as the second critique batch (samples 2 and 3 after sample 1) or a build with a new `round`.
 4. Commit. `wait` and `stop` steps change `request.yaml` too, so this comes before acting on them.
 5. Act on `kind`, below.
 
