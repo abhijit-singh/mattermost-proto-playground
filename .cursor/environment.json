@@ -16,10 +16,6 @@
     {
       "name": "Prototype playground (Vite preview)",
       "port": 4173
-    },
-    {
-      "name": "Mattermost",
-      "port": 8065
     }
   ]
 }
