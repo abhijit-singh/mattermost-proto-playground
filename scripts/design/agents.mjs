@@ -54,6 +54,8 @@ A person is required only for an escalation, or when the outcome cannot be groun
 
 const followRules = `Follow \`design/standing-rules.md\`.`;
 
+const startsFrom = `Start each new control or message from its manifest row's Starts from.`;
+
 const judgeRules = `Read \`design/standing-rules.md\`. A broken rule goes in the Fix cell of the line it affects. It is not, on its own, a reason to fail the round.`;
 
 const openFindings = `If \`design/<slug>/open-findings.md\` exists, read it before you change anything. Each item is a reviewer's suggestion, not a task. Take it when it fits the frame and the chosen option and makes the design better; otherwise leave it.`;
@@ -69,7 +71,7 @@ Write \`design/<slug>/frame.md\` from \`design/templates/frame.md\`. Cover the p
 
 Keep any outcome, users, customer words, or decider already copied from the source. Do not replace them.
 
-Fill \`## Change manifest\` with one row for each thing the run will change. It caps the scope: build and explore draw nothing else, so leave out what the source does not ask for. Go beyond the source only on a \`compliance:\` or \`3x:\` ground. Anything else you would add is an open question, not a row. A compliance point or shipped bug next to the change is an \`adjacent\` row, and it is not drawn.
+Fill \`## Change manifest\` with one row for each thing the run will change. It caps the scope: build and explore draw nothing else, so leave out what the source does not ask for. Go beyond the source only on a \`compliance:\` or \`3x:\` ground. Anything else you would add is an open question, not a row. A compliance point or shipped bug next to the change is an \`adjacent\` row, and it is not drawn. For a row that adds a control or message, fill Starts from with the nearest existing pattern on that screen (\`path:line\`), or \`none on this screen\`.
 
 ${followRules}
 
@@ -80,9 +82,9 @@ Use the \`design-pass-lookup\` subagent for read-only questions. This stage does
 
 Write \`design/<slug>/research.md\` from \`design/templates/research.md\`. Cover prior decisions, Seeds, earlier Figma reached through links, the last 2–3 releases on the surface, sibling work, and outside precedent.
 
-Copy the lines under \`## Area decisions\` in \`design/standing-rules.md\` that apply to this surface into \`## Prior decisions\`.
+Copy the lines under \`## Area decisions\` in \`design/standing-rules.md\` that apply to this surface into \`## Prior decisions\`. Note a shipped precedent the frame's Starts from missed.
 
-When \`request.yaml\` has \`compliance: true\`, add \`## Control table\` with 3 to 10 controls drawn from NIST 800-53, 800-207, 800-162, DoD Zero Trust, ACP 240, and NATO STANAG. Rubric line 10 checks that table.
+When \`request.yaml\` has \`compliance: true\`, add \`## Control table\` with 3 to 10 controls drawn from NIST 800-53, 800-207, 800-162, DoD Zero Trust, ACP 240, and NATO STANAG. Rubric line 10 checks that table. A row states the requirement ("doesn't rely on color alone"), not a widget ("has a text tag"). A control that applies to a neighbouring screen is an \`adjacent\` manifest row, not a new scene.
 
 You may mark the frame invalid once with \`--set frame_invalid=true\`. A second invalidation escalates. The script counts it.
 
@@ -91,7 +93,7 @@ Use \`design-pass-lookup\` for read-only questions. If a sibling repo is missing
 
 Write \`design/<slug>/options.md\` from \`design/templates/options.md\`. Two or three options, differing in interaction model, not in styling. Each option has an \`After-flow\`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
 
-${followRules}
+${followRules} ${startsFrom}
 
 ${openFindings} ${manifestAdds}
 
@@ -147,7 +149,7 @@ Write the prototype under \`src/pages/prototypes/<slug>/\` with \`scenes/\`, not
 
 Make a scene only for a surface in the frame's change manifest, and name its row on the scene's \`scenes:\` entry in \`state-matrix.yaml\`. Do not draw an \`adjacent\` row. The four required states apply to what the change introduces; for the rest write \`na_reason: "n/a: unchanged from shipped"\`. Every other required state is present or \`n/a\` with a reason.
 
-${followRules}
+${followRules} ${startsFrom}
 
 ${openFindings} ${manifestAdds}
 

@@ -28,7 +28,7 @@ Write the prototype under `src/pages/prototypes/<slug>/` with `scenes/`, not `vi
 
 Make a scene only for a surface in the frame's change manifest, and name its row on the scene's `scenes:` entry in `state-matrix.yaml`. Do not draw an `adjacent` row. The four required states apply to what the change introduces; for the rest write `na_reason: "n/a: unchanged from shipped"`. Every other required state is present or `n/a` with a reason.
 
-Follow `design/standing-rules.md`.
+Follow `design/standing-rules.md`. Start each new control or message from its manifest row's Starts from.
 
 If `design/<slug>/open-findings.md` exists, read it before you change anything. Each item is a reviewer's suggestion, not a task. Take it when it fits the frame and the chosen option and makes the design better; otherwise leave it. An `add:` you take must fit a surface already in the change manifest. Leave one that needs a new surface.
 

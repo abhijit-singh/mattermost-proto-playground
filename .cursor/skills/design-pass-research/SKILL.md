@@ -24,9 +24,9 @@ A person is required only for an escalation, or when the outcome cannot be groun
 
 Write `design/<slug>/research.md` from `design/templates/research.md`. Cover prior decisions, Seeds, earlier Figma reached through links, the last 2–3 releases on the surface, sibling work, and outside precedent.
 
-Copy the lines under `## Area decisions` in `design/standing-rules.md` that apply to this surface into `## Prior decisions`.
+Copy the lines under `## Area decisions` in `design/standing-rules.md` that apply to this surface into `## Prior decisions`. Note a shipped precedent the frame's Starts from missed.
 
-When `request.yaml` has `compliance: true`, add `## Control table` with 3 to 10 controls drawn from NIST 800-53, 800-207, 800-162, DoD Zero Trust, ACP 240, and NATO STANAG. Rubric line 10 checks that table.
+When `request.yaml` has `compliance: true`, add `## Control table` with 3 to 10 controls drawn from NIST 800-53, 800-207, 800-162, DoD Zero Trust, ACP 240, and NATO STANAG. Rubric line 10 checks that table. A row states the requirement ("doesn't rely on color alone"), not a widget ("has a text tag"). A control that applies to a neighbouring screen is an `adjacent` manifest row, not a new scene.
 
 You may mark the frame invalid once with `--set frame_invalid=true`. A second invalidation escalates. The script counts it.
 

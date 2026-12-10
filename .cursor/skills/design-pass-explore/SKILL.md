@@ -24,7 +24,7 @@ A person is required only for an escalation, or when the outcome cannot be groun
 
 Write `design/<slug>/options.md` from `design/templates/options.md`. Two or three options, differing in interaction model, not in styling. Each option has an `After-flow`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
 
-Follow `design/standing-rules.md`.
+Follow `design/standing-rules.md`. Start each new control or message from its manifest row's Starts from.
 
 If `design/<slug>/open-findings.md` exists, read it before you change anything. Each item is a reviewer's suggestion, not a task. Take it when it fits the frame and the chosen option and makes the design better; otherwise leave it. An `add:` you take must fit a surface already in the change manifest. Leave one that needs a new surface.
 
