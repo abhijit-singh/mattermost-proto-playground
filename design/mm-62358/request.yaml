@@ -1,0 +1,96 @@
+slug: mm-62358
+title: mm-62358
+source_kind: issue
+source_ref: "https://mattermost.atlassian.net/jira/browse/MM-62358"
+source_fetch: source-file
+tier: prototype
+size: large
+rounds_max: 10
+compliance: true
+mode: autopilot
+rules_fired:
+  - "tweak:surface-change:sidebar+channel+labels"
+  - "size-small:default"
+  - "compliance:labels"
+  - "signal:surface:tweak:sidebar+channel+labels"
+size_signals:
+  novelty: unknown
+  interaction_depth: unknown
+  prior_art: unknown
+prototype: null
+baseline_images: null
+risk_flags: []
+risk_score: 0
+approval_required: pm-or-eng
+outcome_headline: "[INFERRED] Allow admins to create default sidebar categories and assign channels to them"
+users: "[INFERRED] Customers, every channel member, every user, team admins, and system admins"
+customer_words: null
+decider: Cursor Agent
+lighthouse_name: null
+verified: null
+needs_confirmation:
+  - field: outcome_headline
+    value: "[INFERRED] Allow admins to create default sidebar categories and assign channels to them"
+    added_by: triage
+stage_frame: pending
+stage_research: pending
+stage_explore: pending
+stage_critique_options: pending
+stage_build: pending
+stage_critique: pending
+stage_persona: pending
+stage_verify: pending
+stage_handoff: pending
+stage_check: pending
+frame_invalidations: 0
+research_invalidates_frame: false
+research_invalidation_applied: false
+options_round: 0
+options_phase: explore
+options_decision: null
+options_applied: false
+refine_used: false
+refine_option: null
+back_edge_research: false
+back_edge_frame: false
+late_back_edge: false
+recommended_option: null
+chosen_option: null
+chosen_by: null
+eligible_options: []
+fallback_options: []
+explorer_pick: null
+build_round: 0
+verify_round: 0
+verify_repairs: 0
+verify_repair_open: false
+last_verdict: null
+last_scores:
+
+previous_scores:
+
+previous_blockers: null
+regression_pending: false
+check_ok: false
+check_ran: false
+stop: null
+stop_reason: null
+prs: 0
+started_at: "2026-12-10T15:34:58Z"
+budget_minutes: 90
+inferred_fields:
+  - outcome_headline
+  - users
+inference_unreliable: []
+signals:
+  - kind: surface
+    tier: tweak
+    hits:
+      - sidebar
+      - channel
+      - labels
+designer_recommendation:
+  involve: true
+  reason: "Team-wide categories change the channel sidebar for every member, and the source leaves open who may create or promote them. That touches global chrome and a who-can-do-what decision, so the risk is at least 2 and compliance is on."
+commit: 78c2452d3afdefe91769e527965fdded20cf8be9
+design_pass_version: 2026-12-10.1
