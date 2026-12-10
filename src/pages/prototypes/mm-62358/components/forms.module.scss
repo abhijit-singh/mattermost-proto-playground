@@ -1,0 +1,107 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-l);
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-l);
+  }
+
+  &__scope {
+    margin: 0;
+    color: var(
+      --center-channel-color-muted,
+      rgba(var(--center-channel-color-rgb), 0.75)
+    );
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--error-text, var(--color-danger));
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+  }
+
+  &__heading {
+    margin: 0 0 var(--spacing-xs);
+    color: var(--center-channel-color);
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-100);
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+  }
+
+  &__row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-xs);
+    min-width: 0;
+    color: var(--center-channel-color);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+  }
+
+  &__glyph {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(
+      --center-channel-color-muted,
+      rgba(var(--center-channel-color-rgb), 0.75)
+    );
+    transform: translateY(var(--spacing-xxxxs));
+  }
+
+  &__note {
+    color: var(
+      --center-channel-color-muted,
+      rgba(var(--center-channel-color-rgb), 0.75)
+    );
+  }
+
+  &__checks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+  }
+
+  &__save {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-m);
+    margin-top: var(--spacing-s);
+    padding-top: var(--spacing-m);
+    border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+  }
+
+  &__save-message {
+    flex: 1;
+    margin: 0;
+    color: var(--center-channel-color);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--spacing-s);
+    flex-shrink: 0;
+  }
+}

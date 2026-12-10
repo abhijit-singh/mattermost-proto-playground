@@ -1,0 +1,58 @@
+{
+  "tier": {
+    "value": "prototype",
+    "confidence": "high",
+    "evidence": [
+      "Allow team admins to create categories that are available team-wide for better organization",
+      "Allow existing and new channels to be added to team-wide categories",
+      "Allow existing categories to be promoted as team-wide categories (TBD who should be able to do this)",
+      "Allow system admins to manage all categories in the channels view",
+      "Customers would like the ability to set a channel category for a channel and have that populate globally for every member in that channel."
+    ]
+  },
+  "size": {
+    "value": "large",
+    "confidence": "medium",
+    "evidence": [
+      "Allow team admins to create categories that are available team-wide for better organization",
+      "Allow existing and new channels to be added to team-wide categories",
+      "Allow existing categories to be promoted as team-wide categories (TBD who should be able to do this)",
+      "Allow system admins to manage all categories in the channels view"
+    ]
+  },
+  "compliance": {
+    "value": true,
+    "confidence": "high",
+    "evidence": [
+      "Allow existing categories to be promoted as team-wide categories (TBD who should be able to do this)",
+      "Allow team admins to create categories that are available team-wide for better organization",
+      "Allow system admins to manage all categories in the channels view"
+    ]
+  },
+  "outcome_headline": {
+    "value": "Allow admins to create default sidebar categories and assign channels to them",
+    "confidence": "high",
+    "evidence": [
+      "Allow admins to create default sidebar categories and assign channels to them"
+    ]
+  },
+  "users": {
+    "value": "Customers, every channel member, every user, team admins, and system admins",
+    "confidence": "high",
+    "evidence": [
+      "Customers would like the ability to set a channel category for a channel and have that populate globally for every member in that channel.",
+      "Every user has to create their own category right now and add those channels manually to it.",
+      "Allow team admins to create categories that are available team-wide for better organization",
+      "Allow system admins to manage all categories in the channels view"
+    ]
+  },
+  "customer_words": {
+    "value": null,
+    "confidence": "high",
+    "evidence": []
+  },
+  "designer_recommendation": {
+    "involve": true,
+    "reason": "Team-wide categories change the channel sidebar for every member, and the source leaves open who may create or promote them. That touches global chrome and a who-can-do-what decision, so the risk is at least 2 and compliance is on."
+  }
+}
