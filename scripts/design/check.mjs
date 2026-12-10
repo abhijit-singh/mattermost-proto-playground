@@ -13,6 +13,7 @@ import {
   listFiles,
   loadRequest,
   loadYaml,
+  manifestRows,
   packetDir,
   parseYaml,
   repoRoot,
@@ -73,6 +74,53 @@ function controlRows(markdown) {
 
 function prototypeDir(slug) {
   return path.join(repoRoot, 'src', 'pages', 'prototypes', slug);
+}
+
+const MANIFEST_SINCE = '2026-12-10.1';
+
+export function versionAtLeast(version, since) {
+  return (
+    version != null &&
+    String(version).localeCompare(since, undefined, { numeric: true }) >= 0
+  );
+}
+
+function drawnRows(frame) {
+  return manifestRows(frame).filter(
+    (row) => !/^adjacent\b/i.test(row.ground || ''),
+  );
+}
+
+export function scenesWithoutManifest(matrix, frame) {
+  const ids = new Set(drawnRows(frame).map((row) => row.id));
+  return (matrix.scenes || [])
+    .filter((scene) => scene && scene.id)
+    .filter(
+      (scene) =>
+        !String(scene.manifest ?? '')
+          .split(',')
+          .some((id) => ids.has(id.trim())),
+    )
+    .map((scene) => scene.id);
+}
+
+export function sceneKey(name) {
+  return String(name)
+    .replace(/\.tsx$/, '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-?scene$/, '');
+}
+
+export function sceneFilesNotListed(matrix, sceneFiles) {
+  const listed = new Set(
+    (matrix.scenes || [])
+      .filter((scene) => scene && scene.id)
+      .map((scene) => sceneKey(scene.id)),
+  );
+  return sceneFiles.filter((file) => !listed.has(sceneKey(file)));
 }
 
 export function checkPacket(slug) {
@@ -210,6 +258,34 @@ export function checkPacket(slug) {
       for (const state of matrix.states || []) {
         if (state.required && !state.scene && !state.na_reason) {
           failures.push(`State ${state.id} has no scene and no n/a reason.`);
+        }
+      }
+      if (versionAtLeast(request.design_pass_version, MANIFEST_SINCE)) {
+        const frameFile = path.join(dir, 'frame.md');
+        const frame = fs.existsSync(frameFile)
+          ? fs.readFileSync(frameFile, 'utf8')
+          : '';
+        if (!(matrix.scenes || []).some((scene) => scene && scene.id)) {
+          failures.push(
+            'state-matrix.yaml lists no scenes. Add one scenes: entry per scene, with its manifest row.',
+          );
+        }
+        for (const scene of scenesWithoutManifest(matrix, frame)) {
+          failures.push(
+            `Scene ${scene} has no change manifest row it may draw (adjacent rows are not drawn).`,
+          );
+        }
+        const scenesDir = path.join(prototypeDir(request.slug), 'scenes');
+        const sceneFiles = fs.existsSync(scenesDir)
+          ? fs
+              .readdirSync(scenesDir)
+              .filter((name) => name.endsWith('.tsx'))
+              .sort()
+          : [];
+        for (const file of sceneFilesNotListed(matrix, sceneFiles)) {
+          failures.push(
+            `scenes/${file} has no scenes: entry in state-matrix.yaml.`,
+          );
         }
       }
     }

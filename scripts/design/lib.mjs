@@ -444,6 +444,67 @@ export function parseScoreTable(markdown) {
   return lines;
 }
 
+export function manifestRows(frame) {
+  return sectionTable(frame, 'Change manifest').filter((row) => row.id);
+}
+
+export function sectionTable(markdown, heading) {
+  const match = new RegExp(`^## ${heading}\\s*$`, 'im').exec(markdown);
+  if (!match) {
+    return [];
+  }
+  const body = markdown.slice(match.index).split(/\r?\n/).slice(1);
+  const end = body.findIndex((line) => /^## /.test(line));
+  const lines = (end === -1 ? body : body.slice(0, end)).filter(
+    (line) => line.trim().startsWith('|') && !/^\|[\s|:-]*$/.test(line.trim()),
+  );
+  if (lines.length < 2) {
+    return [];
+  }
+  const cells = (line) =>
+    line
+      .split('|')
+      .slice(1, -1)
+      .map((cell) => cell.trim());
+  const header = cells(lines[0]).map((name) => name.toLowerCase());
+  return lines
+    .slice(1)
+    .map((line) => {
+      const row = cells(line);
+      return Object.fromEntries(
+        header.map((name, index) => [name, row[index] ?? '']),
+      );
+    })
+    .filter((row) => Object.values(row).some(Boolean));
+}
+
+const EMPTY_FIX = /^(|-|—|–|…|\.\.\.|none|n\/a)$/i;
+
+export function parseFixes(markdown) {
+  const fixes = [];
+  for (const line of markdown.split(/\r?\n/)) {
+    if (!line.trim().startsWith('|')) {
+      continue;
+    }
+    const cells = line
+      .split('|')
+      .slice(1, -1)
+      .map((cell) => cell.trim());
+    if (
+      cells.length < 6 ||
+      !/^\d+$/.test(cells[0]) ||
+      !/^[1-5]$/.test(cells[2])
+    ) {
+      continue;
+    }
+    const fix = cells[cells.length - 1];
+    if (!EMPTY_FIX.test(fix)) {
+      fixes.push({ id: Number(cells[0]), fix });
+    }
+  }
+  return fixes;
+}
+
 export function parseOptionsSample(markdown) {
   const sections = markdown.split(/^## /m).slice(1);
   const options = {};
@@ -506,7 +567,15 @@ export function loadRubric() {
   return JSON.parse(readText(path.join(here, 'rubric.json')));
 }
 
-export function scorePasses(scores, rubricLines, riskScore) {
+export function isMustPass(line, riskScore, baseline = false) {
+  return (
+    line.must_pass === true ||
+    (line.must_pass === 'risk>=2' && riskScore >= 2) ||
+    (line.must_pass === 'baseline' && baseline)
+  );
+}
+
+export function scorePasses(scores, rubricLines, riskScore, baseline = false) {
   const values = rubricLines
     .map((line) => scores[line.id])
     .filter((score) => score != null);
@@ -520,10 +589,7 @@ export function scorePasses(scores, rubricLines, riskScore) {
     return { ok: false, reason: 'mean is below 4' };
   }
   for (const line of rubricLines) {
-    const must =
-      line.must_pass === true ||
-      (line.must_pass === 'risk>=2' && riskScore >= 2);
-    if (must && scores[line.id] < 4) {
+    if (isMustPass(line, riskScore, baseline) && scores[line.id] < 4) {
       return { ok: false, reason: `must-pass line ${line.id} is below 4` };
     }
   }

@@ -27,7 +27,7 @@ Scripts decide the next step, the median score, the round count, and the checks.
 - The critique step picks one or two personas from `design/personas/` (the FY26 catalog's MissionOps panel). Do not invent a persona.
 - Build with `compass-build`. Review the prototype with `compass-review`. That review does not replace the rubric or `design:check`.
 - Do not run `compass-migrate` or `prototype-to-production`.
-- Emit writes drafts in the packet and does not post them. Open one playground pull request only when this tier built a prototype.
+- Emit writes drafts in the packet and does not post them. Open one playground pull request when this tier built a prototype, or when an explore run ended with options written. For an explore run it is a draft pull request with `emit/pr-body.md` unchanged as its body.
 - Stop at 90 minutes, or if you cannot finish within 50 USD. Both are escalations.
 - End with exactly one stop line and no text after it:
 
@@ -35,4 +35,4 @@ Scripts decide the next step, the median score, the round count, and the checks.
 STOP <skip|gap|escalate|emit> | prs=<0|1> | targets=<none|playground> | sha=<commit> | reason=<one sentence>
 ```
 
-`prs=1` and `targets=playground` only when a prototype was built. Every other stop is `prs=0` and `targets=none`.
+`prs=1` and `targets=playground` when a prototype was built, or when an explore run ended with options written, whether it stopped or an option was chosen. Every other stop is `prs=0` and `targets=none`.

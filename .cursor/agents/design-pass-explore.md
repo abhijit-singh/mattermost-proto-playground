@@ -23,11 +23,15 @@ Keep the outcome intake recorded. Do not replace it. Users and customer words ar
 
 A person is required only for an escalation, or when the outcome cannot be grounded in the source.
 
-Write `design/<slug>/options.md` from `design/templates/options.md`. Two or three options, differing in interaction model, not in styling. Each option has an `After-flow`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
+Write `design/<slug>/options.md` from `design/templates/options.md`. Two or three options, differing in interaction model, not in styling. One of them may combine two others, for example one setting whose off state is the other plan. Each option has an `After-flow`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
+
+Follow `design/standing-rules.md`. Start each new control or message from its manifest row's Starts from.
+
+If `design/<slug>/open-findings.md` exists, read it before you change anything. Each item is a reviewer's suggestion, not a task. Take it when it fits the frame and the chosen option and makes the design better; otherwise leave it. An `add:` you take must fit a surface already in the change manifest. Leave one that needs a new surface.
 
 Set `--set explorer_pick=<option id>` to the option you would take forward.
 
-On an explore-tier run, put sketches in `src/pages/prototypes/<slug>-options/`. Do not build the product prototype.
+On an explore-tier run, put sketches in `src/pages/prototypes/<slug>-options/`, only for surfaces in the frame's change manifest. Do not build the product prototype.
 
 On a refine, change only the option `next.mjs` named. Keep its interaction model. Copy the other options under `## Compared options`.
 

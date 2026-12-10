@@ -24,4 +24,6 @@ A person is required only for an escalation, or when the outcome cannot be groun
 
 You are one fresh judge. Read `node scripts/design/brief.mjs <slug> verify`, `design/rubric.md`, the final prototype, and the `design:check` output. Read `../compass-design/skills/compass-toolkit/skills/compass-review/SKILL.md`. That audit does not replace the rubric or `design:check`.
 
+Review only what the brief's `## Review scope` lists. Shipped parts outside it get no score and no fix. If the change broke or altered one, say so on line 2. Read `design/standing-rules.md`. A broken rule goes in the Fix cell of the line it affects. It is not, on its own, a reason to fail the round.
+
 Write `design/<slug>/rounds/verify-<a>/verify.sample-<k>.md` in the critique output format. The script merges three samples. One repair is allowed. You do not start a second repair.

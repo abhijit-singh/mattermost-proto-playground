@@ -1,7 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { die, loadRequest, packetDir, readText } from './lib.mjs';
+import {
+  die,
+  kebab,
+  loadRequest,
+  manifestRows,
+  packetDir,
+  readText,
+  sectionTable,
+} from './lib.mjs';
 
 function isMain() {
   return (
@@ -28,6 +36,103 @@ function chosenOption(markdown, optionId) {
   const parts = markdown.split(/^## Option /m).slice(1);
   const found = parts.find((part) => part.trim().startsWith(optionId));
   return found ? `## Option ${found.trim()}` : '';
+}
+
+const OPTION_FIELD =
+  /^(#{1,3} |(Interaction model|Precedent or novelty|Compass component map|Roadmap doors):)/i;
+
+function afterFlow(option) {
+  const lines = option.split(/\r?\n/);
+  const start = lines.findIndex((line) => /^#{2,3} After-flow\s*$/i.test(line));
+  if (start === -1) {
+    return '';
+  }
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => OPTION_FIELD.test(line));
+  return (end === -1 ? rest : rest.slice(0, end)).join('\n').trim();
+}
+
+export function reviewScope(frame, option) {
+  const rows = manifestRows(frame).filter(
+    (row) => !/^adjacent\b/i.test(row.ground || ''),
+  );
+  if (rows.length) {
+    return [
+      '## Review scope',
+      'Score only what these change manifest rows add or alter. Everything else is shipped.',
+      [
+        '| ID | Surface | Element | Change |',
+        '| --- | --- | --- | --- |',
+        ...rows.map(
+          (row) =>
+            `| ${row.id} | ${row.surface} | ${row.element} | ${row.change} |`,
+        ),
+      ].join('\n'),
+    ].join('\n\n');
+  }
+  const flow = afterFlow(option);
+  return [
+    '## Review scope',
+    'Score only what the chosen option adds or alters. Everything else is shipped.',
+    flow
+      ? `After-flow of the chosen option:\n\n${flow}`
+      : 'The chosen option has no after-flow. Score only what its section says changes.',
+  ].join('\n\n');
+}
+
+export function baselinePairs(frame, captures) {
+  const rows = sectionTable(frame, 'Baseline images').filter(
+    (row) => row.image,
+  );
+  if (!rows.length) {
+    return '';
+  }
+  const keys = rows.map((row) => kebab(row.screen || ''));
+  const owner = new Map();
+  for (const file of captures) {
+    const stem = path
+      .basename(file)
+      .replace(/\.[^.]+$/, '')
+      .toLowerCase();
+    let best = -1;
+    keys.forEach((key, index) => {
+      const fits = key && (stem === key || stem.startsWith(`${key}-`));
+      if (fits && (best === -1 || key.length > keys[best].length)) {
+        best = index;
+      }
+    });
+    if (best !== -1) {
+      owner.set(file, best);
+    }
+  }
+  const lines = rows.map((row, index) => {
+    const matched = captures.filter((file) => owner.get(file) === index);
+    return `| ${row.screen} | ${row.image} | ${matched.join(', ') || 'no capture'} |`;
+  });
+  const unpaired = captures.filter((file) => !owner.has(file));
+  return [
+    '## Baseline pairs',
+    'Open both images of each pair and score line 2 against them. Line 2 is must-pass.',
+    [
+      '| Screen | Baseline | Build capture |',
+      '| --- | --- | --- |',
+      ...lines,
+    ].join('\n'),
+    unpaired.length ? `Captures with no baseline: ${unpaired.join(', ')}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+function captureFiles(slug) {
+  const dir = path.join(packetDir(slug), 'screenshots');
+  return fs.existsSync(dir)
+    ? fs
+        .readdirSync(dir)
+        .filter((name) => /\.(png|jpe?g|webp)$/i.test(name))
+        .sort()
+        .map((name) => `design/${slug}/screenshots/${name}`)
+    : [];
 }
 
 export function buildBrief(slug, kind, persona) {
@@ -57,13 +162,19 @@ export function buildBrief(slug, kind, persona) {
       section(frame, 'Outcome'),
       section(frame, 'Users'),
       section(frame, 'Assumptions'),
+      section(research, 'Prior decisions'),
       persona ? `persona: ${persona}` : '',
     ]
       .filter(Boolean)
       .join('\n\n');
   }
+  const option = chosenOption(options, request.chosen_option);
   const parts = [
     header,
+    reviewScope(frame, option),
+    request.baseline_images === 'present'
+      ? baselinePairs(frame, captureFiles(slug))
+      : '',
     section(frame, 'Problem'),
     section(frame, 'Outcome'),
     section(frame, 'Baseline map'),
@@ -71,7 +182,7 @@ export function buildBrief(slug, kind, persona) {
     section(research, 'Prior decisions'),
     section(research, 'Sibling work'),
     section(research, 'Control table'),
-    chosenOption(options, request.chosen_option),
+    option,
   ];
   if (kind === 'verify') {
     const check = path.join(dir, 'check.md');

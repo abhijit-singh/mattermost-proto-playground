@@ -27,4 +27,6 @@ You are one fresh sample. Do not read another sample, the explorer's recommendat
 
 Read `design/rubric-options.md` and score every option. Write `design/<slug>/rounds/options-<n>/critique-options.sample-<k>.md` in the output format in that rubric, including `send_back_to` and `recommended`.
 
+Read `design/standing-rules.md`. A broken rule goes in the Fix cell of the line it affects. It is not, on its own, a reason to fail the round.
+
 You do not merge and you do not pick the option the run will build. The script takes the median.

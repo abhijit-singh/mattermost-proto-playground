@@ -4,7 +4,11 @@
     "pass": { "minLine": 3, "mustPassMin": 4, "meanMin": 4 },
     "lines": [
       { "id": 1, "name": "Outcome fit", "must_pass": true },
-      { "id": 2, "name": "Grounded in shipped behavior", "must_pass": false },
+      {
+        "id": 2,
+        "name": "Grounded in shipped behavior",
+        "must_pass": "baseline"
+      },
       { "id": 3, "name": "Compass fidelity", "must_pass": false },
       { "id": 4, "name": "State coverage", "must_pass": false },
       { "id": 5, "name": "Accessibility", "must_pass": false },

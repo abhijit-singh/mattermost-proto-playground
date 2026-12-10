@@ -28,4 +28,6 @@ Read `../compass-design/skills/compass-toolkit/skills/compass-review/SKILL.md` a
 
 Write `design/<slug>/rounds/<n>/critique.sample-<k>.md` in the output format in `design/rubric.md`. Quote the anchor nearest the score. If screenshots are missing, say so in the evidence. Do not invent a screenshot.
 
+Review only what the brief's `## Review scope` lists. Shipped parts outside it get no score and no fix. If the change broke or altered one, say so on line 2. Read `design/standing-rules.md`. A broken rule goes in the Fix cell of the line it affects. It is not, on its own, a reason to fail the round.
+
 The script takes the median. A failing first sample is not confirmed by more samples.

@@ -1,3 +1,12 @@
+# One scenes row per file in the prototype's scenes/ folder, and at least one.
+# id: the file name in kebab case, without "Scene" (PolicyEditorScene.tsx -> policy-editor).
+# manifest: the change manifest row it draws, or several separated by commas (M1, M2).
+#   Not a YAML list, and never an adjacent row.
+scenes:
+  - id: null
+    manifest: null
+# Required states apply to what the change introduces. For the rest:
+# na_reason: "n/a: unchanged from shipped"
 states:
   - id: loading
     required: true
