@@ -1,12 +1,12 @@
 ---
 name: design-pass
-description: Run the next Design Pass step for a slug. Scripts stay in this chat. Each AI stage runs in its own design-pass-<stage> subagent.
+description: Run a Design Pass for a slug until it stops or waits for a person. Scripts stay in this chat. Each AI stage runs in its own design-pass-<stage> subagent.
 disable-model-invocation: true
 ---
 
 # design-pass
 
-This chat is the orchestrator. One `/design-pass <slug>` call runs exactly one `design:next` step, then stops.
+This chat is the orchestrator. One `/design-pass <slug>` call runs `design:next` steps one after another until a step is `stop` or `wait`. `next.mjs` picks every step. This chat never picks a stage.
 
 This file is hand-written. `npm run design:sync-skills` generates the `design-pass-<stage>` skills and agents only and does not touch this file.
 
@@ -15,37 +15,41 @@ This file is hand-written. `npm run design:sync-skills` generates the `design-pa
 1. Read `design/README.md`, sections "Run it" and "Never".
 2. Take the slug from the user message. If there is no slug, ask for it. Do not invent one.
 
-## Get the step
+## Intake when there is no packet
 
-Run this once:
+If `design/<slug>/request.yaml` does not exist, run intake first:
 
-```sh
-npm run design:next -- <slug> --json
-```
+1. Start the `design-pass-triage` subagent with the slug and the source from the user message. It writes the full source to a file and writes `design/<slug>/triage.json`. If the message has no source, ask for it.
+2. In this chat, run `npm run design:request -- <source> --slug <slug> --source-file <file>`, adding any mode, tier, size, or compliance flags the user gave.
+3. Commit, as in "After each step", then start the loop.
 
-Run it only once per invocation. It saves `request.yaml` while it plans, so a second run can advance a round counter or apply the option choice.
+## The loop
 
-Read the output this way:
+Repeat until a step ends the run:
 
-- A non-zero exit (2) means the checkout is dirty, has diverged, or could not fast-forward. There is no JSON. Print the `STOP` line from stderr and stop.
-- Otherwise stdout starts with `commit:` and `design_pass_version:` lines. A checkout that was behind prints them again after it fast-forwards. Use the last JSON object in stdout. A stop step also prints a `STOP` line after the JSON.
-
-Obey that JSON. Do not choose the next stage yourself. `next.mjs` already checks the checkout.
+1. Run `npm run design:next -- <slug> --json` once for this step. It saves `request.yaml` while it plans, so never run it again to re-read output.
+2. Read the output:
+   - A non-zero exit (2) means the checkout is dirty, has diverged, or could not fast-forward. There is no JSON. Print the `STOP` line from stderr and end the run.
+   - Otherwise stdout starts with `commit:` and `design_pass_version:` lines. A checkout that was behind prints them again after it fast-forwards. Use the last JSON object in stdout. A stop step also prints a `STOP` line after the JSON.
+3. Act on `kind`, below.
+4. Commit, as in "After each step".
 
 ## Act on `kind`
 
-- `script`: run the `command` in this chat. Do not start a stage subagent.
-- `agent`: start only the subagent named in `agent`. It is a file in `.cursor/agents/`. Pass it the slug and every JSON field that is present: `sample`, `persona`, `round`, `attempt`, `reason`. The stage writing happens inside that subagent. This chat does not write the stage artifact and does not follow that stage's skill.
-- `parallel`: start every entry in `steps` as its own subagent, all in parallel. Each one gets its own fresh context and the fields of its own entry. They do not read each other's output. Do not merge their files in this step. Merges are later `script` steps (`loop.mjs`).
-- `wait`: print `next`, `reason`, and `recommended`, then stop. A person picks the option next.
-- `stop`: follow `prs` and `reason`, then end with the `STOP` line.
+- `script`: run the `command` in this chat. Do not start a stage subagent. Continue the loop.
+- `agent`: start only the subagent named in `agent`. It is a file in `.cursor/agents/`. Pass it the slug and every JSON field that is present: `sample`, `persona`, `round`, `attempt`, `reason`. The stage writing happens inside that subagent. This chat does not write the stage artifact and does not follow that stage's skill. Continue the loop when it returns.
+- `parallel`: start every entry in `steps` as its own subagent, all in parallel. Each one gets its own fresh context and the fields of its own entry. They do not read each other's output. Do not merge their files in this step. Merges are later `script` steps (`loop.mjs`). Continue the loop when all of them return.
+- `wait`: print `next`, `reason`, and `recommended`. End the run. A person picks the option, then runs `/design-pass <slug>` again.
+- `stop`: follow `prs` and `reason`, then end the run with the `STOP` line.
   - `prs: 1`: open that one playground pull request with `emit/pr-body.md` unchanged as its body. Open it as a draft when `reason` says draft. If this branch already has an open pull request, open nothing. Leave it unmerged. Do not post the source comment or the Seed.
   - `prs: 0`: open nothing.
   - End your reply with the `STOP` line that `design:next` printed, exactly as printed, with no text after it.
 
-## One step only
+## After each step
 
-One invocation is one step. When that step finishes, stop. The user runs `/design-pass <slug>` again for the next step. Do not loop to the end of the pass.
+Commit every file the step changed before the next `design:next`. `next.mjs` refuses a checkout with uncommitted changes once the branch exists on `origin`. Use one commit per step, with a message such as `Design Pass <slug>: <next>`.
+
+A step writes only under `design/<slug>/`, `src/pages/prototypes/`, and `src/manifests/prototypes.ts`. If a step changed any other file, do not commit it. Print the file list and end the run.
 
 ## Models
 
@@ -53,6 +57,6 @@ One invocation is one step. When that step finishes, stop. The user runs `/desig
 
 ## Where writing happens
 
-Write only in this repo, under `design/<slug>/` and, for a build, `src/pages/prototypes/`. A stage subagent writes its stage artifact. A `script` step runs in this chat and writes the packet from here, as `loop.mjs` and `design:emit` do.
+Write only in this repo, under `design/<slug>/` and, for a build, `src/pages/prototypes/` and its manifest entry. A stage subagent writes its stage artifact. A `script` step runs in this chat and writes the packet from here, as `loop.mjs` and `design:emit` do.
 
 Never write to `mattermost/mattermost` or `internal-product-knowledge`. Do not run `compass-migrate` or `prototype-to-production`. The only pull request is the one a `stop` step asks for with `prs: 1`. Never post a source comment or a Seed.

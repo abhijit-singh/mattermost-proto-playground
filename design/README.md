@@ -73,15 +73,15 @@ Start the agent from this repo's root, so the run loads only this repo's instruc
 ```sh
 npm run design:triage -- <source>                   # preview only. Seed YAML path | github.com/mattermost/mattermost issue or PR URL | JIRA-123 | brief.md
 npm run design:request -- <source> [--gated|--autopilot] [--tier X] [--size X] [--compliance on|off]   # intake: runs triage, writes design/<slug>/{request.yaml,source.json,log.md}
-npm run design:next -- <slug>                       # or /design-pass <slug>: the one thing to run next
-/design-pass <slug>                                 # runs the next step: scripts in this chat, AI stages in their design-pass-<stage> subagent
+npm run design:next -- <slug>                       # the one thing to run next
+/design-pass <slug>                                 # runs steps until a stop or a wait: scripts in this chat, AI stages in their design-pass-<stage> subagent
 node scripts/design/loop.mjs <slug> merge-critique-options | merge-critique | merge-persona | merge-verify
 node scripts/design/brief.mjs <slug> critique | verify | persona <persona>   # what one judge reads: request values and the frame, research and option sections it scores
 npm run design:check -- <slug>                      # guardrails; exit non-zero on failure
 npm run design:emit -- <slug>                       # PR body, source comment, Seed log draft, design-complete.json under design/<slug>/emit/
 ```
 
-`/design-pass` is the hand-written skill `.cursor/skills/design-pass/SKILL.md`. `npm run design:sync-skills` generates the stage skills only (`design-pass-<stage>`), and never writes or checks this one.
+`/design-pass` is the hand-written skill `.cursor/skills/design-pass/SKILL.md`. It runs intake when there is no packet, then repeats `design:next` and commits after each step, until a step is `stop` or `wait`. `npm run design:sync-skills` generates the stage skills only (`design-pass-<stage>`), and never writes or checks this one.
 
 `next.mjs` is the state machine: it reads `request.yaml` and prints the next stage and its subagent, applying only the transitions the automation owns (the option choice when it is autopilot or sole-eligible; the loop verdict). It never runs a stage. Stages write their block with `scripts/design/stage.mjs` and never edit another stage's block. Humans fill `GAP` fields with `stage.mjs <slug> fill --set outcome.headline="…" --by "<name>"`.
 
