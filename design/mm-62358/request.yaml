@@ -64,8 +64,8 @@ stage_research: complete
 stage_explore: complete
 stage_critique_options: complete
 stage_build: complete
-stage_critique: pending
-stage_persona: pending
+stage_critique: complete
+stage_persona: complete
 stage_verify: pending
 stage_handoff: pending
 stage_check: pending
