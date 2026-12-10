@@ -35,6 +35,8 @@ Triage is deterministic (`scripts/design/triage.rules.json`; no LLM) and prints 
 | `explore`   | a Seed at `ask: explore`, or a direction question ("how should we…")                                                                    | `frame.md`, `research.md`, `options.md`, `critique-options.md`; option sketches in `src/pages/prototypes/<slug>-options/` with a short walkthrough |
 | `prototype` | a new screen, route, flow or surface; multi-step; mobile parity; a Seed at `ask: prototype` with a usability or desirability assumption | the whole pass: prototype + walkthrough + `handoff.md`                                                                                             |
 
+An explore run that ends with options written opens one draft playground pull request, whether it stopped or an option was chosen. Its body, `emit/pr-body.md`, gives the stop reason or the chosen option, the options' median scores, and the Approval and Needs confirmation sections.
+
 The old names `none`, `note` and `full` are still accepted by `--tier`, `design:<tier>` labels and older packets.
 
 A named existing surface, with no competing tier phrase, is a tweak. That includes a change to warnings, indicators, labels, and similar. A missing tier keyword is not a stop. Intake stops for a person only when the source has no surface and no tier phrase, or when tier phrases conflict. `--tier` overrides both.

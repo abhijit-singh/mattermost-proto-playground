@@ -16,6 +16,7 @@ import {
   selectPersonas,
   stageModel,
 } from './lib.mjs';
+import { emitOptionsSketch, hasOptions } from './emit.mjs';
 import { proveCheckout, stopLine } from './prove.mjs';
 
 function isMain() {
@@ -422,18 +423,42 @@ function finish(slug, request) {
   const built =
     request.tier === 'prototype' ||
     (request.tier === 'tweak' && request.prototype === 'scenes');
+  const sketch = request.tier === 'explore' && request.chosen_option != null;
   request.stop = 'emit';
-  request.prs = built ? 1 : 0;
+  request.prs = built || sketch ? 1 : 0;
   request.stop_reason = built
     ? 'Drafts are in the packet. Open one playground pull request. Do not post the source comment or the Seed.'
-    : 'Drafts are in the packet. This tier does not open a pull request.';
+    : sketch
+      ? 'Drafts are in the packet. Open one draft playground pull request with emit/pr-body.md. Do not post the source comment or the Seed.'
+      : 'Drafts are in the packet. This tier does not open a pull request.';
   return stopStep('emit', request.stop_reason, {
     prs: request.prs,
-    targets: built ? 'playground' : 'none',
+    targets: request.prs === 1 ? 'playground' : 'none',
   });
 }
 
+function sketchDraft(slug, step) {
+  if (step.kind !== 'stop' || step.stop !== 'escalate') {
+    return step;
+  }
+  const request = loadRequest(slug);
+  if (request.tier !== 'explore' || !hasOptions(slug)) {
+    return step;
+  }
+  emitOptionsSketch(slug, step.reason);
+  return {
+    ...step,
+    prs: 1,
+    targets: 'playground',
+    reason: `${step.reason} Open one draft playground pull request with emit/pr-body.md.`,
+  };
+}
+
 export function planNext(slug) {
+  return sketchDraft(slug, planStep(slug));
+}
+
+function planStep(slug) {
   const request = loadRequest(slug);
   if (
     request.stop === 'escalate' &&
