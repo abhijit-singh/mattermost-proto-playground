@@ -91,7 +91,7 @@ eligible_options:
 fallback_options: []
 explorer_pick: A
 build_round: 3
-verify_round: 0
+verify_round: 1
 verify_repairs: 0
 verify_repair_open: false
 last_verdict: pass
