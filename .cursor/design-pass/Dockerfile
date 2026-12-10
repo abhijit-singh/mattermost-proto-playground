@@ -83,8 +83,8 @@ RUN update-alternatives --set iptables /usr/sbin/iptables-legacy && \
     rm -rf /tmp/docker /tmp/docker.tgz && \
     docker --version
 
-# Pre-pull the Mattermost and Postgres images as archives; start.sh loads them,
-# so starting Mattermost needs no registry pull (and no Docker Hub rate limit).
+# Pre-pull the Mattermost and Postgres images as archives. start-mattermost.sh loads
+# them when a run needs the server, so that start needs no registry pull for master.
 RUN mkdir -p /opt/cursor-prepulled && \
     skopeo copy --retry-times 3 --override-os linux --override-arch "${MATTERMOST_IMAGE_ARCH}" \
       "docker://${MATTERMOST_IMAGE}:${MATTERMOST_IMAGE_TAG}" \

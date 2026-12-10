@@ -21,6 +21,7 @@ if [ -f .cursor/design-pass/cursor.md ]; then
 fi
 
 # Docker-in-Docker for the local Mattermost server (see "Mattermost server" in cursor.md here).
+# Starts dockerd only. start-mattermost.sh loads the images when a run needs the server.
 # Non-fatal: a Docker failure logs a Gaps note, and the run continues without a server.
 start_docker() {
   command -v dockerd >/dev/null 2>&1 || { log "Gaps: dockerd is not installed. No Mattermost server."; return 0; }
@@ -49,7 +50,8 @@ start_docker() {
     sleep 1
   done
   if [ "$ready" != 1 ]; then
-    log "Gaps: Docker did not become ready in 60s. No Mattermost server. See /tmp/dockerd.log"
+    log "Gaps: Docker did not become ready in 60s. No Mattermost server."
+    tail -n 40 /tmp/dockerd.log >&2 || true
     return 0
   fi
 
@@ -61,22 +63,7 @@ start_docker() {
     fi
   fi
 
-  if [ "${CLOUD_AGENT_SKIP_IMAGE_LOAD:-}" != 1 ]; then
-    load_image "${MATTERMOST_IMAGE:-mattermostdevelopment/mattermost-enterprise-edition}:${MATTERMOST_IMAGE_TAG:-master}" \
-      /opt/cursor-prepulled/mattermost-enterprise-edition.tar
-    load_image "${POSTGRES_IMAGE:-postgres}:${POSTGRES_IMAGE_TAG:-16-alpine}" /opt/cursor-prepulled/postgres.tar
-  fi
   log "Docker ready"
-}
-
-load_image() {
-  local ref="$1" archive="$2"
-  docker image inspect "$ref" >/dev/null 2>&1 && return 0
-  if [ -f "$archive" ]; then
-    docker load -i "$archive" >/dev/null && log "Loaded $ref" && return 0
-  fi
-  log "No preloaded archive for $ref; pulling"
-  docker pull -q "$ref" >/dev/null || log "Gaps: could not pull $ref"
 }
 
 start_docker

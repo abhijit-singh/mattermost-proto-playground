@@ -21,82 +21,17 @@ Scripts decide the next step, the median score, the round count, and the checks.
 
 Use a local Mattermost server to capture baseline images of shipped screens when the kickoff message has none. Save them in `design/<slug>/baselines/`, as the frame skill says. You can also use it to check current behavior and copy. A run that does not need shipped screens does not start it.
 
-`start.sh` has already started Docker and loaded the images. If it logged a Docker Gaps note, there is no server. Record the baselines as missing and continue.
+`start.sh` has already started Docker. It does not load the images. If it logged a Docker Gaps note, there is no server. Record the baselines as missing and continue.
 
-Start Postgres and Mattermost:
-
-```bash
-export MM_IMAGE="${MATTERMOST_IMAGE:-mattermostdevelopment/mattermost-enterprise-edition}:${MATTERMOST_IMAGE_TAG:-master}"
-export MM_PLATFORM="${MATTERMOST_PLATFORM:-linux/amd64}"
-export POSTGRES_IMAGE="${POSTGRES_IMAGE:-postgres}:${POSTGRES_IMAGE_TAG:-16-alpine}"
-export MM_DB_USER=mmuser
-export MM_DB_PASSWORD=mostest
-export MM_DB_NAME=mattermost_test
-export MM_ADMIN_USERNAME=admin
-export MM_ADMIN_PASSWORD=Password123
-
-docker network create mattermost-dev 2>/dev/null || true
-docker rm -f mattermost mm-postgres 2>/dev/null || true
-
-docker run -d \
-  --name mm-postgres \
-  --network mattermost-dev \
-  -e POSTGRES_USER="$MM_DB_USER" \
-  -e POSTGRES_PASSWORD="$MM_DB_PASSWORD" \
-  -e POSTGRES_DB="$MM_DB_NAME" \
-  --health-cmd='pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
-  --health-interval=5s \
-  --health-timeout=5s \
-  --health-retries=24 \
-  -v mm-postgres-data:/var/lib/postgresql/data \
-  "$POSTGRES_IMAGE"
-
-timeout 120 bash -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" mm-postgres)" = healthy ]; do sleep 2; done'
-
-mkdir -p /tmp/mattermost/{config,data,logs,plugins,client-plugins,bleve-indexes}
-chmod -R 777 /tmp/mattermost
-
-docker run -d \
-  --name mattermost \
-  --platform "$MM_PLATFORM" \
-  --network mattermost-dev \
-  -p 8065:8065 \
-  -e MM_SQLSETTINGS_DRIVERNAME=postgres \
-  -e "MM_SQLSETTINGS_DATASOURCE=postgres://$MM_DB_USER:$MM_DB_PASSWORD@mm-postgres:5432/$MM_DB_NAME?sslmode=disable&connect_timeout=10" \
-  -e MM_SERVICESETTINGS_SITEURL=http://localhost:8065 \
-  -e MM_SERVICESETTINGS_ENABLEDEVELOPER=true \
-  -e MM_SERVICESETTINGS_ENABLELOCALMODE=true \
-  -e MM_PLUGINSETTINGS_ENABLEMARKETPLACE=false \
-  -v /tmp/mattermost/config:/mattermost/config \
-  -v /tmp/mattermost/data:/mattermost/data \
-  -v /tmp/mattermost/logs:/mattermost/logs \
-  -v /tmp/mattermost/plugins:/mattermost/plugins \
-  -v /tmp/mattermost/client-plugins:/mattermost/client/plugins \
-  -v /tmp/mattermost/bleve-indexes:/mattermost/bleve-indexes \
-  "$MM_IMAGE"
-```
-
-Wait for the server. Then create a system admin and a team, so login lands in a channel and not on the create-team screen:
+Start the server:
 
 ```bash
-timeout 180 bash -c 'until curl -fsS http://localhost:8065/api/v4/system/ping 2>/dev/null | jq -e ".status == \"OK\"" >/dev/null 2>&1; do sleep 2; done' ||
-  { echo "Mattermost did not start:"; docker logs --tail 100 mattermost; false; }
-
-docker exec mattermost mmctl --local user search "$MM_ADMIN_USERNAME" 2>/dev/null | grep -q "$MM_ADMIN_USERNAME" ||
-  docker exec mattermost mmctl --local user create \
-    --email admin@example.com \
-    --username "$MM_ADMIN_USERNAME" \
-    --password "$MM_ADMIN_PASSWORD" \
-    --system-admin
-
-docker exec mattermost mmctl --local team list 2>/dev/null | grep -qx test ||
-  docker exec mattermost mmctl --local team create --name test --display-name "Test Team"
-docker exec mattermost mmctl --local team users add test "$MM_ADMIN_USERNAME"
+bash .cursor/design-pass/start-mattermost.sh
 ```
 
 Mattermost is at http://localhost:8065. Log in as `admin` with `Password123`. The test team is at `/test`. Set up anything else the screen needs with `docker exec mattermost mmctl --local ...`: users, channels, and config (`mmctl --local config set <Key> <value>`).
 
-- The image is the `master` development build, so it can show unreleased changes. Set `MATTERMOST_IMAGE_TAG` to a release tag to see a shipped version. Only `master` is preloaded, so other tags are pulled.
+- The image is the `master` development build, so it can show unreleased changes. The preloaded archive is `master` from the last Design Pass environment build. Rebuild that environment to pick up a newer `master`. Set `MATTERMOST_IMAGE_TAG` to a release tag to see a shipped version. Only `master` is preloaded, so other tags are pulled.
 - No license is installed. Licensed features, such as attribute-based access control and the compliance pages in the System Console, show upgrade prompts. Their real screens cannot be captured here. Record those baselines as missing.
 - If the server does not come up, read `docker logs mattermost` and `docker logs mm-postgres`. To reset, run `docker rm -f mattermost mm-postgres`, `docker volume rm mm-postgres-data`, and `sudo rm -rf /tmp/mattermost`, then start again.
 
