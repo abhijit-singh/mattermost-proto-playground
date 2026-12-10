@@ -63,7 +63,7 @@ stage_frame: complete
 stage_research: complete
 stage_explore: complete
 stage_critique_options: complete
-stage_build: pending
+stage_build: active
 stage_critique: pending
 stage_persona: pending
 stage_verify: pending
@@ -75,22 +75,22 @@ research_invalidation_applied: false
 options_round: 1
 options_phase: explore
 options_decision: pass
-options_applied: false
+options_applied: true
 refine_used: false
 refine_option: null
 back_edge_research: false
 back_edge_frame: false
 late_back_edge: false
 recommended_option: A
-chosen_option: null
-chosen_by: null
+chosen_option: A
+chosen_by: autopilot
 eligible_options:
   - A
   - B
   - C
 fallback_options: []
 explorer_pick: A
-build_round: 0
+build_round: 1
 verify_round: 0
 verify_repairs: 0
 verify_repair_open: false
