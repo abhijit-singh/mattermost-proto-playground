@@ -17,6 +17,24 @@ Scripts decide the next step, the median score, the round count, and the checks.
 - The allowlist is `design/cloud/allowlist.json`.
 - No Jira credentials are in this environment. Do not read or store any. Do not post a Jira comment, a GitHub comment, or a Seed.
 
+## Mattermost server
+
+Use a local Mattermost server to capture baseline images of shipped screens when the kickoff message has none. Save them in `design/<slug>/baselines/`, as the frame skill says. You can also use it to check current behavior and copy. A run that does not need shipped screens does not start it.
+
+`start.sh` has already started Docker. It does not load the images. If it logged a Docker Gaps note, there is no server. Record the baselines as missing and continue.
+
+Start the server:
+
+```bash
+bash .cursor/design-pass/start-mattermost.sh
+```
+
+Mattermost is at http://localhost:8065. Log in as `admin` with `Password123`. The test team is at `/test`. Set up anything else the screen needs with `docker exec mattermost mmctl --local ...`: users, channels, and config (`mmctl --local config set <Key> <value>`).
+
+- The image is the `master` development build, so it can show unreleased changes. The preloaded archive is `master` from the last Design Pass environment build. Rebuild that environment to pick up a newer `master`. `MATTERMOST_IMAGE_TAG=release-11.7` gives the latest build of that release branch. To see an exact shipped version, set `MATTERMOST_IMAGE=mattermost/mattermost-enterprise-edition` and `MATTERMOST_IMAGE_TAG` to the version, such as `10.11.26`. Only `master` is preloaded, so other tags are pulled.
+- No license is installed. Licensed features, such as attribute-based access control and the compliance pages in the System Console, show upgrade prompts. Their real screens cannot be captured here. Record those baselines as missing.
+- If the server does not come up, read `docker logs mattermost` and `docker logs mm-postgres`. To reset, run `docker rm -f mattermost mm-postgres`, `docker volume rm mm-postgres-data`, and `sudo rm -rf /tmp/mattermost`, then start again.
+
 ## Must
 
 - Run intake as a script, with no model. Honor skip, tweak, explore, and prototype.
