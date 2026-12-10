@@ -12,3 +12,15 @@ mode: autopilot
 decider: Cursor Agent
 rules: tweak:surface-change:sidebar+channel+labels; size-small:default; compliance:labels; signal:surface:tweak:sidebar+channel+labels
 Posted nothing. Wrote nothing outside this packet.
+
+## 2026-12-10T15:36:02Z frame start
+
+status: active
+
+## 2026-12-10T15:40:13Z frame complete
+
+prototype=scenes
+baseline_images=missing
+risk_flags=touches_global_chrome,permissions_or_security_copy,destructive_action
+lighthouse_name=[AI DRAFT] No lighthouse customer is named in the source
+verified=[AI DRAFT] Not verified

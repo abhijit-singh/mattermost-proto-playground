@@ -14,25 +14,52 @@ rules_fired:
   - "compliance: "labels\""
   - "signal: "surface:tweak:sidebar+channel+labels\""
 size_signals:
-  novelty: unknown
-  interaction_depth: unknown
+  novelty: high
+  interaction_depth: high
   prior_art: unknown
-prototype: null
-baseline_images: null
-risk_flags: []
-risk_score: 0
-approval_required: pm-or-eng
+prototype: scenes
+baseline_images: missing
+risk_flags:
+  - touches_global_chrome
+  - permissions_or_security_copy
+  - destructive_action
+risk_score: 5
+approval_required: designer
 outcome_headline: "[INFERRED] Allow admins to create default sidebar categories and assign channels to them"
 users: "[INFERRED] Customers, every channel member, every user, team admins, and system admins"
 customer_words: null
 decider: Cursor Agent
-lighthouse_name: null
-verified: null
+lighthouse_name: "[AI DRAFT] No lighthouse customer is named in the source"
+verified: "[AI DRAFT] Not verified"
 needs_confirmation:
   - field: outcome_headline
     value: "[INFERRED] Allow admins to create default sidebar categories and assign channels to them"
     added_by: triage
-stage_frame: pending
+  - field: lighthouse_name
+    value: "[AI DRAFT] No lighthouse customer is named in the source"
+    added_by: unspecified
+  - field: verified
+    value: "[AI DRAFT] Not verified"
+    added_by: unspecified
+  - field: question
+    value: "Who can promote an existing personal category to team-wide? The source marks this TBD. Answer: Team admins and system admins. Channel admins keep the shipped per-channel Managed category field and cannot promote a whole personal category. Members cannot promote."
+    added_by: frame
+  - field: question
+    value: "Does \"team-wide category\" mean the shipped managed category, or a new kind of category? Answer: The shipped managed category. This run does not add a second type, and it does not change Default category or the System Console Channel category sorting toggle."
+    added_by: frame
+  - field: question
+    value: "What does \"manage all categories in the channels view\" include? Answer: In the current team's channel sidebar, a system admin sees every team-wide category built from channels they can already read, and can rename it, add a channel, or remove a channel. They do not see private channels they have not joined. There is no separate delete-category control. The category leaves the sidebar when its last visible channel is removed, which is how managed categories already disappear."
+    added_by: frame
+  - field: question
+    value: "Can a team-wide category exist with no channels? Answer: No. Create names the category and assigns at least one channel. The sidebar shows the category only when a visible channel is in it."
+    added_by: frame
+  - field: question
+    value: "Is the unread Figma file \"Default Channels - Team Settings\" the spec? Answer: No. The issue lists it as a related design. This run follows the issue's proposed solution and the shipped category screens. A team-settings page for default channels is out of scope unless research opens that file and it is this same feature."
+    added_by: frame
+  - field: baseline_images
+    value: not compared with shipped screens
+    added_by: frame
+stage_frame: complete
 stage_research: pending
 stage_explore: pending
 stage_critique_options: pending
