@@ -38,6 +38,32 @@ function stageKey(stage) {
   return `stage_${stage.replace(/-/g, '_')}`;
 }
 
+export function openQuestions(frame) {
+  const match = /^## Open questions\s*$/im.exec(frame);
+  if (!match) {
+    return [];
+  }
+  const body = frame.slice(match.index).split(/\r?\n/).slice(1);
+  const end = body.findIndex((line) => /^## /.test(line));
+  return (end === -1 ? body : body.slice(0, end))
+    .map((line) => line.match(/^\s*(?:[-*]|\d+\.)\s+(.+)$/)?.[1]?.trim())
+    .filter(Boolean);
+}
+
+export function addQuestions(request, frame) {
+  request.needs_confirmation = request.needs_confirmation || [];
+  const known = new Set(request.needs_confirmation.map((item) => item.value));
+  for (const question of openQuestions(frame)) {
+    if (!known.has(question)) {
+      request.needs_confirmation.push({
+        field: 'question',
+        value: question,
+        added_by: 'frame',
+      });
+    }
+  }
+}
+
 function parseArgs(argv) {
   const positionals = [];
   const sets = [];
@@ -161,6 +187,10 @@ function main() {
       die(
         'complete frame requires --set prototype=scenes or --set prototype=none.',
       );
+    }
+    const frameFile = path.join(packetDir(slug), 'frame.md');
+    if (stage === 'frame' && fs.existsSync(frameFile)) {
+      addQuestions(request, fs.readFileSync(frameFile, 'utf8'));
     }
     if (stage === 'frame' || stage === 'handoff') {
       const risk = loadYaml(path.join(repoRoot, 'design', 'risk.yaml'));

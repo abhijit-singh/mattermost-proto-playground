@@ -22,7 +22,9 @@ Keep the outcome intake recorded. Do not replace it. Users and customer words ar
 
 A person is required only for an escalation, or when the outcome cannot be grounded in the source.
 
-Write `design/<slug>/frame.md` from `design/templates/frame.md`. Cover the problem, the outcome headline and measure, the users, what ships today with `path:line`, the baseline map, the Compass components in play, the assumptions, the risk flags, and open questions with recommended answers.
+Write `design/<slug>/frame.md` from `design/templates/frame.md`. Cover the problem, the outcome headline and measure, the users, what ships today with `path:line`, the baseline map, the Compass components in play, the assumptions, the risk flags, and open questions. Give each open question the answer the run goes with.
+
+Under `## Missing inputs`, name each input the run needed and didn't have, and what you used in its place. Never guess what an unopened document says.
 
 Keep any outcome, users, customer words, or decider already copied from the source. Do not replace them.
 

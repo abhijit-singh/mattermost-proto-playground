@@ -101,6 +101,8 @@ npm run design:emit -- <slug>                       # PR body, source comment, S
 
 **Change manifest** (`frame.md`): one row for each thing the run will change, with the source sentence that requires it. Build and explore draw only manifest surfaces, and required states apply only to what the change introduces. `design:check` fails on a scene with no manifest row, for packets started at `design_pass_version` 2026-12-10.1 or later.
 
+**Questions and missing inputs** (`frame.md`): the frame names each input it didn't have and gives each open question the answer the run goes with. Completing the frame copies those questions into `needs_confirmation`, so the pull request lists them under Needs confirmation.
+
 **Risk and approval** (`risk.yaml`): flags sum to a score; 2 or more needs a designer, otherwise PM or engineer may self-approve. `design:check` recomputes it from `handoff.md`.
 
 ## Files

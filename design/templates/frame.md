@@ -36,4 +36,10 @@ One row for each thing the run will change. Build and explore draw nothing else.
 
 ## Risk
 
+## Missing inputs
+
+Anything the run needed and didn't have (a document the source cites, a screenshot, a login), one line each, with what was used in its place. `None.` if nothing.
+
 ## Open questions
+
+One bullet each: the question, then `Answer:` and the answer the run goes with. Each one is listed under Needs confirmation in the pull request.
