@@ -81,6 +81,8 @@ npm run design:check -- <slug>                      # guardrails; exit non-zero 
 npm run design:emit -- <slug>                       # PR body, source comment, Seed log draft, design-complete.json under design/<slug>/emit/
 ```
 
+`/design-pass` is the hand-written skill `.cursor/skills/design-pass/SKILL.md`. `npm run design:sync-skills` generates the stage skills only (`design-pass-<stage>`), and never writes or checks this one.
+
 `next.mjs` is the state machine: it reads `request.yaml` and prints the next stage and its subagent, applying only the transitions the automation owns (the option choice when it is autopilot or sole-eligible; the loop verdict). It never runs a stage. Stages write their block with `scripts/design/stage.mjs` and never edit another stage's block. Humans fill `GAP` fields with `stage.mjs <slug> fill --set outcome.headline="…" --by "<name>"`.
 
 ## Stages and contracts
