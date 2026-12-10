@@ -64,6 +64,26 @@ export function addQuestions(request, frame) {
   }
 }
 
+export function recordBaselines(request) {
+  if (request.baseline_images !== 'present') {
+    request.baseline_images = 'missing';
+  }
+  const others = (request.needs_confirmation || []).filter(
+    (item) => item.field !== 'baseline_images',
+  );
+  request.needs_confirmation =
+    request.baseline_images === 'missing'
+      ? [
+          ...others,
+          {
+            field: 'baseline_images',
+            value: 'not compared with shipped screens',
+            added_by: 'frame',
+          },
+        ]
+      : others;
+}
+
 function parseArgs(argv) {
   const positionals = [];
   const sets = [];
@@ -191,6 +211,9 @@ function main() {
     const frameFile = path.join(packetDir(slug), 'frame.md');
     if (stage === 'frame' && fs.existsSync(frameFile)) {
       addQuestions(request, fs.readFileSync(frameFile, 'utf8'));
+    }
+    if (stage === 'frame') {
+      recordBaselines(request);
     }
     if (stage === 'frame' || stage === 'handoff') {
       const risk = loadYaml(path.join(repoRoot, 'design', 'risk.yaml'));

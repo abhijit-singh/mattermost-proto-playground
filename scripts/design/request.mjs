@@ -104,6 +104,7 @@ export function buildRequest({ ref, text, flags }) {
     rules_fired: triaged.rulesFired,
     size_signals: triaged.signals,
     prototype: null,
+    baseline_images: null,
     risk_flags: [],
     risk_score: 0,
     approval_required: 'pm-or-eng',

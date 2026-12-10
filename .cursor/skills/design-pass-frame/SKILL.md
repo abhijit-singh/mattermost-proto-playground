@@ -26,6 +26,8 @@ Write `design/<slug>/frame.md` from `design/templates/frame.md`. Cover the probl
 
 When the source poses a choice between plans ("A or B"), say under `## Users` who each plan is for and what each would lose under the other plan. Don't assume the answer is one plan or the other.
 
+Fill `## Baseline images` with one row per screen the change touches, in the state the feature is for, not the nearest screen you could find. Save the images in `design/<slug>/baselines/`. If there is none, complete with `--set baseline_images=missing`; otherwise `--set baseline_images=present`. Under `## Shipped behavior to keep`, list the interactions and strings on those screens, each with `path:line` or its `en.json` key.
+
 Under `## Missing inputs`, name each input the run needed and didn't have, and what you used in its place. Never guess what an unopened document says.
 
 Keep any outcome, users, customer words, or decider already copied from the source. Do not replace them.

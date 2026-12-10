@@ -19,6 +19,20 @@ measure:
 
 ## Baseline map
 
+## Baseline images
+
+One row per screen the change touches, in the state the feature is for. Images are saved in `design/<slug>/baselines/`.
+
+| Screen | Image | Source |
+| ------ | ----- | ------ |
+
+## Shipped behavior to keep
+
+Interactions and strings on the touched screens that the change keeps.
+
+| Screen | Interaction or string | Where |
+| ------ | --------------------- | ----- |
+
 ## Change manifest
 
 One row for each thing the run will change. Build and explore draw nothing else.

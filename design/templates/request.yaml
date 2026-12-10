@@ -16,6 +16,7 @@ size_signals:
   interaction_depth: unknown
   prior_art: unknown
 prototype: null
+baseline_images: null
 risk_flags: []
 risk_score: 0
 approval_required: pm-or-eng

@@ -14,12 +14,12 @@ Open items found while building the pass. Each one is something no one has confi
 
 ## Research inputs
 
-| #   | Item                                      | Why it is open                                                                                                                                  | Who can close it |
-| --- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| R1  | Confluence and Jira search outside Cursor | Figma discovery uses the Atlassian MCP. A CI or GitHub Action run has no MCP. Decide how those runs search, or have them record "not searched". | Eng              |
-| R2  | Figma account for runs                    | A found link may be in a file the runner cannot open; it is recorded as "link only (no access)". Confirm which account runs use.                | Design ops       |
-| R3  | "Last 2–3 releases"                       | Approximated as six months of `git log` on the base screens. Confirm the release cadence, or switch to release tags.                            | Eng              |
-| R4  | Current images for the baseline map       | There is no store of shipped-product screenshots, so "none found" will be common. Pick a source (docs images, a test server capture).           | Design           |
+| #   | Item                                      | Why it is open                                                                                                                                                                                                                                                       | Who can close it |
+| --- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| R1  | Confluence and Jira search outside Cursor | Figma discovery uses the Atlassian MCP. A CI or GitHub Action run has no MCP. Decide how those runs search, or have them record "not searched".                                                                                                                      | Eng              |
+| R2  | Figma account for runs                    | A found link may be in a file the runner cannot open; it is recorded as "link only (no access)". Confirm which account runs use.                                                                                                                                     | Design ops       |
+| R3  | "Last 2–3 releases"                       | Approximated as six months of `git log` on the base screens. Confirm the release cadence, or switch to release tags.                                                                                                                                                 | Eng              |
+| R4  | Current images for the baseline map       | Each run saves its own images in `design/<slug>/baselines/`, from the kickoff message or found by the frame. A run without one lists "not compared with shipped screens" under Needs confirmation. Still open: a shared source (docs images, a test server capture). | Design           |
 
 ## Rubric and process
 
