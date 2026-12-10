@@ -26,6 +26,8 @@ Write `design/<slug>/options.md` from `design/templates/options.md`. Two or thre
 
 Follow `design/standing-rules.md`.
 
+If `design/<slug>/open-findings.md` exists, read it before you change anything. Each item is a reviewer's suggestion, not a task. Take it when it fits the frame and the chosen option and makes the design better; otherwise leave it.
+
 Set `--set explorer_pick=<option id>` to the option you would take forward.
 
 On an explore-tier run, put sketches in `src/pages/prototypes/<slug>-options/`. Do not build the product prototype.

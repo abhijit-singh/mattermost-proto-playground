@@ -56,6 +56,8 @@ const followRules = `Follow \`design/standing-rules.md\`.`;
 
 const judgeRules = `Read \`design/standing-rules.md\`. A broken rule goes in the Fix cell of the line it affects. It is not, on its own, a reason to fail the round.`;
 
+const openFindings = `If \`design/<slug>/open-findings.md\` exists, read it before you change anything. Each item is a reviewer's suggestion, not a task. Take it when it fits the frame and the chosen option and makes the design better; otherwise leave it.`;
+
 const reviewScope = `Review only what the brief's \`## Review scope\` lists. Shipped parts outside it get no score and no fix. If the change broke or altered one, say so on line 2.`;
 
 const bodies = {
@@ -86,6 +88,8 @@ Use \`design-pass-lookup\` for read-only questions. If a sibling repo is missing
 Write \`design/<slug>/options.md\` from \`design/templates/options.md\`. Two or three options, differing in interaction model, not in styling. Each option has an \`After-flow\`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
 
 ${followRules}
+
+${openFindings}
 
 Set \`--set explorer_pick=<option id>\` to the option you would take forward.
 
@@ -138,6 +142,8 @@ Read \`${compassBuild}\` before writing UI. Build on the real app shell, Compass
 Write the prototype under \`src/pages/prototypes/<slug>/\` with \`scenes/\`, not \`views/\`. Copy \`design/templates/state-matrix.yaml\` and \`design/templates/copy.yaml\` into the packet. Every required state is present or \`n/a\` with a reason. Reuse \`en.json\` keys when they exist.
 
 ${followRules}
+
+${openFindings}
 
 Run \`npm run design:check -- <slug>\` before you complete the stage. Do not pass \`--final\`. Fix what it fails.
 

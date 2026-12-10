@@ -70,3 +70,5 @@ Write `design/<slug>/rounds/options-<n>/critique-options.sample-<k>.md`:
 send_back_to: null | explore | research | frame
 recommended: <option id the critic would take forward on its merits, eligible or not, with one sentence why>
 ```
+
+Fix is one concrete change to that option, or `none`. Start it with `defect:`, `remove:` or `add:` as a hint to its kind. The merge copies every Fix into `open-findings.md` for the next explore round, which may take it or leave it.

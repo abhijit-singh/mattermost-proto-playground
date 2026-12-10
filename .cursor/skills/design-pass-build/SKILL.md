@@ -28,6 +28,8 @@ Write the prototype under `src/pages/prototypes/<slug>/` with `scenes/`, not `vi
 
 Follow `design/standing-rules.md`.
 
+If `design/<slug>/open-findings.md` exists, read it before you change anything. Each item is a reviewer's suggestion, not a task. Take it when it fits the frame and the chosen option and makes the design better; otherwise leave it.
+
 Run `npm run design:check -- <slug>` before you complete the stage. Do not pass `--final`. Fix what it fails.
 
 If this round is a regression, revert to the previous round's prototype, then re-issue the fix. The round still counts.

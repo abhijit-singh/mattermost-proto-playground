@@ -46,4 +46,4 @@ risk_suspected: true|false
 - <restyled cousin / invented chrome / root barrel>, with file:line; or "none found"
 ```
 
-The score cell holds a single digit 1–5. The anchor cell quotes the anchor nearest the score. Evidence names a scene id or `file:line`. Fix is one concrete change.
+The score cell holds a single digit 1–5. The anchor cell quotes the anchor nearest the score. Evidence names a scene id or `file:line`. Fix is one concrete change, or `none`. Start it with `defect:`, `remove:` or `add:` as a hint to its kind. The merge copies every Fix into `open-findings.md` for the next round, which may take it or leave it.

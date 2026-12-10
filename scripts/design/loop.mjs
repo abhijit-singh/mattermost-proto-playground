@@ -9,6 +9,7 @@ import {
   mean,
   median,
   packetDir,
+  parseFixes,
   parseOptionsSample,
   parseScoreTable,
   printResult,
@@ -286,6 +287,51 @@ function writeMerged(file, title, body) {
   fs.writeFileSync(file, `${title}\n\n${body.trim()}\n`);
 }
 
+export function findingsFromSample(sample, markdown) {
+  const sections = markdown.split(/^## Option /m);
+  if (sections.length === 1) {
+    return parseFixes(markdown).map((fix) => ({ ...fix, sample }));
+  }
+  return sections.slice(1).flatMap((section) => {
+    const option = section.split(/\r?\n/)[0].trim();
+    return parseFixes(section).map((fix) => ({ ...fix, option, sample }));
+  });
+}
+
+export function findingsBody(findings, rubricLines) {
+  const groups = rubricLines
+    .map((line) => {
+      const items = findings
+        .filter((finding) => finding.id === line.id)
+        .map(
+          (finding) =>
+            `- ${finding.option ? `Option ${finding.option}: ` : ''}${finding.fix} (${finding.sample})`,
+        );
+      return items.length
+        ? `## Line ${line.id}: ${line.name}\n\n${items.join('\n')}`
+        : '';
+    })
+    .filter(Boolean);
+  return [
+    'Reviewer suggestions from this round, not tasks. Take one when it fits the frame and the chosen option and makes the design better; otherwise leave it.',
+    groups.length ? groups.join('\n\n') : 'None.',
+  ].join('\n\n');
+}
+
+function writeOpenFindings(slug, title, files, rubricLines) {
+  const findings = files.flatMap((file) =>
+    findingsFromSample(
+      path.basename(file, '.md'),
+      fs.readFileSync(file, 'utf8'),
+    ),
+  );
+  writeMerged(
+    path.join(packetDir(slug), 'open-findings.md'),
+    `# Open findings: ${slug}, ${title}`,
+    findingsBody(findings, rubricLines),
+  );
+}
+
 function mergeCritique(slug) {
   const request = loadRequest(slug);
   const rubric = loadRubric().prototype;
@@ -350,6 +396,12 @@ function mergeCritique(slug) {
     path.join(packetDir(slug), 'critique.md'),
     `# Critique: ${slug}, round ${round}`,
     `| # | Line | Median |\n|---|---|---|\n${rows}\n\nverdict: ${verdict}\npersona_blockers: ${personas.blockers}\npersona_incomplete: ${personas.incomplete}\n`,
+  );
+  writeOpenFindings(
+    slug,
+    `round ${round}`,
+    samples.map((sample) => sample.file),
+    rubric.lines,
   );
   appendLog(slug, `merge-critique round ${round}`, `verdict: ${verdict}`);
   printResult({ slug, command: 'merge-critique', verdict, round });
@@ -436,6 +488,7 @@ function mergeCritiqueOptions(slug) {
     `# Options critique: ${slug}, round ${round}`,
     `${sections}\npreferred: ${preferred}\ndecision: ${decision.action}\nrecommend: ${decision.recommend || ''}\ntarget: ${decision.target || decision.option || ''}\n`,
   );
+  writeOpenFindings(slug, `options round ${round}`, files, rubric.lines);
   appendLog(
     slug,
     `merge-critique-options round ${round}`,
@@ -516,6 +569,7 @@ function mergeVerify(slug) {
     `# Verify: ${slug}, attempt ${attempt}`,
     `| # | Line | Median |\n|---|---|---|\n${rows}\n\npass: ${result.ok}\nreason: ${result.reason}\nrepairs: ${request.verify_repairs || 0}\n`,
   );
+  writeOpenFindings(slug, `verify attempt ${attempt}`, files, rubric.lines);
   appendLog(slug, `merge-verify attempt ${attempt}`, `pass: ${result.ok}`);
   printResult({
     slug,

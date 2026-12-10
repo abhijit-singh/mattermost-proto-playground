@@ -444,6 +444,33 @@ export function parseScoreTable(markdown) {
   return lines;
 }
 
+const EMPTY_FIX = /^(|-|—|–|…|\.\.\.|none|n\/a)$/i;
+
+export function parseFixes(markdown) {
+  const fixes = [];
+  for (const line of markdown.split(/\r?\n/)) {
+    if (!line.trim().startsWith('|')) {
+      continue;
+    }
+    const cells = line
+      .split('|')
+      .slice(1, -1)
+      .map((cell) => cell.trim());
+    if (
+      cells.length < 6 ||
+      !/^\d+$/.test(cells[0]) ||
+      !/^[1-5]$/.test(cells[2])
+    ) {
+      continue;
+    }
+    const fix = cells[cells.length - 1];
+    if (!EMPTY_FIX.test(fix)) {
+      fixes.push({ id: Number(cells[0]), fix });
+    }
+  }
+  return fixes;
+}
+
 export function parseOptionsSample(markdown) {
   const sections = markdown.split(/^## /m).slice(1);
   const options = {};
