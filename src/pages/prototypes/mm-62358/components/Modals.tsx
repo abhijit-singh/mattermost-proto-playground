@@ -115,6 +115,11 @@ function glyph(kind: ChannelKind) {
   }
 }
 
+/*
+  Why no Compass fits: these rows are not actions. MenuItem is a button,
+  so it does not fit a line that only names a channel and, when it stays,
+  why it stays.
+*/
 function ChannelLines({ channels }: { channels: Channel[] }) {
   return (
     <ul className={styles.form__list}>
@@ -132,12 +137,6 @@ function ChannelLines({ channels }: { channels: Channel[] }) {
       })}
     </ul>
   );
-}
-
-function assignNote(channel: string, category: string): string | undefined {
-  const name = category.trim();
-  if (name.length < 2) return undefined;
-  return copy.assignBody(channel.trim(), name);
 }
 
 function nameOptions(names: string[], current: string): ComboboxOption[] {
@@ -464,7 +463,6 @@ export function NewChannelModal({
 }) {
   const [name, setName] = useState(initialName);
   const [managedName, setManagedName] = useState(initialManagedName);
-  const note = assignNote(name, managedName);
 
   return (
     <ModalFrame
@@ -500,8 +498,6 @@ export function NewChannelModal({
           setManagedName(typeof value === 'string' ? value : '')
         }
         formatCreateLabel={(input) => `${copy.createNewPrefix}${input}`}
-        message={note}
-        messageTone={note ? 'info' : undefined}
       />
     </ModalFrame>
   );
@@ -524,7 +520,6 @@ export function ChannelSettingsModal({
 }) {
   const [channelName, setChannelName] = useState(channel.name);
   const [managedName, setManagedName] = useState(initialManagedName);
-  const note = assignNote(channelName, managedName);
   const dirty =
     managedName.trim() !== currentManagedName ||
     channelName.trim() !== channel.name;
@@ -553,8 +548,6 @@ export function ChannelSettingsModal({
           setManagedName(typeof value === 'string' ? value : '')
         }
         formatCreateLabel={(input) => `${copy.createNewPrefix}${input}`}
-        message={note}
-        messageTone={note ? 'info' : undefined}
       />
       {dirty ? (
         <div className={styles.form__save}>

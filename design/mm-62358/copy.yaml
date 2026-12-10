@@ -201,9 +201,3 @@ strings:
   - key: more_channels.noChannels
     text: No channels
     status: reuse
-  - key: managed_category.assign_body
-    text: Everyone in the {channel} channel will see it in the {category} category. They can't drag it out.
-    status: new
-  - key: managed_category.assign_body_unnamed
-    text: Everyone in this channel will see it in the {category} category. They can't drag it out.
-    status: new
