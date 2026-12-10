@@ -169,3 +169,15 @@ last_option_scores:
     7: 5
 options_target: null
 options_reason: ""
+last_verify_scores:
+  1: 5
+  2: 4
+  3: 4
+  4: 4
+  5: 4
+  6: 4
+  7: 4
+  8: 4
+  9: 5
+  10: 4
+last_verify_pass: true

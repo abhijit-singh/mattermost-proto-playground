@@ -1,27 +1,27 @@
-# Open findings: mm-62358, round 3
+# Open findings: mm-62358, verify attempt 1
 
 Reviewer suggestions from this round, not tasks. Take one when it fits the frame and the chosen option and makes the design better; otherwise leave it.
 
 ## Line 2: Grounded in shipped behavior
 
-- defect: when a channel is muted, use "Unmute Channel" (`sidebar_left.sidebar_channel_menu.unmuteChannel`), not "Unmute" (`copy.ts:66`). (critique.sample-2)
+- add: show the shipped Default category field, unchanged, on scene:new-channel and scene:channel-settings so those dialogs do not read as removing it. Standing rule: keep what ships. (verify.sample-1)
+- remove: the Category name label on the personal create and rename modals, so they keep the shipped placeholder Name your category. (verify.sample-2)
 
-## Line 3: Compass fidelity
+## Line 4: State coverage
 
-- defect: use --spacing-xxl between floating-label fields, and set headerDivider and footerDivider off on NewChannelModal and ChannelSettingsModal (critique.sample-1)
-- defect: set `.form` gap to `var(--spacing-xxl)` so floating-label fields use the 24px form rhythm (`forms.module.scss:4`). (critique.sample-2)
-- defect: pass headerDivider={false} and footerDivider={false} from ModalFrame for New channel, personal create, personal rename, and delete, whose bodies stay short (critique.sample-3)
+- defect: Create on scene:create-managed-error still assigns Launch pad and closes the modal (Workspace.tsx:297). Leave that channel unchanged and keep the modal open. (verify.sample-1)
+- defect: New channel and Channel Settings accept a managed name shorter than 2 characters, then close. A 1-character name is ignored on create and, when the channel is already managed, Channel Settings clears it (Workspace.tsx:401). Keep the modal open and say the name needs at least 2 characters, or disable the commit until the name is empty or at least 2 characters. (verify.sample-3)
 
 ## Line 5: Accessibility
 
-- add: when create, promote, rename, add, or remove finishes, announce the sidebar change with a status live region (`Workspace.tsx:297`). (critique.sample-2)
-- defect: drop padding="compact" on the category IconButton in CategorySidebar.tsx so the menu target stays 24px (critique.sample-3)
+- defect: return focus to the menu button when a menu item closes the menu without opening a dialog. AnchoredMenu.tsx restores focus only on Escape. (verify.sample-1)
 
 ## Line 6: Copy
 
-- add: when Create is disabled, say the name needs at least 2 characters and at least one channel (critique.sample-1)
-- add: when Create, Promote, or Rename stays disabled because the trimmed name is shorter than 2 characters, say the name needs at least 2 characters (`Modals.tsx:186`). (critique.sample-2)
+- add: when Create, Promote, or Rename stays disabled because the trimmed name is under 2 characters, say that next to the field. (verify.sample-1)
+- defect: When a channel is muted, the sidebar channel menu says Unmute. Use the shipped string Unmute Channel (sidebar_left.sidebar_channel_menu.unmuteChannel). (verify.sample-3)
 
 ## Line 10: Trust and safety
 
-- add: on "An access policy denies changing this channel" (`copy.ts:58`), say who can make the change. (critique.sample-2)
+- defect: renaming onto an existing managed name merges the categories (model.ts renameManaged calls assignManaged) without saying so. Block that name, or show the merge before Rename. (verify.sample-1)
+- defect: Rename joins another managed category when the typed name matches, and the body does not say so (model.ts:437). Disable Rename when that name is already in use, or say the channels join that category. (verify.sample-3)

@@ -192,3 +192,7 @@ status: active
 ## 2026-12-10T17:23:33Z verify complete
 
 status: complete
+
+## 2026-12-10T17:27:17Z merge-verify attempt 1
+
+pass: true
