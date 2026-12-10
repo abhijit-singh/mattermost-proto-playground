@@ -24,3 +24,11 @@ baseline_images=missing
 risk_flags=touches_global_chrome,permissions_or_security_copy,destructive_action
 lighthouse_name=[AI DRAFT] No lighthouse customer is named in the source
 verified=[AI DRAFT] Not verified
+
+## 2026-12-10T15:41:38Z research start
+
+status: active
+
+## 2026-12-10T15:45:21Z research complete
+
+status: complete

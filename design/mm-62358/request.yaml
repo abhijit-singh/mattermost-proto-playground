@@ -60,7 +60,7 @@ needs_confirmation:
     value: not compared with shipped screens
     added_by: frame
 stage_frame: complete
-stage_research: pending
+stage_research: complete
 stage_explore: pending
 stage_critique_options: pending
 stage_build: pending
