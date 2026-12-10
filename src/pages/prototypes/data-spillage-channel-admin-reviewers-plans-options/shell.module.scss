@@ -1,0 +1,139 @@
+.shell {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+    padding: var(--spacing-m);
+    box-sizing: border-box;
+
+    &__samples {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--spacing-s);
+        margin-top: var(--spacing-s);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    &__product {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+    }
+
+    &__console {
+        display: flex;
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(var(--center-channel-color-rgb), var(--opacity-12));
+        box-shadow: var(--elevation-6);
+        overflow: hidden;
+        background: var(--center-channel-bg);
+    }
+
+    &__sidebar {
+        display: flex;
+        flex-shrink: 0;
+        height: 100%;
+        min-height: 0;
+
+        // The sidebar ships a fixed demo height. Fill the console frame instead.
+        > :global([class*='admin-console-sidebar']) {
+            height: 100%;
+        }
+    }
+
+    &__main {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        background: var(--center-channel-bg);
+    }
+
+    &__scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: rgba(var(--center-channel-color-rgb), var(--opacity-4));
+    }
+
+    &__scroll-bar {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: 100%;
+    }
+
+    &__panels {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-l);
+        padding: var(--spacing-l);
+        box-sizing: border-box;
+
+        // Match AdminPanel's own max width so the enable row lines up with the cards.
+        > * {
+            max-width: 920px;
+        }
+    }
+
+    &__messages {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    &__thread {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: var(--center-channel-bg);
+    }
+
+    &__thread-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    &__thread-body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-m);
+        padding: var(--spacing-m);
+    }
+
+    &__thread-title {
+        margin: 0;
+        font-size: var(--font-size-400);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-400);
+        color: var(--center-channel-color);
+    }
+
+    &__notice {
+        margin: 0;
+        font-size: var(--font-size-100);
+        line-height: var(--line-height-100);
+        color: var(--center-channel-color);
+
+        & + & {
+            margin-top: var(--spacing-s);
+        }
+    }
+
+    &__link {
+        color: var(--button-bg);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    &__reopen {
+        display: flex;
+        padding: var(--spacing-l);
+    }
+}

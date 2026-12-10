@@ -1,0 +1,49 @@
+{
+  "tier": {
+    "value": "explore",
+    "confidence": "medium",
+    "evidence": [
+      "Two plans for a later decision. Nothing here is selected.",
+      "Choose Plan A or Plan B. The shared model above is the same either way."
+    ]
+  },
+  "size": {
+    "value": "large",
+    "confidence": "medium",
+    "evidence": [
+      "The channel UI is a three-way choice plus a picker, in Channel Settings and on the system console channel page.",
+      "The same block in two places"
+    ]
+  },
+  "compliance": {
+    "value": true,
+    "confidence": "high",
+    "evidence": [
+      "On a channel with a membership policy (ABAC), every person in that union must still be a member who is allowed to read the channel."
+    ]
+  },
+  "outcome_headline": {
+    "value": "Current channel admins of a channel receive quarantined message reports for that channel, in addition to the configured reviewers.",
+    "confidence": "high",
+    "evidence": [
+      "When true, the current channel admins of a channel receive quarantined message reports for that channel, in addition to the reviewers above."
+    ]
+  },
+  "users": {
+    "value": "System Console reviewers, System Administrators, Team Administrators, channel admins, and a program security officer",
+    "confidence": "medium",
+    "evidence": [
+      "Optional additional recipients: System Administrators, Team Administrators.",
+      "A program security officer who is not a channel admin receives reports only after someone makes them a channel admin"
+    ]
+  },
+  "customer_words": {
+    "value": null,
+    "confidence": "high",
+    "evidence": []
+  },
+  "designer_recommendation": {
+    "involve": true,
+    "reason": "Compliance is on: the source decides who may receive quarantined reports on ABAC channels. Nothing is selected, and the two plans differ in interaction model: Plan A is one server True/False control, Plan B adds a Follow server / On / Off choice plus a member picker in Channel Settings and in System Console Channel Configuration. All changes land on existing surfaces (Data Spillage Handling, Channel Settings Configuration, Channel Configuration), and no strong prototype phrase appears, so this is not a prototype; the open choice between two plans fits explore rather than tweak. Confidence is medium because a single-plan decision could reduce this to a tweak."
+  }
+}

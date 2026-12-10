@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import ExternalCallParticipants from '@/pages/prototypes/external-call-participants/ExternalCallParticipants';
+import DataSpillageChannelAdminReviewersPlansOptions from '@/pages/prototypes/data-spillage-channel-admin-reviewers-plans-options/DataSpillageChannelAdminReviewersPlansOptions';
 import MobileHomeChannel from '@/pages/prototypes/mobile-home-channel/MobileHomeChannel';
 import OutboundCalls from '@/pages/prototypes/outbound-calls/OutboundCalls';
 import VideoCalls from '@/pages/prototypes/video-calls/VideoCalls';
@@ -17,6 +18,12 @@ export const PROTOTYPES: PrototypeEntry[] = [
     label: 'External Call Participants',
     path: '/prototypes/external-call-participants',
     component: ExternalCallParticipants,
+  },
+  {
+    id: 'data-spillage-channel-admin-reviewers-plans-options',
+    label: 'Data Spillage channel reviewers',
+    path: '/prototypes/data-spillage-channel-admin-reviewers-plans-options',
+    component: DataSpillageChannelAdminReviewersPlansOptions,
   },
   {
     id: 'mobile-home-channel',

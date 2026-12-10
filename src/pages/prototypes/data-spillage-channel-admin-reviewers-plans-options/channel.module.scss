@@ -1,0 +1,318 @@
+.channel {
+    display: flex;
+    min-height: 0;
+
+    // Current Channel Settings modal: wide, icon tab rail on the left.
+    &__modal {
+        width: min(920px, calc(100% - var(--spacing-xxl)));
+        max-width: none;
+        max-height: calc(100% - var(--spacing-xxl));
+    }
+
+    // The modal body scrolls (Compass Scrollbar). The rail stays pinned while the
+    // tab content scrolls, and its grey fill comes from this background.
+    &__body {
+        display: flex;
+        min-height: 480px;
+        align-items: stretch;
+        background: linear-gradient(
+            to right,
+            rgba(var(--center-channel-color-rgb), var(--opacity-4)) 0 232px,
+            rgba(var(--center-channel-color-rgb), var(--opacity-8)) 232px 233px,
+            transparent 233px
+        );
+    }
+
+    &__nav {
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xs);
+        flex: 0 0 233px;
+        padding: var(--spacing-l) var(--spacing-m);
+        box-sizing: border-box;
+    }
+
+    &__nav-item {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-s);
+        padding: var(--spacing-xs) var(--spacing-s);
+        border: 0;
+        border-radius: var(--radius-s);
+        background: none;
+        font-family: inherit;
+        font-size: var(--font-size-200);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-200);
+        color: rgba(var(--center-channel-color-rgb), var(--opacity-72));
+        text-align: left;
+        cursor: pointer;
+
+        &:hover {
+            background: rgba(var(--center-channel-color-rgb), var(--opacity-8));
+        }
+
+        &--current,
+        &--current:hover {
+            background: rgba(var(--button-bg-rgb), var(--opacity-8));
+            color: var(--button-bg);
+        }
+    }
+
+    &__main {
+        position: relative;
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+        min-width: 0;
+        padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-l);
+    }
+
+    &__section {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-m);
+    }
+
+    &__section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--spacing-m);
+
+        // Switch defaults to full width. Keep it at the right edge.
+        > label {
+            flex: 0 0 auto;
+            width: auto;
+        }
+    }
+
+    &__section-title {
+        margin: 0;
+        font-size: var(--font-size-200);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-200);
+        color: var(--center-channel-color);
+    }
+
+    &__help {
+        margin: 0;
+        font-size: var(--font-size-100);
+        line-height: var(--line-height-100);
+        color: rgba(var(--center-channel-color-rgb), var(--opacity-72));
+    }
+
+    // Label column on the left, field column on the right, as in the product.
+    &__form {
+        display: grid;
+        grid-template-columns: 132px minmax(0, 1fr);
+        column-gap: var(--spacing-l);
+        row-gap: var(--spacing-l);
+        align-items: start;
+        padding-top: var(--spacing-s);
+    }
+
+    &__label {
+        padding-top: var(--spacing-s);
+        font-size: var(--font-size-100);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-100);
+        color: var(--center-channel-color);
+    }
+
+    &__field {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xs);
+        min-width: 0;
+    }
+
+    // "+ Attributes" sits inside the field, behind a divider.
+    &__attributes {
+        display: inline-flex;
+        align-items: center;
+        padding-left: var(--spacing-s);
+        border-left: 1px solid rgba(var(--center-channel-color-rgb), var(--opacity-16));
+    }
+
+    &__color {
+        max-width: 160px;
+    }
+
+    &__swatch {
+        display: block;
+        width: var(--spacing-l);
+        height: var(--spacing-l);
+        border: 1px solid rgba(var(--center-channel-color-rgb), var(--opacity-24));
+        border-radius: var(--radius-xs);
+        background: #dddddd; // the sample banner color, not a theme token
+    }
+
+    &__preview {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 28px;
+        padding: var(--spacing-xxs) var(--spacing-m);
+        border-radius: var(--radius-xs);
+        background: #dddddd; // the sample banner color, not a theme token
+        color: #1e1e1e;
+        font-size: var(--font-size-100);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-100);
+    }
+
+    // Unsaved-changes bar, pinned to the bottom of the tab content.
+    &__save {
+        position: sticky;
+        bottom: 0;
+        z-index: 2; // above field labels while content scrolls under it
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-s);
+        margin-top: auto;
+        margin-bottom: 0;
+        padding: var(--spacing-s) var(--spacing-m);
+        border: 1px solid rgba(var(--center-channel-color-rgb), var(--opacity-16));
+        border-radius: var(--radius-m);
+        background: var(--center-channel-bg);
+        box-shadow: var(--elevation-3);
+        color: rgba(var(--center-channel-color-rgb), var(--opacity-64));
+    }
+
+    &__save-text {
+        flex: 1 1 auto;
+        font-size: var(--font-size-200);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-200);
+        color: var(--center-channel-color);
+    }
+
+    // The overlay's own rule is position: fixed. Keep the scrim inside this frame
+    // so it does not cover the prototype navigation.
+    &__scrim {
+        position: absolute !important;
+        inset: 0;
+    }
+
+    &__confirm {
+        margin: 0;
+        font-size: var(--font-size-200);
+        line-height: var(--line-height-200);
+        color: var(--center-channel-color);
+    }
+
+    &__block {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-s);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: var(--font-size-200);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-200);
+        color: var(--center-channel-color);
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: var(--spacing-m) var(--spacing-xl);
+        align-items: center;
+    }
+
+    &__perm-label {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xxs);
+        min-width: 0;
+    }
+
+    &__perm-name {
+        font-size: var(--font-size-100);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-100);
+        color: var(--center-channel-color);
+    }
+
+    &__perm-help {
+        margin: 0;
+        font-size: var(--font-size-75);
+        line-height: var(--line-height-75);
+        color: rgba(var(--center-channel-color-rgb), var(--opacity-72));
+    }
+
+    &__col {
+        font-size: var(--font-size-75);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-75);
+        color: var(--center-channel-color);
+        text-align: center;
+    }
+
+    &__check {
+        display: flex;
+        justify-content: center;
+    }
+
+    &__profile {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-s);
+    }
+
+    &__profile-row {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xxs);
+    }
+
+    &__profile-key {
+        font-size: var(--font-size-75);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-75);
+        color: rgba(var(--center-channel-color-rgb), var(--opacity-72));
+    }
+
+    &__profile-value {
+        font-size: var(--font-size-100);
+        line-height: var(--line-height-100);
+        color: var(--center-channel-color);
+    }
+
+    &__role {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-s);
+        max-width: 100%;
+    }
+
+    &__member {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--spacing-m);
+    }
+
+    &__member-id {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: var(--spacing-xxs);
+        min-width: 0;
+    }
+
+    &__member-name {
+        font-size: var(--font-size-100);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-100);
+        color: var(--center-channel-color);
+    }
+}

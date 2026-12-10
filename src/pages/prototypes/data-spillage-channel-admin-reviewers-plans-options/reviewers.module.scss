@@ -1,0 +1,79 @@
+.reviewers {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxxl);
+    // Extra room below the section subtitle, so the checkbox doesn't crowd it.
+    padding-top: var(--spacing-m);
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-s);
+
+        // Checkbox defaults to full width. Let the meta text sit beside it.
+        label {
+            width: auto;
+        }
+    }
+
+    &__role {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: var(--spacing-s);
+        row-gap: var(--spacing-xxs);
+
+        // Checkbox defaults to full width. Let the note sit beside it.
+        label {
+            width: auto;
+        }
+    }
+
+    &__meta,
+    &__help {
+        margin: 0;
+        font-size: var(--font-size-75);
+        line-height: var(--line-height-75);
+        color: rgba(var(--center-channel-color-rgb), var(--opacity-64));
+    }
+
+    &__help {
+        font-size: var(--font-size-100);
+        line-height: var(--line-height-100);
+    }
+
+    &__override {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--spacing-xs);
+        padding-left: var(--spacing-xl);
+    }
+
+    &__field {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xs);
+    }
+
+    &__heading {
+        font-size: var(--font-size-100);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-100);
+        color: var(--center-channel-color);
+    }
+
+    // One line under a checkbox, lined up with its label.
+    &__check-help {
+        margin: 0;
+        padding-left: 26px; // checkbox box + gap
+        font-size: var(--font-size-75);
+        line-height: var(--line-height-75);
+        color: rgba(var(--center-channel-color-rgb), var(--opacity-64));
+
+        // Checked, but the channel has no one in that role.
+        &--gap {
+            color: var(--error-text, var(--color-danger));
+        }
+    }
+}
