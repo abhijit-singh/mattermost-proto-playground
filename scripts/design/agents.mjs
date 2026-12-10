@@ -52,6 +52,12 @@ Keep the outcome intake recorded. Do not replace it. Users and customer words ar
 A person is required only for an escalation, or when the outcome cannot be grounded in the source.`;
 }
 
+const followRules = `Follow \`design/standing-rules.md\`.`;
+
+const judgeRules = `Read \`design/standing-rules.md\`. A broken rule goes in the Fix cell of the line it affects. It is not, on its own, a reason to fail the round.`;
+
+const reviewScope = `Review only what the brief's \`## Review scope\` lists. Shipped parts outside it get no score and no fix. If the change broke or altered one, say so on line 2.`;
+
 const bodies = {
   frame: `${common('frame')}
 
@@ -59,12 +65,16 @@ Write \`design/<slug>/frame.md\` from \`design/templates/frame.md\`. Cover the p
 
 Keep any outcome, users, customer words, or decider already copied from the source. Do not replace them.
 
+${followRules}
+
 Complete the stage with \`--set prototype=scenes\` or \`--set prototype=none\`, and \`--set risk_flags=\` using only keys from \`design/risk.yaml\`.
 
 Use the \`design-pass-lookup\` subagent for read-only questions. This stage does not build.`,
   research: `${common('research')}
 
 Write \`design/<slug>/research.md\` from \`design/templates/research.md\`. Cover prior decisions, Seeds, earlier Figma reached through links, the last 2–3 releases on the surface, sibling work, and outside precedent.
+
+Copy the lines under \`## Area decisions\` in \`design/standing-rules.md\` that apply to this surface into \`## Prior decisions\`.
 
 When \`request.yaml\` has \`compliance: true\`, add \`## Control table\` with 3 to 10 controls drawn from NIST 800-53, 800-207, 800-162, DoD Zero Trust, ACP 240, and NATO STANAG. Rubric line 10 checks that table.
 
@@ -74,6 +84,8 @@ Use \`design-pass-lookup\` for read-only questions. If a sibling repo is missing
   explore: `${common('explore')}
 
 Write \`design/<slug>/options.md\` from \`design/templates/options.md\`. Two or three options, differing in interaction model, not in styling. Each option has an \`After-flow\`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
+
+${followRules}
 
 Set \`--set explorer_pick=<option id>\` to the option you would take forward.
 
@@ -88,6 +100,8 @@ You are one fresh sample. Do not read another sample, the explorer's recommendat
 
 Read \`design/rubric-options.md\` and score every option. Write \`design/<slug>/rounds/options-<n>/critique-options.sample-<k>.md\` in the output format in that rubric, including \`send_back_to\` and \`recommended\`.
 
+${judgeRules}
+
 You do not merge and you do not pick the option the run will build. The script takes the median.`,
   critique: `${common('critique')}
 
@@ -96,6 +110,8 @@ You are one fresh sample. Read \`node scripts/design/brief.mjs <slug> critique\`
 Read \`${compassReview}\` and audit the prototype with it. That audit does not replace the rubric or \`design:check\`.
 
 Write \`design/<slug>/rounds/<n>/critique.sample-<k>.md\` in the output format in \`design/rubric.md\`. Quote the anchor nearest the score. If screenshots are missing, say so in the evidence. Do not invent a screenshot.
+
+${reviewScope} ${judgeRules}
 
 The script takes the median. A failing first sample is not confirmed by more samples.`,
   persona: `${common('persona')}
@@ -106,6 +122,8 @@ This finding is synthetic. Do not present it as customer evidence. Do not read a
   verify: `${common('verify')}
 
 You are one fresh judge. Read \`node scripts/design/brief.mjs <slug> verify\`, \`design/rubric.md\`, the final prototype, and the \`design:check\` output. Read \`${compassReview}\`. That audit does not replace the rubric or \`design:check\`.
+
+${reviewScope} ${judgeRules}
 
 Write \`design/<slug>/rounds/verify-<a>/verify.sample-<k>.md\` in the critique output format. The script merges three samples. One repair is allowed. You do not start a second repair.`,
   handoff: `${common('handoff')}
@@ -118,6 +136,8 @@ Copy \`risk_flags\` into the artifact frontmatter. Do not open a pull request. D
 Read \`${compassBuild}\` before writing UI. Build on the real app shell, Compass only. Import \`@mattermost/compass-ui\` by subpath, never the root barrel. Do not build a design-system component in the playground.
 
 Write the prototype under \`src/pages/prototypes/<slug>/\` with \`scenes/\`, not \`views/\`. Copy \`design/templates/state-matrix.yaml\` and \`design/templates/copy.yaml\` into the packet. Every required state is present or \`n/a\` with a reason. Reuse \`en.json\` keys when they exist.
+
+${followRules}
 
 Run \`npm run design:check -- <slug>\` before you complete the stage. Do not pass \`--final\`. Fix what it fails.
 

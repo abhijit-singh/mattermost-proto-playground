@@ -30,6 +30,31 @@ function chosenOption(markdown, optionId) {
   return found ? `## Option ${found.trim()}` : '';
 }
 
+const OPTION_FIELD =
+  /^(#{1,3} |(Interaction model|Precedent or novelty|Compass component map|Roadmap doors):)/i;
+
+function afterFlow(option) {
+  const lines = option.split(/\r?\n/);
+  const start = lines.findIndex((line) => /^#{2,3} After-flow\s*$/i.test(line));
+  if (start === -1) {
+    return '';
+  }
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => OPTION_FIELD.test(line));
+  return (end === -1 ? rest : rest.slice(0, end)).join('\n').trim();
+}
+
+function reviewScope(option) {
+  const flow = afterFlow(option);
+  return [
+    '## Review scope',
+    'Score only what the chosen option adds or alters. Everything else is shipped.',
+    flow
+      ? `After-flow of the chosen option:\n\n${flow}`
+      : 'The chosen option has no after-flow. Score only what its section says changes.',
+  ].join('\n\n');
+}
+
 export function buildBrief(slug, kind, persona) {
   const request = loadRequest(slug);
   const dir = packetDir(slug);
@@ -57,13 +82,16 @@ export function buildBrief(slug, kind, persona) {
       section(frame, 'Outcome'),
       section(frame, 'Users'),
       section(frame, 'Assumptions'),
+      section(research, 'Prior decisions'),
       persona ? `persona: ${persona}` : '',
     ]
       .filter(Boolean)
       .join('\n\n');
   }
+  const option = chosenOption(options, request.chosen_option);
   const parts = [
     header,
+    reviewScope(option),
     section(frame, 'Problem'),
     section(frame, 'Outcome'),
     section(frame, 'Baseline map'),
@@ -71,7 +99,7 @@ export function buildBrief(slug, kind, persona) {
     section(research, 'Prior decisions'),
     section(research, 'Sibling work'),
     section(research, 'Control table'),
-    chosenOption(options, request.chosen_option),
+    option,
   ];
   if (kind === 'verify') {
     const check = path.join(dir, 'check.md');

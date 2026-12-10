@@ -26,6 +26,8 @@ Read `../compass-design/skills/compass-toolkit/skills/compass-build/SKILL.md` be
 
 Write the prototype under `src/pages/prototypes/<slug>/` with `scenes/`, not `views/`. Copy `design/templates/state-matrix.yaml` and `design/templates/copy.yaml` into the packet. Every required state is present or `n/a` with a reason. Reuse `en.json` keys when they exist.
 
+Follow `design/standing-rules.md`.
+
 Run `npm run design:check -- <slug>` before you complete the stage. Do not pass `--final`. Fix what it fails.
 
 If this round is a regression, revert to the previous round's prototype, then re-issue the fix. The round still counts.

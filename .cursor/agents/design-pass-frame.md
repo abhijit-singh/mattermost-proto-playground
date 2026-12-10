@@ -27,6 +27,8 @@ Write `design/<slug>/frame.md` from `design/templates/frame.md`. Cover the probl
 
 Keep any outcome, users, customer words, or decider already copied from the source. Do not replace them.
 
+Follow `design/standing-rules.md`.
+
 Complete the stage with `--set prototype=scenes` or `--set prototype=none`, and `--set risk_flags=` using only keys from `design/risk.yaml`.
 
 Use the `design-pass-lookup` subagent for read-only questions. This stage does not build.

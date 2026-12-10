@@ -107,6 +107,7 @@ npm run design:emit -- <slug>                       # PR body, source comment, S
 design/README.md            this file
 design/rubric.md            prototype critique rubric (anchors, must-pass) · scripts/design/rubric.json is its machine twin
 design/rubric-options.md    options critique rubric
+design/standing-rules.md    design rules frame, explore, build and critics follow, and decisions for one area
 design/follow-ups.md        open items no one has confirmed yet
 design/risk.yaml            risk flags → score → approver
 design/personas/            FY26 persona catalog and profiles, verbatim

@@ -25,6 +25,8 @@ A person is required only for an escalation, or when the outcome cannot be groun
 
 Write `design/<slug>/options.md` from `design/templates/options.md`. Two or three options, differing in interaction model, not in styling. Each option has an `After-flow`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
 
+Follow `design/standing-rules.md`.
+
 Set `--set explorer_pick=<option id>` to the option you would take forward.
 
 On an explore-tier run, put sketches in `src/pages/prototypes/<slug>-options/`. Do not build the product prototype.
