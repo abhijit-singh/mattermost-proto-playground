@@ -16,6 +16,7 @@ import {
   saveRequest,
   scorePasses,
   die,
+  isMustPass,
 } from './lib.mjs';
 
 function isMain() {
@@ -218,8 +219,9 @@ export function verdictForScores(
   blockerCount,
   rubricLines,
   riskScore,
+  baseline = false,
 ) {
-  const rubricPass = scorePasses(current, rubricLines, riskScore);
+  const rubricPass = scorePasses(current, rubricLines, riskScore, baseline);
   const regression = [];
   if (previous) {
     for (const line of rubricLines) {
@@ -228,9 +230,7 @@ export function verdictForScores(
       if (!before || !after) {
         continue;
       }
-      const must =
-        line.must_pass === true ||
-        (line.must_pass === 'risk>=2' && riskScore >= 2);
+      const must = isMustPass(line, riskScore, baseline);
       const wasPassing = before >= 3 && (!must || before >= 4);
       const nowPassing = after >= 3 && (!must || after >= 4);
       if (wasPassing && !nowPassing) {
@@ -340,10 +340,12 @@ function mergeCritique(slug) {
   if (!samples.length) {
     die(`No critique samples for round ${round}.`);
   }
+  const baseline = request.baseline_images === 'present';
   const first = scorePasses(
     samples[0].scores,
     rubric.lines,
     request.risk_score || 0,
+    baseline,
   );
   if (samples.length < 3 && first.ok) {
     die(
@@ -374,6 +376,7 @@ function mergeCritique(slug) {
     personas.blockers + personas.incomplete,
     rubric.lines,
     request.risk_score || 0,
+    baseline,
   );
   const passed =
     decision.verdict === 'pass' &&
@@ -554,7 +557,12 @@ function mergeVerify(slug) {
     samples,
     rubric.lines.map((line) => line.id),
   );
-  const result = scorePasses(merged, rubric.lines, request.risk_score || 0);
+  const result = scorePasses(
+    merged,
+    rubric.lines,
+    request.risk_score || 0,
+    request.baseline_images === 'present',
+  );
   request.last_verify_scores = merged;
   request.last_verify_pass = result.ok;
   if (!result.ok) {

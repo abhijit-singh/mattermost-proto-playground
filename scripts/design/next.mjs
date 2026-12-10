@@ -214,6 +214,7 @@ function critiqueState(slug, request) {
     firstScores,
     loadRubric().prototype.lines,
     request.risk_score || 0,
+    request.baseline_images === 'present',
   );
   if (first.ok && critique.length < 3) {
     const steps = [];

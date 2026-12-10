@@ -1,7 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { die, loadRequest, manifestRows, packetDir, readText } from './lib.mjs';
+import {
+  die,
+  kebab,
+  loadRequest,
+  manifestRows,
+  packetDir,
+  readText,
+  sectionTable,
+} from './lib.mjs';
 
 function isMain() {
   return (
@@ -72,6 +80,50 @@ export function reviewScope(frame, option) {
   ].join('\n\n');
 }
 
+export function baselinePairs(frame, captures) {
+  const rows = sectionTable(frame, 'Baseline images').filter(
+    (row) => row.image,
+  );
+  if (!rows.length) {
+    return '';
+  }
+  const paired = new Set();
+  const lines = rows.map((row) => {
+    const key = kebab(row.screen || '');
+    const matched = key
+      ? captures.filter((file) =>
+          path.basename(file).toLowerCase().includes(key),
+        )
+      : [];
+    matched.forEach((file) => paired.add(file));
+    return `| ${row.screen} | ${row.image} | ${matched.join(', ') || 'no capture'} |`;
+  });
+  const unpaired = captures.filter((file) => !paired.has(file));
+  return [
+    '## Baseline pairs',
+    'Open both images of each pair and score line 2 against them. Line 2 is must-pass.',
+    [
+      '| Screen | Baseline | Build capture |',
+      '| --- | --- | --- |',
+      ...lines,
+    ].join('\n'),
+    unpaired.length ? `Captures with no baseline: ${unpaired.join(', ')}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+function captureFiles(slug) {
+  const dir = path.join(packetDir(slug), 'screenshots');
+  return fs.existsSync(dir)
+    ? fs
+        .readdirSync(dir)
+        .filter((name) => /\.(png|jpe?g|webp)$/i.test(name))
+        .sort()
+        .map((name) => `design/${slug}/screenshots/${name}`)
+    : [];
+}
+
 export function buildBrief(slug, kind, persona) {
   const request = loadRequest(slug);
   const dir = packetDir(slug);
@@ -109,6 +161,9 @@ export function buildBrief(slug, kind, persona) {
   const parts = [
     header,
     reviewScope(frame, option),
+    request.baseline_images === 'present'
+      ? baselinePairs(frame, captureFiles(slug))
+      : '',
     section(frame, 'Problem'),
     section(frame, 'Outcome'),
     section(frame, 'Baseline map'),

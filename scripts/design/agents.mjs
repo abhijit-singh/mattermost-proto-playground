@@ -159,6 +159,8 @@ ${followRules} ${startsFrom}
 
 ${openFindings} ${manifestAdds}
 
+When \`baseline_images\` is \`present\`, name each capture in \`design/<slug>/screenshots/\` after its baseline's screen in kebab case, compare it with that baseline before you complete, and fix any shipped region that changed outside the manifest.
+
 Run \`npm run design:check -- <slug>\` before you complete the stage. Do not pass \`--final\`. Fix what it fails.
 
 If this round is a regression, revert to the previous round's prototype, then re-issue the fix. The round still counts.

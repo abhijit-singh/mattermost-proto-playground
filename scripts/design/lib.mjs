@@ -445,11 +445,15 @@ export function parseScoreTable(markdown) {
 }
 
 export function manifestRows(frame) {
-  const match = /^## Change manifest\s*$/im.exec(frame);
+  return sectionTable(frame, 'Change manifest').filter((row) => row.id);
+}
+
+export function sectionTable(markdown, heading) {
+  const match = new RegExp(`^## ${heading}\\s*$`, 'im').exec(markdown);
   if (!match) {
     return [];
   }
-  const body = frame.slice(match.index).split(/\r?\n/).slice(1);
+  const body = markdown.slice(match.index).split(/\r?\n/).slice(1);
   const end = body.findIndex((line) => /^## /.test(line));
   const lines = (end === -1 ? body : body.slice(0, end)).filter(
     (line) => line.trim().startsWith('|') && !/^\|[\s|:-]*$/.test(line.trim()),
@@ -471,7 +475,7 @@ export function manifestRows(frame) {
         header.map((name, index) => [name, row[index] ?? '']),
       );
     })
-    .filter((row) => row.id);
+    .filter((row) => Object.values(row).some(Boolean));
 }
 
 const EMPTY_FIX = /^(|-|—|–|…|\.\.\.|none|n\/a)$/i;
@@ -563,7 +567,15 @@ export function loadRubric() {
   return JSON.parse(readText(path.join(here, 'rubric.json')));
 }
 
-export function scorePasses(scores, rubricLines, riskScore) {
+export function isMustPass(line, riskScore, baseline = false) {
+  return (
+    line.must_pass === true ||
+    (line.must_pass === 'risk>=2' && riskScore >= 2) ||
+    (line.must_pass === 'baseline' && baseline)
+  );
+}
+
+export function scorePasses(scores, rubricLines, riskScore, baseline = false) {
   const values = rubricLines
     .map((line) => scores[line.id])
     .filter((score) => score != null);
@@ -577,10 +589,7 @@ export function scorePasses(scores, rubricLines, riskScore) {
     return { ok: false, reason: 'mean is below 4' };
   }
   for (const line of rubricLines) {
-    const must =
-      line.must_pass === true ||
-      (line.must_pass === 'risk>=2' && riskScore >= 2);
-    if (must && scores[line.id] < 4) {
+    if (isMustPass(line, riskScore, baseline) && scores[line.id] < 4) {
       return { ok: false, reason: `must-pass line ${line.id} is below 4` };
     }
   }
