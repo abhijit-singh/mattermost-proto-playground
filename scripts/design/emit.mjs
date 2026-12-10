@@ -84,20 +84,25 @@ export function hasOptions(slug) {
 export function emitOptionsSketch(slug, stopReason) {
   const request = loadRequest(slug);
   const dir = path.join(packetDir(slug), 'emit');
-  writeText(
-    path.join(dir, 'pr-body.md'),
-    sketchBody(slug, request, stopReason),
-  );
+  const bodyFile = path.join(dir, 'pr-body.md');
+  const completeFile = path.join(dir, 'design-complete.json');
+  const body = sketchBody(slug, request, stopReason);
+  if (
+    request.prs === 1 &&
+    fs.existsSync(completeFile) &&
+    fs.existsSync(bodyFile) &&
+    readText(bodyFile) === body
+  ) {
+    return JSON.parse(readText(completeFile));
+  }
+  writeText(bodyFile, body);
   const complete = completeRecord(slug, request, {
     stop: request.chosen_option ? 'emit' : 'escalate',
     prs: 1,
     targets: 'playground',
     draft: true,
   });
-  writeText(
-    path.join(dir, 'design-complete.json'),
-    JSON.stringify(complete, null, 2),
-  );
+  writeText(completeFile, JSON.stringify(complete, null, 2));
   request.prs = 1;
   saveRequest(slug, request);
   appendLog(

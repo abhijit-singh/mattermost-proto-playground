@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { reviewScope } from '../brief.mjs';
-import { scenesWithoutManifest, versionAtLeast } from '../check.mjs';
-import { manifestRows } from '../lib.mjs';
+import fs from 'node:fs';
+import {
+  sceneFilesNotListed,
+  sceneKey,
+  scenesWithoutManifest,
+  versionAtLeast,
+} from '../check.mjs';
+import { manifestRows, parseYaml } from '../lib.mjs';
 
 const frame = `# Frame
 
@@ -38,10 +44,41 @@ test('a scene fails only when it names no manifest row', () => {
       { id: 'editor', manifest: 'M2, M1' },
       { id: 'extra', manifest: null },
       { id: 'typo', manifest: 'M9' },
+      { id: 'banner', manifest: 'M3' },
+      { id: 'mixed', manifest: 'M3, M1' },
       { id: null, manifest: null },
     ],
   };
-  assert.deepEqual(scenesWithoutManifest(matrix, frame), ['extra', 'typo']);
+  assert.deepEqual(scenesWithoutManifest(matrix, frame), [
+    'extra',
+    'typo',
+    'banner',
+  ]);
+});
+
+test('every scene file needs a scenes entry', () => {
+  assert.equal(sceneKey('PolicyEditorScene.tsx'), 'policy-editor');
+  assert.equal(sceneKey('policy-editor'), 'policy-editor');
+  assert.equal(sceneKey('DMScene.tsx'), 'dm');
+  const matrix = { scenes: [{ id: 'policy-editor', manifest: 'M2' }] };
+  assert.deepEqual(
+    sceneFilesNotListed(matrix, ['PolicyEditorScene.tsx', 'BannerScene.tsx']),
+    ['BannerScene.tsx'],
+  );
+  assert.deepEqual(sceneFilesNotListed({}, ['ListScene.tsx']), [
+    'ListScene.tsx',
+  ]);
+});
+
+test('the state-matrix template parses with its placeholder scene only', () => {
+  const matrix = parseYaml(
+    fs.readFileSync('design/templates/state-matrix.yaml', 'utf8'),
+  );
+  assert.deepEqual(matrix.scenes, [{ id: null, manifest: null }]);
+  assert.equal(
+    matrix.scenes.some((scene) => scene.id),
+    false,
+  );
 });
 
 test('the scene check applies from the manifest version on', () => {

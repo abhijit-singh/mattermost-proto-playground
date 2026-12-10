@@ -15,27 +15,29 @@ Rules Abhijit has decided. Frame, explore, build and critics follow them. A crit
 
 ## Area decisions
 
-Product decisions for one area, in the words of the person who made them. A person adds a line, with who, when and where. A run never writes here. Research copies the lines that apply into `## Prior decisions`.
+Product decisions for one area. A person adds a line, with who decided it and when. A run never writes here. Research copies the lines that apply into `## Prior decisions`.
+
+Each line stands on its own: it states the decision and enough context to apply it. Don't link to tickets, pull requests or earlier runs, and don't point to another line for the meaning.
 
 ### Access policies and user attributes
 
-System Console: attribute-based access policies, and the user attributes they use.
+System Console: attribute-based access policies, and the user attributes they use. These lines cover what the console shows when a policy uses a user attribute that has been deleted.
 
-- **AP1.** Deleting a user attribute does not remove anyone's access. "We keep the assigned values and rules until the policy is updated or modified." The policy needs updating, and the notices and indicators say so. Do not tell an admin that members will lose access, and do not make the warning heavier on that ground. (Abhijit Singh, 2026-12-08, [MM-64635 trial](https://github.com/abhijit-singh/mattermost-proto-playground/pull/1))
-- **AP2.** Removing a rule that uses a deleted attribute can widen access. There is no warning for that. It is out of scope. (Abhijit Singh, 2026-12-08, [MM-64635 trial](https://github.com/abhijit-singh/mattermost-proto-playground/pull/1))
-- **AP3.** The confirmation for deleting an attribute stays as shipped. It does not name the policies that use the attribute. (Abhijit Singh, 2026-12-08, [MM-64635 trial](https://github.com/abhijit-singh/mattermost-proto-playground/pull/1))
-- **AP4.** "This cannot be undone" stays as shipped. (Abhijit Singh, 2026-12-08, [MM-64635 trial](https://github.com/abhijit-singh/mattermost-proto-playground/pull/1))
-- **AP5.** The row action is "Remove row", as shipped. (Abhijit Singh, 2026-12-08, [MM-64635 trial](https://github.com/abhijit-singh/mattermost-proto-playground/pull/1))
+- **AP1.** Deleting a user attribute does not remove anyone's access. "We keep the assigned values and rules until the policy is updated or modified." The policy needs updating, and the notices and indicators say so. Do not tell an admin that members will lose access, and do not make the warning heavier on that ground. (Abhijit Singh, 2026-12-08)
+- **AP2.** Removing a rule that uses a deleted attribute can widen access. There is no warning for that. It is out of scope. (Abhijit Singh, 2026-12-08)
+- **AP3.** The confirmation shown when an admin deletes a user attribute stays as shipped. It does not name the policies that use the attribute. (Abhijit Singh, 2026-12-08)
+- **AP4.** The "This cannot be undone" line in that delete confirmation stays as shipped. (Abhijit Singh, 2026-12-08)
+- **AP5.** In the policy rule editor, the action that removes a rule row is "Remove row", as shipped. (Abhijit Singh, 2026-12-08)
 
 ### Content review (Data Spillage)
 
-Quarantine for Review, content reviewers, and the per-channel reviewer settings.
+Quarantine for Review, content reviewers, and the per-channel reviewer settings that let a channel name its own reviewers.
 
-- **CR1.** Quarantine for Review stays hidden when the channel has no eligible reviewer. (Abhijit Singh, 2026-12-08, [Data Spillage trial](https://github.com/abhijit-singh/mattermost-proto-playground/pull/2))
-- **CR2.** There is no notice for a report that cannot be delivered. "The case won't happen since we're hiding the quarantine message button in such cases." (Abhijit Singh, 2026-12-08, [Data Spillage trial](https://github.com/abhijit-singh/mattermost-proto-playground/pull/2))
-- **CR3.** There is no alert when a channel loses its last reviewer. (Abhijit Singh, 2026-12-08, [Data Spillage trial](https://github.com/abhijit-singh/mattermost-proto-playground/pull/2))
-- **CR4.** Manage Content Reviewers is given to channel admins by default. (Abhijit Singh, 2026-12-08, [Data Spillage trial](https://github.com/abhijit-singh/mattermost-proto-playground/pull/2))
-- **CR5.** The reviewer picker in a channel offers only people who can read the channel: for a private channel, its members; for a public channel, anybody on the team. (Abhijit Singh, 2026-12-08, [Data Spillage trial](https://github.com/abhijit-singh/mattermost-proto-playground/pull/2))
-- **CR6.** Turning the per-channel setting off keeps the stored values and ignores them, so turning it back on restores them. (Abhijit Singh, 2026-12-08, [Data Spillage trial](https://github.com/abhijit-singh/mattermost-proto-playground/pull/2))
-- **CR7.** Backup reviewers are for later. Keep them in the prototype, apart from the main flow. (Abhijit Singh, 2026-12-08, [Data Spillage trial](https://github.com/abhijit-singh/mattermost-proto-playground/pull/2))
-- **CR8.** A reviewer who cannot read the channel gets a direct message and then a 403. That is a shipped bug and out of scope for now. (Abhijit Singh, 2026-12-08, [Data Spillage trial](https://github.com/abhijit-singh/mattermost-proto-playground/pull/2))
+- **CR1.** Quarantine for Review stays hidden when the channel has no eligible reviewer. (Abhijit Singh, 2026-12-08)
+- **CR2.** There is no notice for a report that cannot be delivered, because Quarantine for Review is hidden whenever no reviewer could receive it. "The case won't happen since we're hiding the quarantine message button in such cases." (Abhijit Singh, 2026-12-08)
+- **CR3.** There is no alert when a channel loses its last reviewer. (Abhijit Singh, 2026-12-08)
+- **CR4.** Manage Content Reviewers is given to channel admins by default. (Abhijit Singh, 2026-12-08)
+- **CR5.** The reviewer picker in a channel offers only people who can read the channel: for a private channel, its members; for a public channel, anybody on the team. (Abhijit Singh, 2026-12-08)
+- **CR6.** Turning the per-channel reviewer setting off keeps the stored reviewers and ignores them, so turning it back on restores them. (Abhijit Singh, 2026-12-08)
+- **CR7.** Backup reviewers are for later. Keep them in the prototype, apart from the main flow. (Abhijit Singh, 2026-12-08)
+- **CR8.** A reviewer who cannot read the channel gets a direct message and then a 403 error. That is a shipped bug and out of scope for now. (Abhijit Singh, 2026-12-08)

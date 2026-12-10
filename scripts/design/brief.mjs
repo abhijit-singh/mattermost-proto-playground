@@ -87,18 +87,29 @@ export function baselinePairs(frame, captures) {
   if (!rows.length) {
     return '';
   }
-  const paired = new Set();
-  const lines = rows.map((row) => {
-    const key = kebab(row.screen || '');
-    const matched = key
-      ? captures.filter((file) =>
-          path.basename(file).toLowerCase().includes(key),
-        )
-      : [];
-    matched.forEach((file) => paired.add(file));
+  const keys = rows.map((row) => kebab(row.screen || ''));
+  const owner = new Map();
+  for (const file of captures) {
+    const stem = path
+      .basename(file)
+      .replace(/\.[^.]+$/, '')
+      .toLowerCase();
+    let best = -1;
+    keys.forEach((key, index) => {
+      const fits = key && (stem === key || stem.startsWith(`${key}-`));
+      if (fits && (best === -1 || key.length > keys[best].length)) {
+        best = index;
+      }
+    });
+    if (best !== -1) {
+      owner.set(file, best);
+    }
+  }
+  const lines = rows.map((row, index) => {
+    const matched = captures.filter((file) => owner.get(file) === index);
     return `| ${row.screen} | ${row.image} | ${matched.join(', ') || 'no capture'} |`;
   });
-  const unpaired = captures.filter((file) => !paired.has(file));
+  const unpaired = captures.filter((file) => !owner.has(file));
   return [
     '## Baseline pairs',
     'Open both images of each pair and score line 2 against them. Line 2 is must-pass.',

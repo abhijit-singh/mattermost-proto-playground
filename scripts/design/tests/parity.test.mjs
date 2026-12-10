@@ -36,6 +36,32 @@ test('each capture is paired with the baseline of its screen', () => {
   );
 });
 
+test('a capture pairs only with the screen it names most closely', () => {
+  const pairs = baselinePairs(
+    `## Baseline images
+
+| Screen | Image | Source |
+| ------ | ----- | ------ |
+| Channel | design/demo/baselines/channel.png | kickoff |
+| Channel settings | design/demo/baselines/settings.png | kickoff |
+`,
+    [
+      'design/demo/screenshots/channel.png',
+      'design/demo/screenshots/channel-settings-empty.png',
+      'design/demo/screenshots/channelish.png',
+    ],
+  );
+  assert.match(
+    pairs,
+    /\| Channel \| [^|]+ \| design\/demo\/screenshots\/channel\.png \|/,
+  );
+  assert.match(
+    pairs,
+    /\| Channel settings \| [^|]+ \| design\/demo\/screenshots\/channel-settings-empty\.png \|/,
+  );
+  assert.match(pairs, /Captures with no baseline: [^\n]*channelish\.png/);
+});
+
 test('a frame with no baseline rows gives no pairs', () => {
   assert.equal(baselinePairs('# Frame\n', ['a.png']), '');
 });

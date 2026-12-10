@@ -70,6 +70,9 @@ test('an explore escalate with options opens one draft PR', () => {
   assert.doesNotMatch(body, /preferred:/);
   assert.match(body, /## Needs confirmation/);
   assert.equal(planNext(slug).prs, 1);
+  planNext(slug);
+  const log = readText(path.join(packetDir(slug), 'log.md'));
+  assert.equal(log.match(/emit options sketch/g).length, 1);
 });
 
 test('an explore escalate without options opens no PR', () => {

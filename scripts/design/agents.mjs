@@ -159,7 +159,7 @@ ${followRules} ${startsFrom}
 
 ${openFindings} ${manifestAdds}
 
-When \`baseline_images\` is \`present\`, name each capture in \`design/<slug>/screenshots/\` after its baseline's screen in kebab case, compare it with that baseline before you complete, and fix any shipped region that changed outside the manifest.
+When \`baseline_images\` is \`present\`, name each capture in \`design/<slug>/screenshots/\` after its baseline's screen in kebab case (\`<screen>.png\` or \`<screen>-<state>.png\`), compare it with that baseline before you complete, and fix any shipped region that changed outside the manifest.
 
 Run \`npm run design:check -- <slug>\` before you complete the stage. Do not pass \`--final\`. Fix what it fails.
 
