@@ -145,10 +145,10 @@ scripts/design/             lib, triage(+rules), size.rules, models, agents, req
 
 ## Later: the pipeline
 
-| Stage        | Local now                                                       | Pipeline later                                                                                                               |
-| ------------ | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Triage       | `npm run design:triage`                                         | GitHub Action on issue label / Seed PR merge / PR opened; sets `design:*` label                                              |
-| Delegate     | `npm run design:request`                                        | same action creates the branch and `request.yaml`, dispatches a cloud agent with the stage name                              |
-| Agent stages | `/design-pass <slug>` starts the `design-pass-<stage>` subagent | the same agent headless; one stage per job, on the model `next.mjs --json` names (`model`); fresh contexts are separate jobs |
-| Guardrails   | `npm run design:check`                                          | required CI check on the playground PR; risk score sets reviewers via CODEOWNERS / labels                                    |
-| Emit         | `npm run design:emit`                                           | the same drafts posted by the action; `design-complete` label triggers plan                                                  |
+| Stage        | Local now                                                                                                       | Pipeline later                                                                                                               |
+| ------------ | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Triage       | `npm run design:triage`                                                                                         | GitHub Action on issue label / Seed PR merge / PR opened; sets `design:*` label                                              |
+| Delegate     | `npm run design:request`                                                                                        | same action creates the branch and `request.yaml`, dispatches a cloud agent with the stage name                              |
+| Agent stages | `/design-pass <slug>` loops `design:next` and starts each `design-pass-<stage>` subagent until a stop or a wait | the same agent headless; one stage per job, on the model `next.mjs --json` names (`model`); fresh contexts are separate jobs |
+| Guardrails   | `npm run design:check`                                                                                          | required CI check on the playground PR; risk score sets reviewers via CODEOWNERS / labels                                    |
+| Emit         | `npm run design:emit`                                                                                           | the same drafts posted by the action; `design-complete` label triggers plan                                                  |
