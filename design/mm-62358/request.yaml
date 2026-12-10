@@ -119,8 +119,8 @@ previous_scores:
   10: 4
 previous_blockers: 0
 regression_pending: false
-check_ok: false
-check_ran: false
+check_ok: true
+check_ran: true
 stop: null
 stop_reason: null
 prs: 0
