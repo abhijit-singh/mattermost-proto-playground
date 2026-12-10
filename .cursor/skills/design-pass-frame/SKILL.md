@@ -24,6 +24,8 @@ A person is required only for an escalation, or when the outcome cannot be groun
 
 Write `design/<slug>/frame.md` from `design/templates/frame.md`. Cover the problem, the outcome headline and measure, the users, what ships today with `path:line`, the baseline map, the Compass components in play, the assumptions, the risk flags, and open questions. Give each open question the answer the run goes with.
 
+When the source poses a choice between plans ("A or B"), say under `## Users` who each plan is for and what each would lose under the other plan. Don't assume the answer is one plan or the other.
+
 Under `## Missing inputs`, name each input the run needed and didn't have, and what you used in its place. Never guess what an unopened document says.
 
 Keep any outcome, users, customer words, or decider already copied from the source. Do not replace them.

@@ -69,6 +69,8 @@ const bodies = {
 
 Write \`design/<slug>/frame.md\` from \`design/templates/frame.md\`. Cover the problem, the outcome headline and measure, the users, what ships today with \`path:line\`, the baseline map, the Compass components in play, the assumptions, the risk flags, and open questions. Give each open question the answer the run goes with.
 
+When the source poses a choice between plans ("A or B"), say under \`## Users\` who each plan is for and what each would lose under the other plan. Don't assume the answer is one plan or the other.
+
 Under \`## Missing inputs\`, name each input the run needed and didn't have, and what you used in its place. Never guess what an unopened document says.
 
 Keep any outcome, users, customer words, or decider already copied from the source. Do not replace them.
@@ -93,7 +95,7 @@ You may mark the frame invalid once with \`--set frame_invalid=true\`. A second 
 Use \`design-pass-lookup\` for read-only questions. If a sibling repo is missing, say it was not searched. This stage does not build.`,
   explore: `${common('explore')}
 
-Write \`design/<slug>/options.md\` from \`design/templates/options.md\`. Two or three options, differing in interaction model, not in styling. Each option has an \`After-flow\`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
+Write \`design/<slug>/options.md\` from \`design/templates/options.md\`. Two or three options, differing in interaction model, not in styling. One of them may combine two others, for example one setting whose off state is the other plan. Each option has an \`After-flow\`, a precedent or a reason for novelty, a Compass component map, and the roadmap doors it opens or closes.
 
 ${followRules} ${startsFrom}
 

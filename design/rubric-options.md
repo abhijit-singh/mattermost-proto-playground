@@ -48,6 +48,8 @@ Each back-edge is taken at most once per run. After the last explore round an un
 
 The after-flow in `options.md` is evidence for lines 1 and 2 (which base screens change, and why). It is not a scoring rule; `design:check` requires every option to have one.
 
+Don't lower line 2 (Distinct) because a set is nested.
+
 In a refine round the critic scores one option. It scores line 2 (Distinct) against the other options, which explore copies into `options.md` under **Compared options**, so a refine can fix a distinctness shortfall. If no sample scores line 2, the merge carries it from the previous round.
 
 ## Output format (one sample)
