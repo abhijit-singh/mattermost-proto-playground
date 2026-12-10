@@ -94,8 +94,19 @@ build_round: 3
 verify_round: 0
 verify_repairs: 0
 verify_repair_open: false
-last_verdict: null
+last_verdict: pass
 last_scores:
+  1: 5
+  2: 4
+  3: 4
+  4: 4
+  5: 4
+  6: 4
+  7: 4
+  8: 4
+  9: 5
+  10: 4
+previous_scores:
   1: 4
   2: 3
   3: 3
@@ -105,17 +116,6 @@ last_scores:
   7: 4
   8: 4
   9: 4
-  10: 4
-previous_scores:
-  1: 5
-  2: 3
-  3: 3
-  4: 4
-  5: 3
-  6: 3
-  7: 4
-  8: 4
-  9: 5
   10: 4
 previous_blockers: 0
 regression_pending: false
