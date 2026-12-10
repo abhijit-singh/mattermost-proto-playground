@@ -31,7 +31,7 @@ bash .cursor/design-pass/start-mattermost.sh
 
 Mattermost is at http://localhost:8065. Log in as `admin` with `Password123`. The test team is at `/test`. Set up anything else the screen needs with `docker exec mattermost mmctl --local ...`: users, channels, and config (`mmctl --local config set <Key> <value>`).
 
-- The image is the `master` development build, so it can show unreleased changes. The preloaded archive is `master` from the last Design Pass environment build. Rebuild that environment to pick up a newer `master`. Set `MATTERMOST_IMAGE_TAG` to a release tag to see a shipped version. Only `master` is preloaded, so other tags are pulled.
+- The image is the `master` development build, so it can show unreleased changes. The preloaded archive is `master` from the last Design Pass environment build. Rebuild that environment to pick up a newer `master`. `MATTERMOST_IMAGE_TAG=release-11.7` gives the latest build of that release branch. To see an exact shipped version, set `MATTERMOST_IMAGE=mattermost/mattermost-enterprise-edition` and `MATTERMOST_IMAGE_TAG` to the version, such as `10.11.26`. Only `master` is preloaded, so other tags are pulled.
 - No license is installed. Licensed features, such as attribute-based access control and the compliance pages in the System Console, show upgrade prompts. Their real screens cannot be captured here. Record those baselines as missing.
 - If the server does not come up, read `docker logs mattermost` and `docker logs mm-postgres`. To reset, run `docker rm -f mattermost mm-postgres`, `docker volume rm mm-postgres-data`, and `sudo rm -rf /tmp/mattermost`, then start again.
 

@@ -76,7 +76,8 @@ timeout 120 bash -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" mm-
 }
 
 mkdir -p /tmp/mattermost/{config,data,logs,plugins,client-plugins,bleve-indexes}
-chmod -R 777 /tmp/mattermost
+# sudo: on a re-run, files Mattermost wrote are owned by its container user, not this one.
+sudo chmod -R 777 /tmp/mattermost
 
 docker run -d \
   --name mattermost \
