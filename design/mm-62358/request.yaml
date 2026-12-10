@@ -121,8 +121,8 @@ previous_blockers: 0
 regression_pending: false
 check_ok: true
 check_ran: true
-stop: null
-stop_reason: null
+stop: emit
+stop_reason: Drafts are in the packet. Open one playground pull request. Do not post the source comment or the Seed.
 prs: 1
 started_at: "2026-12-10T15:34:58Z"
 budget_minutes: 360
