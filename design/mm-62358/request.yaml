@@ -94,12 +94,21 @@ build_round: 1
 verify_round: 0
 verify_repairs: 0
 verify_repair_open: false
-last_verdict: null
+last_verdict: iterate
 last_scores:
-
+  1: 5
+  2: 3
+  3: 3
+  4: 4
+  5: 3
+  6: 3
+  7: 4
+  8: 4
+  9: 5
+  10: 4
 previous_scores:
 
-previous_blockers: null
+previous_blockers: 2
 regression_pending: false
 check_ok: false
 check_ran: false
