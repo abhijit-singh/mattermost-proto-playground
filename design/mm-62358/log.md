@@ -160,3 +160,7 @@ status: complete
 ## 2026-12-10T17:07:37Z critique complete
 
 status: complete
+
+## 2026-12-10T17:07:53Z budget
+
+90 minutes have passed since intake. The script cannot see the 50 USD cap.
