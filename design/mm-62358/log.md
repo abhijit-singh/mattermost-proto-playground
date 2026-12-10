@@ -212,3 +212,7 @@ old intake wording: design/mm-62358/rounds/3/critique.sample-3.md:8: | 4 | State
 ## 2026-12-10T17:39:08Z check
 
 pass
+
+## 2026-12-10T17:39:12Z emit
+
+Drafts only. Posted nothing.

@@ -123,7 +123,7 @@ check_ok: true
 check_ran: true
 stop: null
 stop_reason: null
-prs: 0
+prs: 1
 started_at: "2026-12-10T15:34:58Z"
 budget_minutes: 360
 inferred_fields:
