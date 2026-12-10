@@ -121,11 +121,11 @@ previous_blockers: 0
 regression_pending: false
 check_ok: false
 check_ran: false
-stop: escalate
-stop_reason: 90 minutes have passed since intake. The script cannot see the 50 USD cap.
+stop: null
+stop_reason: null
 prs: 0
 started_at: "2026-12-10T15:34:58Z"
-budget_minutes: 90
+budget_minutes: 360
 inferred_fields:
   - outcome_headline
   - users

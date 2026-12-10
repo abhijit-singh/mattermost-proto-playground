@@ -164,3 +164,7 @@ status: complete
 ## 2026-12-10T17:07:53Z budget
 
 90 minutes have passed since intake. The script cannot see the 50 USD cap.
+
+## 2026-12-10T17:11:33Z continue
+
+The person asked to complete the run past the 90 minute stop. stop cleared. budget_minutes set to 360.
