@@ -1,0 +1,10 @@
+// Portaled menus and modals mount here so they stay inside the walkthrough
+// stage. translateZ makes this the containing block for position:fixed
+// children. z-index stays under the walkthrough focus layer.
+.portal {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  transform: translateZ(0);
+}

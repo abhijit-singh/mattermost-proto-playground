@@ -1,7 +1,10 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useState, type ComponentType } from 'react';
 import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
 import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
+import { useRegisterWalkthrough, useWalkthrough } from '@/walkthrough';
+import { managedCategoriesWalkthrough } from './mm62358Walkthrough';
 import { SCENES, type SceneId } from './model';
+import { StagePortalProvider } from './stagePortal';
 import AddChannelsScene from './scenes/AddChannelsScene';
 import ChannelAdminMenuScene from './scenes/ChannelAdminMenuScene';
 import ChannelSettingsScene from './scenes/ChannelSettingsScene';
@@ -47,10 +50,24 @@ function isSceneId(value: string): value is SceneId {
 
 export default function ManagedCategories() {
   const { setCenterSlot } = usePrototypeChrome();
+  const { active: walkthroughActive, step } = useWalkthrough();
   const [scene, setScene] = useState<SceneId>('team-admin-menu');
   const SceneView = SCENE_VIEWS[scene];
+  const viewKey = walkthroughActive && step ? `${scene}:${step.id}` : scene;
+
+  const onWalkthroughScene = useCallback((next: string) => {
+    if (isSceneId(next)) setScene(next);
+  }, []);
+
+  useRegisterWalkthrough(managedCategoriesWalkthrough, {
+    onScene: onWalkthroughScene,
+  });
 
   useEffect(() => {
+    if (walkthroughActive) {
+      setCenterSlot(null);
+      return () => setCenterSlot(null);
+    }
     setCenterSlot(
       <div className={styles.switcher}>
         <SceneSwitcher
@@ -64,13 +81,15 @@ export default function ManagedCategories() {
       </div>,
     );
     return () => setCenterSlot(null);
-  }, [scene, setCenterSlot]);
+  }, [scene, setCenterSlot, walkthroughActive]);
 
   return (
-    <div className={styles.page}>
-      <div className={styles.page__frame}>
-        <SceneView key={scene} />
+    <StagePortalProvider>
+      <div className={styles.page} data-wt-shell>
+        <div className={styles.page__frame}>
+          <SceneView key={viewKey} />
+        </div>
       </div>
-    </div>
+    </StagePortalProvider>
   );
 }

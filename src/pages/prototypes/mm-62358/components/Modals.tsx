@@ -12,6 +12,7 @@ import { Icon } from '@mattermost/compass-ui/components/icon';
 import { Modal, ModalOverlay } from '@mattermost/compass-ui/components/modal';
 import { TextInput } from '@mattermost/compass-ui/components/text-input';
 import { copy } from '../copy';
+import { useStagePortalNode } from '../stagePortalContext';
 import {
   UNCHANGED_CHANNEL_ID,
   canAssign,
@@ -41,10 +42,17 @@ function ModalFrame({
 }) {
   const [shown, setShown] = useState(true);
   const requestClose = () => setShown(false);
+  const container = useStagePortalNode();
 
   return (
     <CloseContext.Provider value={requestClose}>
-      <ModalOverlay open={shown} onClose={requestClose} onExited={onClose}>
+      <ModalOverlay
+        open={shown}
+        onClose={requestClose}
+        onExited={onClose}
+        container={container}
+        style={{ pointerEvents: 'auto' }}
+      >
         <Modal
           open={shown}
           title={title}
@@ -65,12 +73,14 @@ function Footer({
   disabled,
   loading,
   destructive,
+  focusId,
 }: {
   label: string;
   onClick: () => void;
   disabled?: boolean;
   loading?: boolean;
   destructive?: boolean;
+  focusId?: string;
 }) {
   const requestClose = useContext(CloseContext);
   return (
@@ -91,6 +101,7 @@ function Footer({
         disabled={disabled}
         loading={loading}
         onClick={onClick}
+        {...(focusId ? { 'data-wt-focus': focusId } : {})}
       >
         {label}
       </Button>
@@ -185,6 +196,12 @@ export function CreateManagedModal({
       : null;
   const canSubmit =
     phase !== 'loading' && name.trim().length >= 2 && selected.length > 0;
+  const fieldFocus =
+    phase === 'edit' && !canSubmit ? 'create-fields' : undefined;
+  const commitFocus =
+    phase === 'loading' || (phase === 'edit' && canSubmit)
+      ? 'commit-button'
+      : undefined;
 
   return (
     <ModalFrame
@@ -195,44 +212,54 @@ export function CreateManagedModal({
           label={copy.create}
           disabled={!canSubmit}
           loading={phase === 'loading'}
+          focusId={commitFocus}
           onClick={() => onSubmit(name.trim(), selected)}
         />
       }
     >
       {unchanged ? (
-        <p className={styles.form__error} role="alert">
+        <p
+          className={styles.form__error}
+          role="alert"
+          data-wt-focus="create-error"
+        >
           {copy.unchanged(unchanged.name)}
         </p>
       ) : null}
-      <Combobox
-        size="small"
-        label={copy.categoryName}
-        placeholder={copy.selectOrType}
-        leadingIcon={folderIcon}
-        creatable
-        options={nameOptions(
-          managedCategories.map((category) => category.label),
-          name,
-        )}
-        value={name.trim().length > 0 ? name.trim() : null}
-        inputValue={name}
-        onInputChange={setName}
-        onChange={(value) => {
-          if (typeof value === 'string') setName(value);
-        }}
-        formatCreateLabel={(input) => `${copy.createNewPrefix}${input}`}
-      />
-      <Combobox
-        size="small"
-        multiple
-        label={copy.channelsField}
-        placeholder={copy.chooseChannels}
-        options={channelOptions(available)}
-        value={selected}
-        onChange={(value) => setChannelIds(Array.isArray(value) ? value : [])}
-        emptyMessage={copy.noChannels}
-      />
-      <p className={styles.form__scope}>{copy.createBody}</p>
+      <div
+        className={styles.form__group}
+        {...(fieldFocus ? { 'data-wt-focus': fieldFocus } : {})}
+      >
+        <Combobox
+          size="small"
+          label={copy.categoryName}
+          placeholder={copy.selectOrType}
+          leadingIcon={folderIcon}
+          creatable
+          options={nameOptions(
+            managedCategories.map((category) => category.label),
+            name,
+          )}
+          value={name.trim().length > 0 ? name.trim() : null}
+          inputValue={name}
+          onInputChange={setName}
+          onChange={(value) => {
+            if (typeof value === 'string') setName(value);
+          }}
+          formatCreateLabel={(input) => `${copy.createNewPrefix}${input}`}
+        />
+        <Combobox
+          size="small"
+          multiple
+          label={copy.channelsField}
+          placeholder={copy.chooseChannels}
+          options={channelOptions(available)}
+          value={selected}
+          onChange={(value) => setChannelIds(Array.isArray(value) ? value : [])}
+          emptyMessage={copy.noChannels}
+        />
+        <p className={styles.form__scope}>{copy.createBody}</p>
+      </div>
     </ModalFrame>
   );
 }
@@ -287,18 +314,20 @@ export function PromoteModal({
         }}
         formatCreateLabel={(input) => `${copy.createNewPrefix}${input}`}
       />
-      <div className={styles.form__section}>
-        <h3 className={styles.form__heading}>{copy.moving}</h3>
-        <ChannelLines channels={moving} />
-      </div>
-      {staying.length > 0 ? (
+      <div className={styles.form__group} data-wt-focus="promote-lists">
         <div className={styles.form__section}>
-          <h3 className={styles.form__heading}>
-            {copy.stayingIn(category.label)}
-          </h3>
-          <ChannelLines channels={staying} />
+          <h3 className={styles.form__heading}>{copy.moving}</h3>
+          <ChannelLines channels={moving} />
         </div>
-      ) : null}
+        {staying.length > 0 ? (
+          <div className={styles.form__section}>
+            <h3 className={styles.form__heading}>
+              {copy.stayingIn(category.label)}
+            </h3>
+            <ChannelLines channels={staying} />
+          </div>
+        ) : null}
+      </div>
       <p className={styles.form__scope}>{copy.promoteBody(category.label)}</p>
     </ModalFrame>
   );
@@ -338,7 +367,7 @@ export function RenameModal({
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
-      <div className={styles.form__section}>
+      <div className={styles.form__section} data-wt-focus="rename-channels">
         <h3 className={styles.form__heading}>{copy.channelsYouCanSee}</h3>
         <ChannelLines channels={channels} />
       </div>
@@ -381,16 +410,18 @@ export function AddChannelsModal({
         />
       }
     >
-      <Combobox
-        size="small"
-        multiple
-        label={copy.channelsField}
-        placeholder={copy.chooseChannels}
-        options={channelOptions(available)}
-        value={channelIds}
-        onChange={(value) => setChannelIds(Array.isArray(value) ? value : [])}
-        emptyMessage={copy.noChannels}
-      />
+      <div data-wt-focus="add-field">
+        <Combobox
+          size="small"
+          multiple
+          label={copy.channelsField}
+          placeholder={copy.chooseChannels}
+          options={channelOptions(available)}
+          value={channelIds}
+          onChange={(value) => setChannelIds(Array.isArray(value) ? value : [])}
+          emptyMessage={copy.noChannels}
+        />
+      </div>
       <p className={styles.form__scope}>{copy.createBody}</p>
     </ModalFrame>
   );
@@ -432,7 +463,7 @@ export function RemoveChannelsModal({
       }
     >
       <p className={styles.form__scope}>{copy.removeBody(category.label)}</p>
-      <div className={styles.form__checks}>
+      <div className={styles.form__checks} data-wt-focus="remove-checks">
         {channels.map((channel) => (
           <Checkbox
             key={channel.id}
@@ -483,22 +514,24 @@ export function NewChannelModal({
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
-      <Combobox
-        size="small"
-        label={copy.managedLabel}
-        placeholder={copy.managedPlaceholder}
-        leadingIcon={folderIcon}
-        creatable
-        clearable
-        options={nameOptions(managedNames, managedName)}
-        value={managedName.trim().length > 0 ? managedName.trim() : null}
-        inputValue={managedName}
-        onInputChange={setManagedName}
-        onChange={(value) =>
-          setManagedName(typeof value === 'string' ? value : '')
-        }
-        formatCreateLabel={(input) => `${copy.createNewPrefix}${input}`}
-      />
+      <div data-wt-focus="managed-field">
+        <Combobox
+          size="small"
+          label={copy.managedLabel}
+          placeholder={copy.managedPlaceholder}
+          leadingIcon={folderIcon}
+          creatable
+          clearable
+          options={nameOptions(managedNames, managedName)}
+          value={managedName.trim().length > 0 ? managedName.trim() : null}
+          inputValue={managedName}
+          onInputChange={setManagedName}
+          onChange={(value) =>
+            setManagedName(typeof value === 'string' ? value : '')
+          }
+          formatCreateLabel={(input) => `${copy.createNewPrefix}${input}`}
+        />
+      </div>
     </ModalFrame>
   );
 }
@@ -533,22 +566,24 @@ export function ChannelSettingsModal({
         value={channelName}
         onChange={(event) => setChannelName(event.target.value)}
       />
-      <Combobox
-        size="small"
-        label={copy.managedLabel}
-        placeholder={copy.managedPlaceholder}
-        leadingIcon={folderIcon}
-        creatable
-        clearable
-        options={nameOptions(managedNames, managedName)}
-        value={managedName.trim().length > 0 ? managedName.trim() : null}
-        inputValue={managedName}
-        onInputChange={setManagedName}
-        onChange={(value) =>
-          setManagedName(typeof value === 'string' ? value : '')
-        }
-        formatCreateLabel={(input) => `${copy.createNewPrefix}${input}`}
-      />
+      <div data-wt-focus="managed-field">
+        <Combobox
+          size="small"
+          label={copy.managedLabel}
+          placeholder={copy.managedPlaceholder}
+          leadingIcon={folderIcon}
+          creatable
+          clearable
+          options={nameOptions(managedNames, managedName)}
+          value={managedName.trim().length > 0 ? managedName.trim() : null}
+          inputValue={managedName}
+          onInputChange={setManagedName}
+          onChange={(value) =>
+            setManagedName(typeof value === 'string' ? value : '')
+          }
+          formatCreateLabel={(input) => `${copy.createNewPrefix}${input}`}
+        />
+      </div>
       {dirty ? (
         <div className={styles.form__save}>
           <p className={styles['form__save-message']}>{copy.unsaved}</p>

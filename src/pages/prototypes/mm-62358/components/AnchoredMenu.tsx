@@ -9,6 +9,8 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { PopoverMenu } from '@mattermost/compass-ui/components/popover-menu';
+import { useWalkthrough } from '@/walkthrough';
+import { useStagePortalNode } from '../stagePortalContext';
 import styles from './AnchoredMenu.module.scss';
 
 export type MenuPlacement = 'below' | 'end';
@@ -24,6 +26,8 @@ type AnchoredMenuProps = {
   rootRef?: RefObject<HTMLDivElement | null>;
   /** Other open menus that should not count as an outside press. */
   ignoreRefs?: Array<RefObject<HTMLElement | null>>;
+  /** Walkthrough ring target. One id on this menu, not on its rows. */
+  focusId?: string;
   children: ReactNode;
 };
 
@@ -76,10 +80,13 @@ export function AnchoredMenu({
   placement = 'below',
   rootRef: rootRefProp,
   ignoreRefs = [],
+  focusId,
   children,
 }: AnchoredMenuProps) {
   const innerRef = useRef<HTMLDivElement>(null);
   const rootRef = rootRefProp ?? innerRef;
+  const container = useStagePortalNode();
+  const { active: walkthroughActive } = useWalkthrough();
   const [open, setOpen] = useState(true);
   const [point, setPoint] = useState<Point | null>(null);
 
@@ -88,37 +95,44 @@ export function AnchoredMenu({
   const place = useCallback(() => {
     const anchor = anchorRef.current;
     const el = rootRef.current;
-    if (!anchor || !el) return;
+    if (!anchor || !el || !container) return;
+    const host = container.getBoundingClientRect();
     const rect = anchor.getBoundingClientRect();
+    const local = {
+      left: rect.left - host.left,
+      right: rect.right - host.left,
+      top: rect.top - host.top,
+      bottom: rect.bottom - host.top,
+    };
     const pad = spacingPx('--spacing-xs');
     const width = el.offsetWidth;
     const height = el.offsetHeight;
-    const viewWidth = document.documentElement.clientWidth;
-    const viewHeight = document.documentElement.clientHeight;
+    const viewWidth = host.width;
+    const viewHeight = host.height;
 
-    let left = rect.left;
-    let top = rect.bottom;
+    let left = local.left;
+    let top = local.bottom;
     let origin = 'top left';
 
     if (placement === 'end') {
       const overlap = spacingPx('--spacing-xs');
-      left = rect.right - overlap;
-      top = rect.top - overlap;
+      left = local.right - overlap;
+      top = local.top - overlap;
       origin = 'top left';
       if (left + width > viewWidth - pad) {
-        left = rect.left - width + overlap;
+        left = local.left - width + overlap;
         origin = 'top right';
       }
     } else {
-      left = rect.right - width;
+      left = local.right - width;
       origin = 'top right';
       if (left < pad) {
-        left = rect.left;
+        left = local.left;
         origin = 'top left';
       }
-      top = rect.bottom;
+      top = local.bottom;
       if (top + height > viewHeight - pad) {
-        top = rect.top - height;
+        top = local.top - height;
         origin = origin === 'top right' ? 'bottom right' : 'bottom left';
       }
     }
@@ -126,7 +140,7 @@ export function AnchoredMenu({
     left = Math.max(pad, Math.min(left, viewWidth - width - pad));
     top = Math.max(pad, Math.min(top, viewHeight - height - pad));
     setPoint({ left, top, origin });
-  }, [anchorRef, placement, rootRef]);
+  }, [anchorRef, container, placement, rootRef]);
 
   useLayoutEffect(() => {
     place();
@@ -151,6 +165,14 @@ export function AnchoredMenu({
       if (inside(event.target, rootRef)) return;
       if (inside(event.target, anchorRef)) return;
       if (ignoreRefs.some((ref) => inside(event.target, ref))) return;
+      // Next, Back, and Jump sit outside the stage. Ignore them so a step
+      // change does not close the menu the next step still needs.
+      if (walkthroughActive && container?.parentElement) {
+        const stage = container.parentElement;
+        if (event.target instanceof Node && !stage.contains(event.target)) {
+          return;
+        }
+      }
       close();
     };
     const onKey = (event: KeyboardEvent) => {
@@ -169,12 +191,23 @@ export function AnchoredMenu({
       document.removeEventListener('keydown', onKey, true);
       window.removeEventListener('resize', place);
     };
-  }, [anchorRef, close, ignoreRefs, place, rootRef]);
+  }, [
+    anchorRef,
+    close,
+    container,
+    ignoreRefs,
+    place,
+    rootRef,
+    walkthroughActive,
+  ]);
+
+  if (!container) return null;
 
   return createPortal(
     <div
       ref={rootRef}
       className={styles.menu}
+      {...(focusId ? { 'data-wt-focus': focusId } : {})}
       style={{
         left: point?.left ?? -9999,
         top: point?.top ?? 0,
@@ -191,6 +224,6 @@ export function AnchoredMenu({
         {children}
       </PopoverMenu>
     </div>,
-    document.body,
+    container,
   );
 }

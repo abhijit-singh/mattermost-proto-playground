@@ -91,6 +91,7 @@ function CategoryOptionsMenu({
         rootRef={menuRef}
         anchorRef={anchorRef}
         label={copy.categoryOptions(category.label)}
+        focusId="managed-menu"
         onClose={onClose}
       >
         <MenuItem
@@ -124,6 +125,7 @@ function CategoryOptionsMenu({
         rootRef={menuRef}
         anchorRef={anchorRef}
         label={copy.categoryOptions(category.label)}
+        focusId="personal-menu"
         onClose={onClose}
         ignoreRefs={[sortMenuRef]}
       >
@@ -164,6 +166,7 @@ function CategoryOptionsMenu({
             role="menuitem"
             label={copy.promoteToManaged}
             leadingVisual={<Icon glyph={<FolderOutlineIcon />} />}
+            data-wt-focus="promote-item"
             onClick={() => onAction('promote')}
           />
         ) : null}
@@ -199,6 +202,7 @@ function CategoryOptionsMenu({
             role="menuitem"
             label={copy.createManagedCategory}
             leadingVisual={<Icon glyph={<FolderOutlineIcon />} />}
+            data-wt-focus="create-managed-item"
             onClick={() => onAction('create-managed')}
           />
         ) : null}
@@ -281,6 +285,7 @@ function ChannelOptionsMenu({
         rootRef={menuRef}
         anchorRef={anchorRef}
         label={copy.channelOptions}
+        focusId={managed ? 'channel-menu' : undefined}
         onClose={onClose}
         ignoreRefs={[moveMenuRef]}
       >
@@ -439,7 +444,12 @@ export function CategorySidebar({
                     the proto category classes and adds the folder plus the
                     menu slot.
                   */}
-                  <div className={categoryClass}>
+                  <div
+                    className={categoryClass}
+                    {...(category.kind === 'managed' && !showMenu
+                      ? { 'data-wt-focus': 'managed-header' }
+                      : {})}
+                  >
                     <button
                       type="button"
                       className={`${styles['category-sidebar__trigger']} ${

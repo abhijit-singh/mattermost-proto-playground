@@ -2,6 +2,7 @@
   position: fixed;
   z-index: var(--z-menu);
   max-width: 360px;
+  pointer-events: auto;
   color: var(--center-channel-color);
 
   :global([class*='menu-item__label']),
