@@ -1,10 +1,10 @@
-# Persona: mm-62358, round 1
+# Persona: mm-62358, round 2
 
 ## persona.jake-reynolds.md
 
 # Persona
 
-One sample is `rounds/1/persona.jake-reynolds.md`. Findings are synthetic. This is not customer evidence.
+One sample is `rounds/2/persona.jake-reynolds.md`. Findings are synthetic. This is not customer evidence.
 
 persona: jake-reynolds
 completed: true
@@ -12,66 +12,64 @@ blocker: false
 
 ## Attempt
 
-I need one category for a set of mission channels, set once, so every member of those channels sees the same group. I walked that as the team admin, then checked the member, the system admin, and promote.
+I walked the job the outcome names. One shared category, an existing channel and a new one in it, a member who did not build it sees both, a system admin can change it from the sidebar, and a team admin or system admin can promote a personal category.
 
-Team admin, CHANNELS menu. Create Managed Category opens an empty form, and Create stays off until there is a name and at least one channel. I named it Customer launch reviews and added Town Square, Off-Topic, and Launch pad. The note says everyone in those channels will see them here and cannot drag them out. Create is available. While it saves, Create shows a spinner and stays disabled. I can still cancel.
+As team admin I opened the Channels menu and chose Create Managed Category. With the name and the channel list empty, Create stays off. I named it Customer launch reviews and put Town Square, Off-Topic, and Launch pad in it. The note under the fields says everyone in those channels will see them there and cannot drag them out, and that a later change is Managed category in Channel Settings. Create turns on. While it saves, Create is busy and I can still cancel. When Launch pad fails, the alert says it is unchanged and to choose Create again. The name and the three channels are still there, so I can retry.
 
-New channel. Create a new channel has Weekly status pointed at Customer launch reviews. Create channel is available, so the new channel goes into that same category. Channel settings does the same for a channel that already exists: Roadmap is set to Customer launch reviews, the bar says there are unsaved changes, and Save is there.
+The new channel is Weekly status, filed into Customer launch reviews on Create a new channel. The line under the field says everyone in that channel will see it in that category and cannot drag it out.
 
-Member. Marco did not create the category. Customer launch reviews is at the top of his sidebar with a folder mark, and Launch pad is in it. Favorite and Move to are off. The row says channels in managed categories cannot be favorited, and they cannot be moved from here. His own Design notes category is still on the sidebar.
+On the member sidebar, Marco did not create this. Customer launch reviews sits at the top, with the folder mark, and it holds Launch pad, Off-Topic, Town Square, and Weekly status. His Favorites and Design notes are still his. On Weekly status, Favorite and Move to are unavailable, and each line says why. Mute, mark as read, and leave still work. I see the channels assigned at create and the new channel.
 
-System admin. That folder has a menu: Rename Category, Add Channels, Remove Channels. Rename to Launch program lists the channels he can see, and it warns that a channel he has not joined keeps the old name, so a member in both can see two categories. Add can put Roadmap in. Remove can take Off-Topic out. The copy says people are not removed from the channel, and if every channel he can see is removed, the category leaves his sidebar.
+As system admin, the same category's menu in the sidebar is Rename Category, Add Channels to Category, and Remove Channels. Rename offers Launch program, lists Launch pad, Off-Topic, and Town Square as the channels I can see, and warns that a channel I have not joined keeps its current name, so a member in both can see two categories. Add can put Roadmap in. Remove can take Off-Topic out, and it says I am not removing anyone from the channel. The team admin's header on that category has no menu. The change is the system admin's, and I could make it from the channels view.
 
-Promote. On Project Orion, Promote to Managed Category. Roadmap and Incident room are moving. Budget stays, with "An access policy denies changing this channel." Aiko Tan stays as a direct message. Design sync stays as a group message. Promote is available.
-
-A channel admin, and an admin from another team, do not get Create Managed Category or Promote on that menu. They get the personal category actions only.
-
-I got the category created, an existing channel and a new channel assigned, a member looking at the shared group and unable to pull a channel out, a system admin able to change it from the sidebar, and a promote that leaves the policy-blocked channel and the direct messages behind.
+Promote, as team admin, is on Project Orion: Promote to Managed Category. Moving is Roadmap and Incident room. Staying in Project Orion is Budget, with an access policy denial, plus Aiko Tan as a direct message and Design sync as a group message. Promote is available. A channel admin and an admin of another team get the personal menu only: no Create Managed Category, no Promote. A system admin still has Project Orion in the sidebar, and that personal category offers Promote the same way the team admin's does. The member sidebar I can open is the one for Customer launch reviews, not a member's view of Project Orion after the promote.
 
 ## Friction
 
-Managed is the word on the control. I came looking for a default category for the team. Create New Category sits on the same menu and only rearranges my own sidebar. Easy to stop on that one and think the operators already have it.
+Rename can leave two names for one category. The warning is on the dialog before I confirm, so I can stop. For a folder the whole channel has to share, a channel I have not joined should not keep the old name.
 
-After I create the folder, the team-admin header on Customer launch reviews has no menu. The dialog told me a later change is Managed category in Channel Settings. That control is on the channel-settings scene, not on my header. The system admin has Rename, Add, and Remove on the folder. I can finish a correction in that role. I would not want to learn, in the field, that the person who set this cannot take a channel back from the folder itself.
+"Launch pad is unchanged" does not say whether Town Square and Off-Topic saved. I can press Create again. I should not have to guess which channels stuck.
 
-The error says "Launch pad is unchanged. Choose Create to try again." It does not say what failed. Create stays available, so I am not stuck. I still do not know whether to drop Launch pad.
+The team admin who creates the category has no menu on it afterward. The create note points at Channel Settings. The system admin is the one who renames, adds, and removes from the sidebar, which is the job I was given, and I could do that part.
 
-Rename can split one category into two for a member who is in a channel the admin has not joined. The dialog says so, under the list. On a restricted team that is a real way to brief the wrong set. I want that called out before the rename is the obvious next click.
-
-Nothing on these screens shows a certification, an audit line, or that this holds on a slow link. I can still do the task. I am not treating this prototype as an IL4 or Zero Trust claim.
+The member proof on screen is the category I created, with the existing channels and Weekly status. After promote I see who moves and who stays. I do not see a member sidebar that shows Roadmap and Incident room in that shared category.
 
 ## persona.sam-mitchell.md
 
 # Persona
 
-Synthetic FY26 walkthrough for `sam-mitchell`. This is not a customer record.
+Synthetic. Sam Mitchell is an FY26 profile. This is not customer evidence.
 
 persona: sam-mitchell
-completed: false
-blocker: true
+completed: true
+blocker: false
 
 ## Attempt
 
-I walked the task as the person who has to account for a sidebar change before I will call it done.
+I walked the outcome as an authorization check. Who may impose the category, who may not, and whether a member who did not create it actually sees the result.
 
-As a team admin I opened the CHANNELS menu. Create Managed Category is there, beside Create New Category. With the name and the channel list empty, Create stays disabled. I named the category Customer launch reviews and assigned Town Square, Off-Topic, and Launch pad. The dialog states that everyone in those channels will see them in this category and cannot drag them out, and that a later change is Managed category in Channel Settings. I can press Create.
+Leonard Riley, team admin on Contributors, opens the Channels category menu and has Create Managed Category. With the name and the channel list empty, Create stays disabled. With the name Customer launch reviews and Town Square, Off-Topic, and Launch pad selected, the dialog states that everyone in those channels will see them in this category and cannot drag them out. That is the existing-channel assignment, and it can be submitted.
 
-The member who did not create the category sees Customer launch reviews with Launch pad, Off-Topic, and Town Square. On Launch pad, Favorite and Move to are unavailable, and the text says why, including the pointer to Channel Settings. Incident room and Budget are absent from that sidebar.
+The new channel is on Sofia Bauer’s screen, channel admin. She creates Weekly status with Managed category set to Customer launch reviews. The line under the field says everyone in Weekly status will see it in that category and cannot drag it out. Leonard’s create dialog assigns channels that already exist. Sofia’s dialog is the one that files the new channel. Both are allowed for those roles. I did not need Leonard himself on the new-channel screen to see the assignment land.
 
-Assigning a new channel is where I stop. Create a new channel has Weekly status, with Managed category set to Customer launch reviews. That form does not state who will see the channel in the category, or that those people cannot drag it out. Channel Settings, which the other dialogs name as the later change, is the same kind of form: Roadmap is set to Customer launch reviews, and the status line is "You have unsaved changes." The member sidebar I was given still shows Launch pad, Off-Topic, and Town Square under Customer launch reviews. Weekly status is only the value on the create-channel form. I will not mark the new channel assigned, and I will not mark the member as seeing both channels.
+Marco Rinaldi did not create the category. His sidebar shows Customer launch reviews, folder mark in front of the name, containing Launch pad, Off-Topic, Town Square, and Weekly status. The three existing channels and the new channel are both there. Favorites, Design notes, Channels, and his direct messages are still his. On Weekly status, Favorite is refused: “Channels in managed categories cannot be favorited.” Move to is refused: “Channels in managed categories can't be moved from here. Edit the Channel Settings to change its category.” Leave Channel is still there. He is not removed from the channel by the category, and he cannot drag it out.
 
-As a system admin I can change the category from the channels view. The managed header menu is Rename Category, Add Channels, and Remove Channels. Rename lists Launch pad, Off-Topic, and Town Square under Channels you can see, and states that a channel I have not joined keeps its current name, so a member in both can see two categories. Add names Roadmap and states that everyone in that channel will see it in the category and cannot drag it out. Remove has Off-Topic checked and states that everyone in a removed channel sees it leave and return to their own sidebar, that nobody is removed from the channel, and that removing every channel I can see takes the category off my sidebar.
+Darius Cole, system admin, changes that category from the channels view. The Customer launch reviews menu offers Rename Category, Add Channels to Category, and Remove Channels. Rename to Launch program lists Launch pad, Off-Topic, and Town Square, and states that a channel he has not joined keeps its current name, and that a member in both a renamed channel and a channel he has not joined will see two categories. Add selects Roadmap and states the same imposition. Remove has Off-Topic checked and states that the channel leaves Customer launch reviews, returns to that member’s own sidebar, and that nobody is removed from the channel. Leonard’s view of the same header has no menu. The person who may change it from the channels view is the system admin. That part of the task is done.
 
-Promote, for a team admin, is on Project Orion. The confirm dialog lists Roadmap and Incident room as Moving. Budget, Aiko Tan, and Design sync stay in Project Orion. Budget reads "An access policy denies changing this channel." Aiko Tan reads Direct message. Design sync reads Group message. The dialog states that everyone in the moving channels will see them in the category and cannot drag them out, and that a name already used by a managed category adds these channels to that category. A channel admin's Project Orion menu, and a team admin of another team on that same menu, offer Create New Category and leave out Promote and Create Managed Category. The team admin's managed header has no manage menu.
+Promote, for the roles named for it. Leonard’s Project Orion menu has Promote to Managed Category and Create Managed Category. The confirm keeps the name Project Orion. Moving: Roadmap, and Incident room with the private lock. Staying in Project Orion: Budget, “An access policy denies changing this channel”; Aiko Tan, Direct message; Design sync, Group message. The dialog states that everyone in the moving channels will see them in this category and cannot drag them out, and that anything listed as staying remains. Sofia, channel admin, on Project Orion: no Promote, no Create Managed Category. Arjun Patel, admin of another team, on the same menu: no Promote, no Create Managed Category. Channel admins and members are not given the whole-category promote. Team admin promote is the one I could finish on screen, and Marco’s sidebar is the member result of that shared category.
+
+Darius’s captured frames open the managed-category menu, not Project Orion’s. Project Orion is still on his sidebar, and he is in the role that receives Promote on a personal category. I am not holding the task for a picture of that one menu. The promote I completed is Leonard’s, and the member view of the shared category is Marco’s.
+
+I finished the task.
 
 ## Friction
 
-The new-channel write is the block. Create, Add, Promote, and Remove name who is affected before the button. Create a new channel and Channel Settings do not. The member view shows the three channels from Create. Weekly status never appears there, so the line "an existing channel and a new channel, and the member sees both" stays open.
+Budget’s refusal is one sentence and no policy name. The channel stays, so promote completes. I cannot cite which policy held it. On create and on add, Budget is absent from the list. The sentence shows up only because Budget is already inside the category being promoted.
 
-The failed create says "Launch pad is unchanged. Choose Create to try again." It does not say whether Town Square and Off-Topic were written. Create, Promote, Add, Remove, and Rename show the channels on the dialog and give me no record of who committed the change.
+Rename is disclosed as partial. Darius can rename the channels he can see. A channel he has not joined keeps the old name, and a member who spans both can see two categories. The warning is on the control. The change still goes through. One rename is not one category for every member.
 
-Rename is a change I can make. The dialog limits it to the channels I can see. A member who is also in a channel I have not joined can see two categories. I can rename those visible channels. I cannot attest one category name for every member of the set.
+The create failure says “Launch pad is unchanged. Choose Create to try again.” No cause. The ready dialog still creates. I cannot adjudicate a refusal that does not say why it refused.
 
-Budget stays on promote, which is the right result for a denial. The row names "an access policy" and does not name the policy.
+Incident room moves, and it keeps the private lock. The confirm says everyone in that channel will see it in the category. It does not say the channel stays limited to its members. Marco’s sidebar does not show Incident room, so I did not see it handed to someone outside the channel. I would want that limit on the confirm before I treat the private channel as closed.
 
-I confirmed Promote as a team admin. The system admin screen I used opens the managed category menu. Promote on that admin's personal category was not on the screen I had, so the second role named for promote is unverified.
+None of these screens record who created, promoted, renamed, added, or removed. The sidebar task does not ask for that record, so I am not stopping it. It is the item I would ask for before an authorization package, and it is not on this screen.
