@@ -72,7 +72,7 @@ stage_check: pending
 frame_invalidations: 0
 research_invalidates_frame: false
 research_invalidation_applied: false
-options_round: 0
+options_round: 1
 options_phase: explore
 options_decision: null
 options_applied: false
