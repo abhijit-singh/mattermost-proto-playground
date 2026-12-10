@@ -1,0 +1,56 @@
+// Mirrors compass-design admin-console.specimen.module.scss, sized to fill
+// the prototype viewport instead of a floating specimen card.
+.system-console {
+  display: flex;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  background: var(--center-channel-bg);
+  color: var(--center-channel-color);
+
+  &__sidebar {
+    display: flex;
+    flex-shrink: 0;
+    height: 100%;
+    min-height: 0;
+
+    & > * {
+      height: 100% !important;
+    }
+  }
+
+  &__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--center-channel-bg);
+  }
+
+  &__header {
+    flex-shrink: 0;
+  }
+
+  &__scroll {
+    flex: 1;
+    min-height: 0;
+    background-color: rgba(var(--center-channel-color-rgb), 0.04);
+
+    :global(.simplebar-wrapper),
+    :global(.simplebar-mask),
+    :global(.simplebar-offset),
+    :global(.simplebar-content-wrapper) {
+      background-color: transparent;
+    }
+  }
+
+  &__panels {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    padding: var(--spacing-xl);
+    padding-bottom: var(--spacing-xxl);
+    box-sizing: border-box;
+  }
+}

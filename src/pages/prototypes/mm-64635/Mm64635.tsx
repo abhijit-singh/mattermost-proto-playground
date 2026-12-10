@@ -1,0 +1,50 @@
+import { useEffect, useState } from 'react';
+import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
+import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
+import PolicyDetailDeletedAttribute from './scenes/PolicyDetailDeletedAttribute';
+import PolicyListDeletedAttribute from './scenes/PolicyListDeletedAttribute';
+import { isSceneId, SCENES, type SceneId } from './mm64635Scenes';
+
+export default function Mm64635() {
+  const { setCenterSlot } = usePrototypeChrome();
+  const [scene, setScene] = useState<SceneId>('policy-list-deleted-attribute');
+
+  useEffect(() => {
+    setCenterSlot(
+      <SceneSwitcher
+        scenes={SCENES}
+        activeId={scene}
+        onChange={(id) => {
+          if (isSceneId(id)) {
+            setScene(id);
+          }
+        }}
+        ariaLabel="Deleted attribute scenes"
+      />,
+    );
+    return () => setCenterSlot(null);
+  }, [scene, setCenterSlot]);
+
+  return renderScene(scene, setScene);
+}
+
+function renderScene(scene: SceneId, setScene: (next: SceneId) => void) {
+  switch (scene) {
+    case 'policy-list-deleted-attribute':
+      return (
+        <PolicyListDeletedAttribute
+          onOpenPolicy={() => setScene('policy-detail-deleted-attribute')}
+        />
+      );
+    case 'policy-detail-deleted-attribute':
+      return (
+        <PolicyDetailDeletedAttribute
+          onBack={() => setScene('policy-list-deleted-attribute')}
+        />
+      );
+    default: {
+      const unreachable: never = scene;
+      return unreachable;
+    }
+  }
+}
