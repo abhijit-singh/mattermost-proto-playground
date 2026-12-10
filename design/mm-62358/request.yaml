@@ -9,10 +9,10 @@ rounds_max: 10
 compliance: true
 mode: autopilot
 rules_fired:
-  - "tweak:surface-change:sidebar+channel+labels"
-  - "size-small:default"
-  - "compliance:labels"
-  - "signal:surface:tweak:sidebar+channel+labels"
+  - "tweak: "surface-change:sidebar+channel+labels\""
+  - "size-small: "default\""
+  - "compliance: "labels\""
+  - "signal: "surface:tweak:sidebar+channel+labels\""
 size_signals:
   novelty: unknown
   interaction_depth: unknown
