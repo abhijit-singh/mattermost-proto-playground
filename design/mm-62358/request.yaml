@@ -63,9 +63,9 @@ stage_frame: complete
 stage_research: complete
 stage_explore: complete
 stage_critique_options: complete
-stage_build: complete
-stage_critique: complete
-stage_persona: complete
+stage_build: active
+stage_critique: pending
+stage_persona: pending
 stage_verify: pending
 stage_handoff: pending
 stage_check: pending
@@ -90,11 +90,11 @@ eligible_options:
   - C
 fallback_options: []
 explorer_pick: A
-build_round: 2
+build_round: 3
 verify_round: 0
 verify_repairs: 0
 verify_repair_open: false
-last_verdict: iterate
+last_verdict: null
 last_scores:
   1: 4
   2: 3
