@@ -23,15 +23,25 @@ Run this once:
 npm run design:next -- <slug> --json
 ```
 
-Obey the JSON it prints. Do not choose the next stage yourself. `next.mjs` already checks the checkout.
+Run it only once per invocation. It saves `request.yaml` while it plans, so a second run can advance a round counter or apply the option choice.
+
+Read the output this way:
+
+- A non-zero exit (2) means the checkout is dirty, has diverged, or could not fast-forward. There is no JSON. Print the `STOP` line from stderr and stop.
+- Otherwise stdout starts with `commit:` and `design_pass_version:` lines. A checkout that was behind prints them again after it fast-forwards. Use the last JSON object in stdout. A stop step also prints a `STOP` line after the JSON.
+
+Obey that JSON. Do not choose the next stage yourself. `next.mjs` already checks the checkout.
 
 ## Act on `kind`
 
 - `script`: run the `command` in this chat. Do not start a stage subagent.
 - `agent`: start only the subagent named in `agent`. It is a file in `.cursor/agents/`. Pass it the slug and every JSON field that is present: `sample`, `persona`, `round`, `attempt`, `reason`. The stage writing happens inside that subagent. This chat does not write the stage artifact and does not follow that stage's skill.
 - `parallel`: start every entry in `steps` as its own subagent, all in parallel. Each one gets its own fresh context and the fields of its own entry. They do not read each other's output. Do not merge their files in this step. Merges are later `script` steps (`loop.mjs`).
-- `wait`: print `reason` and stop. A person acts next.
-- `stop`: print the stop fields (`stop`, `reason`, `prs`, `targets`) and stop. Do not open a pull request, post a comment, or emit.
+- `wait`: print `next`, `reason`, and `recommended`, then stop. A person picks the option next.
+- `stop`: follow `prs` and `reason`, then end with the `STOP` line.
+  - `prs: 1`: open that one playground pull request with `emit/pr-body.md` unchanged as its body. Open it as a draft when `reason` says draft. If this branch already has an open pull request, open nothing. Leave it unmerged. Do not post the source comment or the Seed.
+  - `prs: 0`: open nothing.
+  - End your reply with the `STOP` line that `design:next` printed, exactly as printed, with no text after it.
 
 ## One step only
 
@@ -43,6 +53,6 @@ One invocation is one step. When that step finishes, stop. The user runs `/desig
 
 ## Where writing happens
 
-Write only in this repo, under `design/<slug>/` and, for a build, `src/pages/prototypes/`. The stage subagent does that writing.
+Write only in this repo, under `design/<slug>/` and, for a build, `src/pages/prototypes/`. A stage subagent writes its stage artifact. A `script` step runs in this chat and writes the packet from here, as `loop.mjs` and `design:emit` do.
 
-Never write to `mattermost/mattermost` or `internal-product-knowledge`. Do not run `compass-migrate` or `prototype-to-production`. Do not post a pull request, a source comment, or a Seed.
+Never write to `mattermost/mattermost` or `internal-product-knowledge`. Do not run `compass-migrate` or `prototype-to-production`. The only pull request is the one a `stop` step asks for with `prs: 1`. Never post a source comment or a Seed.
