@@ -58,6 +58,8 @@ const judgeRules = `Read \`design/standing-rules.md\`. A broken rule goes in the
 
 const openFindings = `If \`design/<slug>/open-findings.md\` exists, read it before you change anything. Each item is a reviewer's suggestion, not a task. Take it when it fits the frame and the chosen option and makes the design better; otherwise leave it.`;
 
+const manifestAdds = `An \`add:\` you take must fit a surface already in the change manifest. Leave one that needs a new surface.`;
+
 const reviewScope = `Review only what the brief's \`## Review scope\` lists. Shipped parts outside it get no score and no fix. If the change broke or altered one, say so on line 2.`;
 
 const bodies = {
@@ -66,6 +68,8 @@ const bodies = {
 Write \`design/<slug>/frame.md\` from \`design/templates/frame.md\`. Cover the problem, the outcome headline and measure, the users, what ships today with \`path:line\`, the baseline map, the Compass components in play, the assumptions, the risk flags, and open questions with recommended answers.
 
 Keep any outcome, users, customer words, or decider already copied from the source. Do not replace them.
+
+Fill \`## Change manifest\` with one row for each thing the run will change. It caps the scope: build and explore draw nothing else, so leave out what the source does not ask for. Go beyond the source only on a \`compliance:\` or \`3x:\` ground. Anything else you would add is an open question, not a row. A compliance point or shipped bug next to the change is an \`adjacent\` row, and it is not drawn.
 
 ${followRules}
 
@@ -89,11 +93,11 @@ Write \`design/<slug>/options.md\` from \`design/templates/options.md\`. Two or 
 
 ${followRules}
 
-${openFindings}
+${openFindings} ${manifestAdds}
 
 Set \`--set explorer_pick=<option id>\` to the option you would take forward.
 
-On an explore-tier run, put sketches in \`src/pages/prototypes/<slug>-options/\`. Do not build the product prototype.
+On an explore-tier run, put sketches in \`src/pages/prototypes/<slug>-options/\`, only for surfaces in the frame's change manifest. Do not build the product prototype.
 
 On a refine, change only the option \`next.mjs\` named. Keep its interaction model. Copy the other options under \`## Compared options\`.
 
@@ -139,11 +143,13 @@ Copy \`risk_flags\` into the artifact frontmatter. Do not open a pull request. D
 
 Read \`${compassBuild}\` before writing UI. Build on the real app shell, Compass only. Import \`@mattermost/compass-ui\` by subpath, never the root barrel. Do not build a design-system component in the playground.
 
-Write the prototype under \`src/pages/prototypes/<slug>/\` with \`scenes/\`, not \`views/\`. Copy \`design/templates/state-matrix.yaml\` and \`design/templates/copy.yaml\` into the packet. Every required state is present or \`n/a\` with a reason. Reuse \`en.json\` keys when they exist.
+Write the prototype under \`src/pages/prototypes/<slug>/\` with \`scenes/\`, not \`views/\`. Copy \`design/templates/state-matrix.yaml\` and \`design/templates/copy.yaml\` into the packet. Reuse \`en.json\` keys when they exist.
+
+Make a scene only for a surface in the frame's change manifest, and name its row on the scene's \`scenes:\` entry in \`state-matrix.yaml\`. Do not draw an \`adjacent\` row. The four required states apply to what the change introduces; for the rest write \`na_reason: "n/a: unchanged from shipped"\`. Every other required state is present or \`n/a\` with a reason.
 
 ${followRules}
 
-${openFindings}
+${openFindings} ${manifestAdds}
 
 Run \`npm run design:check -- <slug>\` before you complete the stage. Do not pass \`--final\`. Fix what it fails.
 

@@ -99,6 +99,8 @@ npm run design:emit -- <slug>                       # PR body, source comment, S
 
 **Options rules** (`loop.mjs merge-critique-options`): an option is eligible when no line is below 3, lines 1 and 6 are 4 or more, and the mean is 4 or more. The set passes when one or more options are eligible; the rest are recorded as considered. The critics' majority pick is the preferred option. If it is eligible, it is recommended. If it is not eligible but passes lines 1 and 6, it gets one refine round, and the eligible options are kept as the fallback. When none is eligible: after round 1, the critics' `send_back_to` (one back-edge to research, one shared back-edge to frame). After the last explore round (round 2, or 3 after a late back-edge), an unused back-edge the critics vote for is taken once, because a refine cannot fix a research gap or a wrong problem; otherwise a refine round on the best option that passes lines 1 and 6, else escalate. The after-flow is evidence for lines 1 and 2, not a scoring rule; `design:check` requires one per option. A refine round runs once per run and is always the last options round; if it fails with no fallback, the run escalates.
 
+**Change manifest** (`frame.md`): one row for each thing the run will change, with the source sentence that requires it. Build and explore draw only manifest surfaces, and required states apply only to what the change introduces. `design:check` fails on a scene with no manifest row, for packets started at `design_pass_version` 2026-12-10.1 or later.
+
 **Risk and approval** (`risk.yaml`): flags sum to a score; 2 or more needs a designer, otherwise PM or engineer may self-approve. `design:check` recomputes it from `handoff.md`.
 
 ## Files

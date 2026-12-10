@@ -25,11 +25,13 @@ A person is required only for an escalation, or when the outcome cannot be groun
 
 Read `../compass-design/skills/compass-toolkit/skills/compass-build/SKILL.md` before writing UI. Build on the real app shell, Compass only. Import `@mattermost/compass-ui` by subpath, never the root barrel. Do not build a design-system component in the playground.
 
-Write the prototype under `src/pages/prototypes/<slug>/` with `scenes/`, not `views/`. Copy `design/templates/state-matrix.yaml` and `design/templates/copy.yaml` into the packet. Every required state is present or `n/a` with a reason. Reuse `en.json` keys when they exist.
+Write the prototype under `src/pages/prototypes/<slug>/` with `scenes/`, not `views/`. Copy `design/templates/state-matrix.yaml` and `design/templates/copy.yaml` into the packet. Reuse `en.json` keys when they exist.
+
+Make a scene only for a surface in the frame's change manifest, and name its row on the scene's `scenes:` entry in `state-matrix.yaml`. Do not draw an `adjacent` row. The four required states apply to what the change introduces; for the rest write `na_reason: "n/a: unchanged from shipped"`. Every other required state is present or `n/a` with a reason.
 
 Follow `design/standing-rules.md`.
 
-If `design/<slug>/open-findings.md` exists, read it before you change anything. Each item is a reviewer's suggestion, not a task. Take it when it fits the frame and the chosen option and makes the design better; otherwise leave it.
+If `design/<slug>/open-findings.md` exists, read it before you change anything. Each item is a reviewer's suggestion, not a task. Take it when it fits the frame and the chosen option and makes the design better; otherwise leave it. An `add:` you take must fit a surface already in the change manifest. Leave one that needs a new surface.
 
 Run `npm run design:check -- <slug>` before you complete the stage. Do not pass `--final`. Fix what it fails.
 

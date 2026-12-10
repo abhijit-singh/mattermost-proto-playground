@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { die, loadRequest, packetDir, readText } from './lib.mjs';
+import { die, loadRequest, manifestRows, packetDir, readText } from './lib.mjs';
 
 function isMain() {
   return (
@@ -44,7 +44,24 @@ function afterFlow(option) {
   return (end === -1 ? rest : rest.slice(0, end)).join('\n').trim();
 }
 
-function reviewScope(option) {
+export function reviewScope(frame, option) {
+  const rows = manifestRows(frame).filter(
+    (row) => !/^adjacent\b/i.test(row.ground || ''),
+  );
+  if (rows.length) {
+    return [
+      '## Review scope',
+      'Score only what these change manifest rows add or alter. Everything else is shipped.',
+      [
+        '| ID | Surface | Element | Change |',
+        '| --- | --- | --- | --- |',
+        ...rows.map(
+          (row) =>
+            `| ${row.id} | ${row.surface} | ${row.element} | ${row.change} |`,
+        ),
+      ].join('\n'),
+    ].join('\n\n');
+  }
   const flow = afterFlow(option);
   return [
     '## Review scope',
@@ -91,7 +108,7 @@ export function buildBrief(slug, kind, persona) {
   const option = chosenOption(options, request.chosen_option);
   const parts = [
     header,
-    reviewScope(option),
+    reviewScope(frame, option),
     section(frame, 'Problem'),
     section(frame, 'Outcome'),
     section(frame, 'Baseline map'),

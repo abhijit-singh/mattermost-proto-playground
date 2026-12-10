@@ -444,6 +444,36 @@ export function parseScoreTable(markdown) {
   return lines;
 }
 
+export function manifestRows(frame) {
+  const match = /^## Change manifest\s*$/im.exec(frame);
+  if (!match) {
+    return [];
+  }
+  const body = frame.slice(match.index).split(/\r?\n/).slice(1);
+  const end = body.findIndex((line) => /^## /.test(line));
+  const lines = (end === -1 ? body : body.slice(0, end)).filter(
+    (line) => line.trim().startsWith('|') && !/^\|[\s|:-]*$/.test(line.trim()),
+  );
+  if (lines.length < 2) {
+    return [];
+  }
+  const cells = (line) =>
+    line
+      .split('|')
+      .slice(1, -1)
+      .map((cell) => cell.trim());
+  const header = cells(lines[0]).map((name) => name.toLowerCase());
+  return lines
+    .slice(1)
+    .map((line) => {
+      const row = cells(line);
+      return Object.fromEntries(
+        header.map((name, index) => [name, row[index] ?? '']),
+      );
+    })
+    .filter((row) => row.id);
+}
+
 const EMPTY_FIX = /^(|-|—|–|…|\.\.\.|none|n\/a)$/i;
 
 export function parseFixes(markdown) {

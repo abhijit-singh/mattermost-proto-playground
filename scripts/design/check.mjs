@@ -13,6 +13,7 @@ import {
   listFiles,
   loadRequest,
   loadYaml,
+  manifestRows,
   packetDir,
   parseYaml,
   repoRoot,
@@ -73,6 +74,28 @@ function controlRows(markdown) {
 
 function prototypeDir(slug) {
   return path.join(repoRoot, 'src', 'pages', 'prototypes', slug);
+}
+
+const MANIFEST_SINCE = '2026-12-10.1';
+
+export function versionAtLeast(version, since) {
+  return (
+    version != null &&
+    String(version).localeCompare(since, undefined, { numeric: true }) >= 0
+  );
+}
+
+export function scenesWithoutManifest(matrix, frame) {
+  const ids = new Set(manifestRows(frame).map((row) => row.id));
+  return (matrix.scenes || [])
+    .filter((scene) => scene && scene.id)
+    .filter(
+      (scene) =>
+        !String(scene.manifest ?? '')
+          .split(',')
+          .some((id) => ids.has(id.trim())),
+    )
+    .map((scene) => scene.id);
 }
 
 export function checkPacket(slug) {
@@ -210,6 +233,15 @@ export function checkPacket(slug) {
       for (const state of matrix.states || []) {
         if (state.required && !state.scene && !state.na_reason) {
           failures.push(`State ${state.id} has no scene and no n/a reason.`);
+        }
+      }
+      if (versionAtLeast(request.design_pass_version, MANIFEST_SINCE)) {
+        const frameFile = path.join(dir, 'frame.md');
+        const frame = fs.existsSync(frameFile)
+          ? fs.readFileSync(frameFile, 'utf8')
+          : '';
+        for (const scene of scenesWithoutManifest(matrix, frame)) {
+          failures.push(`Scene ${scene} has no change manifest row.`);
         }
       }
     }

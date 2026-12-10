@@ -26,6 +26,8 @@ Write `design/<slug>/frame.md` from `design/templates/frame.md`. Cover the probl
 
 Keep any outcome, users, customer words, or decider already copied from the source. Do not replace them.
 
+Fill `## Change manifest` with one row for each thing the run will change. It caps the scope: build and explore draw nothing else, so leave out what the source does not ask for. Go beyond the source only on a `compliance:` or `3x:` ground. Anything else you would add is an open question, not a row. A compliance point or shipped bug next to the change is an `adjacent` row, and it is not drawn.
+
 Follow `design/standing-rules.md`.
 
 Complete the stage with `--set prototype=scenes` or `--set prototype=none`, and `--set risk_flags=` using only keys from `design/risk.yaml`.

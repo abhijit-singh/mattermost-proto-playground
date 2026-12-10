@@ -1,3 +1,9 @@
+# One scenes row per scene, naming the frame's change manifest row it draws.
+scenes:
+  - id: null
+    manifest: null
+# Required states apply to what the change introduces. For the rest:
+# na_reason: "n/a: unchanged from shipped"
 states:
   - id: loading
     required: true
