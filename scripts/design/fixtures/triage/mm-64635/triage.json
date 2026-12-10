@@ -17,7 +17,9 @@
   "outcome_headline": {
     "value": "Highlight it in the policy if it is using a deleted attribute",
     "confidence": "high",
-    "evidence": ["Highlight it in the policy if it is using a deleted attribute"]
+    "evidence": [
+      "Highlight it in the policy if it is using a deleted attribute"
+    ]
   },
   "users": { "value": null, "confidence": "high", "evidence": [] },
   "customer_words": { "value": null, "confidence": "high", "evidence": [] },
