@@ -1,0 +1,55 @@
+{
+  "tier": {
+    "value": "explore",
+    "confidence": "high",
+    "evidence": [
+      "Allow existing categories to be promoted as team-wide categories (TBD who should be able to do this)",
+      "Team Settings + Default Channels",
+      "Channel actions to add channel to category on join"
+    ]
+  },
+  "size": {
+    "value": "large",
+    "confidence": "medium",
+    "evidence": [
+      "Allow team admins to create categories that are available team-wide for better organization",
+      "Allow existing and new channels to be added to team-wide categories",
+      "Allow existing categories to be promoted as team-wide categories (TBD who should be able to do this)",
+      "Allow system admins to manage all categories in the channels view"
+    ]
+  },
+  "compliance": {
+    "value": false,
+    "confidence": "high",
+    "evidence": [
+      "When using the channel category functionality, it lacks the ability to set the channel category **for everyone**."
+    ]
+  },
+  "outcome_headline": {
+    "value": "Customers would like the ability to set a channel category for a channel and have that populate globally for every member in that channel.",
+    "confidence": "high",
+    "evidence": [
+      "Customers would like the ability to set a channel category for a channel and have that populate globally for every member in that channel."
+    ]
+  },
+  "users": {
+    "value": "Customers, every user, team admins, system admins, and every member in that channel",
+    "confidence": "high",
+    "evidence": [
+      "Customers would like the ability to set a channel category for a channel and have that populate globally for every member in that channel.",
+      "Every user has to create their own category right now",
+      "Allow team admins to create categories that are available team-wide for better organization",
+      "Allow system admins to manage all categories in the channels view",
+      "every member in that channel"
+    ]
+  },
+  "customer_words": {
+    "value": null,
+    "confidence": "high",
+    "evidence": []
+  },
+  "designer_recommendation": {
+    "involve": true,
+    "reason": "Default sidebar categories sit in global chrome, and who can promote a category team-wide is still open, so the risk is at least 2."
+  }
+}

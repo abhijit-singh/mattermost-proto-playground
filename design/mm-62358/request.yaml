@@ -1,0 +1,96 @@
+slug: mm-62358
+title: mm-62358
+source_kind: issue
+source_ref: "https://mattermost.atlassian.net/jira/browse/MM-62358"
+source_fetch: source-file
+tier: explore
+size: large
+rounds_max: 10
+compliance: false
+mode: autopilot
+rules_fired:
+  - "tweak:surface-change:sidebar+channel+label"
+  - "size-small:default"
+  - "compliance:off"
+  - "signal:surface:tweak:sidebar+channel+label"
+size_signals:
+  novelty: unknown
+  interaction_depth: unknown
+  prior_art: unknown
+prototype: null
+baseline_images: null
+risk_flags: []
+risk_score: 0
+approval_required: pm-or-eng
+outcome_headline: "[INFERRED] Customers would like the ability to set a channel category for a channel and have that populate globally for every member in that channel."
+users: "[INFERRED] Customers, every user, team admins, system admins, and every member in that channel"
+customer_words: null
+decider: Cursor Agent
+lighthouse_name: null
+verified: null
+needs_confirmation:
+  - field: outcome_headline
+    value: "[INFERRED] Customers would like the ability to set a channel category for a channel and have that populate globally for every member in that channel."
+    added_by: triage
+stage_frame: pending
+stage_research: pending
+stage_explore: pending
+stage_critique_options: pending
+stage_build: pending
+stage_critique: pending
+stage_persona: pending
+stage_verify: pending
+stage_handoff: pending
+stage_check: pending
+frame_invalidations: 0
+research_invalidates_frame: false
+research_invalidation_applied: false
+options_round: 0
+options_phase: explore
+options_decision: null
+options_applied: false
+refine_used: false
+refine_option: null
+back_edge_research: false
+back_edge_frame: false
+late_back_edge: false
+recommended_option: null
+chosen_option: null
+chosen_by: null
+eligible_options: []
+fallback_options: []
+explorer_pick: null
+build_round: 0
+verify_round: 0
+verify_repairs: 0
+verify_repair_open: false
+last_verdict: null
+last_scores:
+
+previous_scores:
+
+previous_blockers: null
+regression_pending: false
+check_ok: false
+check_ran: false
+stop: null
+stop_reason: null
+prs: 0
+started_at: "2026-12-10T14:52:10Z"
+budget_minutes: 90
+inferred_fields:
+  - outcome_headline
+  - users
+inference_unreliable: []
+signals:
+  - kind: surface
+    tier: tweak
+    hits:
+      - sidebar
+      - channel
+      - label
+designer_recommendation:
+  involve: true
+  reason: "Default sidebar categories sit in global chrome, and who can promote a category team-wide is still open, so the risk is at least 2."
+commit: 10bd9914fab59a3fc49fa15b398e570583c8a6c4
+design_pass_version: 2026-12-10.1
