@@ -22,10 +22,6 @@
       outline-offset: 2px;
     }
 
-    :global([class*='category-label']) {
-      text-transform: none;
-    }
-
     :global([class*='category-chevron']) {
       transition: transform var(--duration-quick) var(--ease-transition);
     }

@@ -82,6 +82,13 @@ export const DIRECT_CATEGORY = 'direct';
 export const FAVORITES_CATEGORY = 'favorites';
 export const UNCHANGED_CHANNEL_ID = 'launch-pad';
 
+/** Created on the new-channel scene. Shown once it has landed, on the member sidebar only. */
+export const CREATED_CHANNEL: Channel = {
+  id: 'weekly-status',
+  name: 'Weekly status',
+  kind: 'public',
+};
+
 export const CHANNELS: Channel[] = [
   { id: 'town-square', name: 'Town Square', kind: 'public' },
   { id: 'off-topic', name: 'Off-Topic', kind: 'public' },
@@ -96,7 +103,9 @@ export const CHANNELS: Channel[] = [
   { id: 'emma', name: 'Emma Novak', kind: 'direct' },
 ];
 
-const CHANNEL_MAP = new Map(CHANNELS.map((channel) => [channel.id, channel]));
+const CHANNEL_MAP = new Map(
+  [...CHANNELS, CREATED_CHANNEL].map((channel) => [channel.id, channel]),
+);
 
 export function channelById(id: string): Channel {
   const channel = CHANNEL_MAP.get(id);
@@ -267,7 +276,12 @@ function limitedShared(): Category[] {
 
 function memberShared(): Category[] {
   return [
-    managedGroup(),
+    cat(MANAGED_CATEGORY_ID, MANAGED_READY_NAME, 'managed', [
+      'launch-pad',
+      'off-topic',
+      'town-square',
+      CREATED_CHANNEL.id,
+    ]),
     cat(FAVORITES_CATEGORY, copy.favorites, 'favorites', ['design-crit']),
     cat('design-notes', 'Design notes', 'custom', ['release-notes']),
     cat(CHANNELS_CATEGORY, copy.channels, 'channels', ['roadmap']),
@@ -733,7 +747,7 @@ export const SCENES: SceneSpec[] = [
     manifest: '5',
     role: 'member',
     snapshot: 'shared',
-    openChannelId: 'launch-pad',
+    openChannelId: CREATED_CHANNEL.id,
   },
   {
     id: 'team-admin-header',

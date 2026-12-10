@@ -27,6 +27,36 @@ type AnchoredMenuProps = {
   children: ReactNode;
 };
 
+function focusElement(element: HTMLElement | null | undefined) {
+  element?.focus({
+    preventScroll: true,
+    focusVisible: true,
+  } as FocusOptions & { focusVisible: boolean });
+}
+
+function focusTrigger(anchor: HTMLElement | null) {
+  if (!anchor) return;
+  const buttons = [...anchor.querySelectorAll<HTMLElement>('button')];
+  const trigger =
+    buttons.find((button) => button.getAttribute('aria-haspopup') === 'menu') ??
+    buttons[buttons.length - 1] ??
+    anchor;
+  focusElement(trigger);
+}
+
+function firstMenuItem(root: HTMLElement | null): HTMLElement | null {
+  if (!root) return null;
+  const items = root.querySelectorAll<HTMLElement>(
+    '[role="menuitem"], [role="menuitemradio"]',
+  );
+  for (const item of items) {
+    if (item.getAttribute('aria-disabled') === 'true') continue;
+    if (item instanceof HTMLButtonElement && item.disabled) continue;
+    return item;
+  }
+  return null;
+}
+
 function spacingPx(name: string): number {
   const raw = getComputedStyle(document.documentElement)
     .getPropertyValue(name)
@@ -102,6 +132,15 @@ export function AnchoredMenu({
     place();
   }, [place]);
 
+  const didFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (!point || didFocus.current) return;
+    const item = firstMenuItem(rootRef.current);
+    if (!item) return;
+    focusElement(item);
+    didFocus.current = true;
+  }, [point, rootRef]);
+
   useEffect(() => {
     const inside = (
       target: EventTarget | null,
@@ -118,8 +157,9 @@ export function AnchoredMenu({
       if (event.key !== 'Escape') return;
       event.preventDefault();
       event.stopPropagation();
+      const anchor = anchorRef.current;
       close();
-      anchorRef.current?.focus();
+      focusTrigger(anchor);
     };
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('keydown', onKey, true);

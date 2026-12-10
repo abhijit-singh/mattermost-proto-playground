@@ -432,6 +432,13 @@ export function CategorySidebar({
                   key={category.id}
                   className={sidebar['channels-sidebar__channel-group']}
                 >
+                  {/*
+                    Why no Compass fits: ChannelsSidebarCategory shows either
+                    a chevron or a leading icon, not both, and its action is a
+                    plus button rather than a category menu. This header keeps
+                    the proto category classes and adds the folder plus the
+                    menu slot.
+                  */}
                   <div className={categoryClass}>
                     <button
                       type="button"

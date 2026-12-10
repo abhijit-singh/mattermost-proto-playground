@@ -30,7 +30,7 @@ export const copy = {
   createManagedCategory: 'Create Managed Category',
   promoteToManaged: 'Promote to Managed Category',
   promote: 'Promote',
-  addChannels: 'Add Channels',
+  addChannels: 'Add Channels to Category',
   removeChannels: 'Remove Channels',
   add: 'Add',
   remove: 'Remove',
@@ -81,4 +81,8 @@ export const copy = {
   save: 'Save',
   undo: 'Undo',
   noChannels: 'No channels',
+  assignBody: (channel: string, category: string) =>
+    channel
+      ? `Everyone in the ${channel} channel will see it in the ${category} category. They can't drag it out.`
+      : `Everyone in this channel will see it in the ${category} category. They can't drag it out.`,
 } as const;

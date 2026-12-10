@@ -134,6 +134,12 @@ function ChannelLines({ channels }: { channels: Channel[] }) {
   );
 }
 
+function assignNote(channel: string, category: string): string | undefined {
+  const name = category.trim();
+  if (name.length < 2) return undefined;
+  return copy.assignBody(channel.trim(), name);
+}
+
 function nameOptions(names: string[], current: string): ComboboxOption[] {
   const labels = new Set(names);
   if (current.trim().length >= 2) labels.add(current.trim());
@@ -458,6 +464,7 @@ export function NewChannelModal({
 }) {
   const [name, setName] = useState(initialName);
   const [managedName, setManagedName] = useState(initialManagedName);
+  const note = assignNote(name, managedName);
 
   return (
     <ModalFrame
@@ -493,6 +500,8 @@ export function NewChannelModal({
           setManagedName(typeof value === 'string' ? value : '')
         }
         formatCreateLabel={(input) => `${copy.createNewPrefix}${input}`}
+        message={note}
+        messageTone={note ? 'info' : undefined}
       />
     </ModalFrame>
   );
@@ -515,6 +524,7 @@ export function ChannelSettingsModal({
 }) {
   const [channelName, setChannelName] = useState(channel.name);
   const [managedName, setManagedName] = useState(initialManagedName);
+  const note = assignNote(channelName, managedName);
   const dirty =
     managedName.trim() !== currentManagedName ||
     channelName.trim() !== channel.name;
@@ -543,6 +553,8 @@ export function ChannelSettingsModal({
           setManagedName(typeof value === 'string' ? value : '')
         }
         formatCreateLabel={(input) => `${copy.createNewPrefix}${input}`}
+        message={note}
+        messageTone={note ? 'info' : undefined}
       />
       {dirty ? (
         <div className={styles.form__save}>

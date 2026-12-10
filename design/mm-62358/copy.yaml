@@ -142,7 +142,7 @@ strings:
     text: Promote
     status: new
   - key: managed_category.add
-    text: Add Channels
+    text: Add Channels to Category
     status: new
   - key: managed_category.add_button
     text: Add
@@ -153,9 +153,9 @@ strings:
   - key: managed_category.remove_button
     text: Remove
     status: new
-  - key: managed_category.rename_button
+  - key: rename_category_modal.rename
     text: Rename
-    status: new
+    status: reuse
   - key: managed_category.name_label
     text: Category name
     status: new
@@ -198,6 +198,12 @@ strings:
   - key: managed_category.access_denied
     text: An access policy denies changing this channel
     status: new
-  - key: managed_category.no_channels
+  - key: more_channels.noChannels
     text: No channels
+    status: reuse
+  - key: managed_category.assign_body
+    text: Everyone in the {channel} channel will see it in the {category} category. They can't drag it out.
+    status: new
+  - key: managed_category.assign_body_unnamed
+    text: Everyone in this channel will see it in the {category} category. They can't drag it out.
     status: new
