@@ -61,7 +61,7 @@ needs_confirmation:
     added_by: frame
 stage_frame: complete
 stage_research: complete
-stage_explore: pending
+stage_explore: complete
 stage_critique_options: pending
 stage_build: pending
 stage_critique: pending
@@ -86,7 +86,7 @@ chosen_option: null
 chosen_by: null
 eligible_options: []
 fallback_options: []
-explorer_pick: null
+explorer_pick: A
 build_round: 0
 verify_round: 0
 verify_repairs: 0
